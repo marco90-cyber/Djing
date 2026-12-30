@@ -17,7 +17,10 @@ def patch(src, file, *pairs):
     path = src / file
     raw = path.read_bytes()
     text = raw.decode("latin-1")  # conserva ogni byte
+    crlf = "\r\n" in text  # su Windows git puo' cambiare i fine riga
     for old, new in pairs:
+        if crlf:
+            old, new = old.replace("\n", "\r\n"), new.replace("\n", "\r\n")
         if old not in text:
             sys.exit(f"{file}: testo non trovato: {old[:80]!r}")
         text = text.replace(old, new)

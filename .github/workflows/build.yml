@@ -13,7 +13,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {path: djing}
       - name: Versioni
         id: v
@@ -22,7 +22,7 @@ jobs:
           echo "app=$(tr -d '\r\n' < djing/VERSION)" >> "$GITHUB_OUTPUT"
           echo "mixxx=$(tr -d '\r\n' < djing/MIXXX_VERSION)" >> "$GITHUB_OUTPUT"
       - name: Sorgente di Mixxx
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: mixxxdj/mixxx
           ref: ${{ steps.v.outputs.mixxx }}
