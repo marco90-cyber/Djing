@@ -25,7 +25,8 @@ tap(0x48);eq(A,'hotcue_5_activate',0);assert(log.some(l=>l[1]==='hotcue_5_activa
 on(0x14);on(0x44);eq(A,'hotcue_1_clear',1);off(0x44);off(0x14);
 tap(0x1C);eq('[EffectRack1_EffectUnit1]','group_[Channel2]_enable',1);assert.equal(led[0x1C],127);
 tap(0x07);eq(A,'beatloop_4_toggle',1);tap(0x0D);assert(log.some(l=>l[1]==='loop_halve'));tap(0x10);assert(log.some(l=>l[1]==='beatjump_4_forward'));
-tap(0x42);eq('[EffectRack1_EffectUnit3]','mix',0);tx(0xB0,0x0F,127);eq('[EffectRack1_EffectUnit3]','mix',1);tap(0x42);eq('[EffectRack1_EffectUnit3]','mix',.8);
+const F='[EffectRack1_EffectUnit3_Effect1]',U3='[EffectRack1_EffectUnit3]';V[F+'meta']=.3;tap(0x42);eq(F,'meta',.5);eq(U3,'group_[Master]_enable',1);tx(0xB0,0x0F,127);eq(F,'meta',1);tx(0xB0,0x0F,0);eq(F,'meta',.5);tap(0x42);eq(F,'meta',.3);eq(U3,'group_[Master]_enable',0);
+on(0x14);tap(0x09);off(0x14);const m0=V['[EffectRack1_EffectUnit1]mix']??0;tap(0x42);tx(0xB0,0x0F,127);eq('[EffectRack1_EffectUnit1]','mix',1);tap(0x42);eq('[EffectRack1_EffectUnit1]','mix',m0);
 on(0x2F);tap(0x34);off(0x2F);tap(0x2C);eq('[Channel4]','play',1);eq(B,'play',1);tx(0xB0,9,127);
 tx(0xB0,0x6A,0x7E);eq('[Library]','MoveVertical',-2);tap(0x43);eq('[Library]','GoToItem',1);
 c.set(A,'play',1);for(let i=0;i<5;i++){c.set(A,'beat_active',1);c.set(A,'beat_active',0)}assert.deepEqual([led[0x54],led[0x55],led[0x56],led[0x57]],[127,0,0,0]);

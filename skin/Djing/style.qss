@@ -36,6 +36,13 @@ WPushButton:hover { background: #2d3139; }
 WPushButton[pressed="true"] { background: #3a3e47; }
 #Nav { background: transparent; border-radius: 0; border-bottom: 2px solid transparent; }
 #Nav[displayValue="1"] { color: #ffffff; border-bottom: 2px solid #3d8bfd; }
+#Kill { font-size: 11px; background: transparent; color: #a3a9b4; }
+#Kill:hover { background: #22252b; }
+#Kill[displayValue="1"] { background: #ff4b3a; color: #0b0c0e; }
+#Phones[displayValue="1"] { background: #3d8bfd; }
+#Left { font-size: 21px; font-weight: 600; }
+#Left[highlight="1"] { color: #ff4b3a; }
+#Empty { font-size: 13px; color: #a3a9b4; }
 #Tab { background: transparent; color: #a3a9b4; }
 #Tab[displayValue="1"] { background: #3a3e47; color: #ffffff; }
 #Play, #Play:hover { background: #a6e34b; }

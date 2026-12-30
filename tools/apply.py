@@ -47,6 +47,65 @@ def main():
           ('VER_PRODUCTNAME_STR         "Mixxx\\0"', 'VER_PRODUCTNAME_STR         "Djing\\0"'),
           ('"Mixxx digital DJ software"', '"Djing, software DJ basato su Mixxx"'))
 
+    # primo avvio: impostazioni pensate per mixare (tonalita' Camelot, KEY e SNAP accesi, effetti gia' caricati)
+    (src / "res/effects/djing").mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / "defaults/effects.xml", src / "res/effects/djing/effects.xml")
+    patch(src, "src/preferences/upgrade.cpp",
+          ("            m_bFirstRun = true;\n            return config;",
+           """            config->set(mixxx::library::prefs::kKeyNotationConfigKey,
+                    ConfigValue(static_cast<int>(KeyUtils::KeyNotation::Lancelot)));
+            for (int deck = 1; deck <= 4; ++deck) {
+                const QString group = QStringLiteral("[Channel%1]").arg(deck);
+                config->set(ConfigKey(group, QStringLiteral("keylock")), ConfigValue(1));
+                config->set(ConfigKey(group, QStringLiteral("quantize")), ConfigValue(1));
+            }
+            const QString effectsFile = QDir(CmdlineArgs::Instance().getSettingsPath())
+                                                .filePath(QStringLiteral("effects.xml"));
+            if (!QFile::exists(effectsFile)) {
+                QFile::copy(QDir(config->getResourcePath())
+                                    .filePath(QStringLiteral("effects/djing/effects.xml")),
+                        effectsFile);
+                QFile::setPermissions(effectsFile,
+                        QFile::permissions(effectsFile) | QFileDevice::WriteOwner);
+            }
+            m_bFirstRun = true;
+            return config;"""),
+          ('#include "preferences/usersettings.h"\n', '#include "preferences/usersettings.h"\n#include "track/keyutils.h"\n'))
+
+    # libreria: prima le colonne che servono per scegliere il brano dopo, il resto si riattiva col tasto destro
+    patch(src, "src/library/basetracktablemodel.cpp",
+          ("    return column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ALBUMARTIST) ||\n",
+           "    return column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ALBUMARTIST) ||\n" + "".join(
+               f"            column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_{c}) ||\n"
+               for c in ("ALBUM", "GENRE", "COMMENT", "LAST_PLAYED_AT", "DATETIMEADDED"))))
+    patch(src, "src/widget/wtracktableviewheader.cpp",
+          ("            resizeSection(i, header_size);\n        }\n    }\n}\n",
+           """            resizeSection(i, header_size);
+        }
+    }
+    const TrackModel* pTrackModel = getTrackModel();
+    if (!pTrackModel) {
+        return;
+    }
+    int visual = 0;
+    const QStringList djColumns = {QStringLiteral("coverart"),
+            QStringLiteral("title"),
+            QStringLiteral("artist"),
+            QStringLiteral("wavesummaryhex"),
+            QStringLiteral("bpm"),
+            QStringLiteral("key"),
+            QStringLiteral("duration"),
+            QStringLiteral("rating"),
+            QStringLiteral("preview")};
+    for (const QString& name : djColumns) {
+        const int column = pTrackModel->fieldIndex(name);
+        if (column >= 0 && column < count()) {
+            moveSection(visualIndex(column), visual++);
+        }
+    }
+}
+"""))
+
     # crossfader: NORMALE = curva lineare, SCRATCH = taglio netto
     patch(src, "src/engine/enginexfader.cpp", ("kTransformMin = 0.6;", "kTransformMin = 1.0;"))
 

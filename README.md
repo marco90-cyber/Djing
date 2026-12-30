@@ -5,6 +5,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 ## Cosa contiene
 
 - `skin/Djing`: la console, generata da `tools/gen_skin.py`
+- `defaults`: effetti caricati al primo avvio
 - `controllers`: mappatura per Hercules DJControl AIR+
 - `tools/apply.py`: applica Djing al sorgente ufficiale di Mixxx indicato in `MIXXX_VERSION`
 - `.github/workflows/build.yml`: compila per Windows e crea l'installer nelle Release
@@ -19,11 +20,18 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 
 Le scelte che si fanno una volta sola (vinyl o jog, curva e verso del crossfader, cuffia divisa, pad avanzati, parti da mostrare) sono nel pannello **Impostazioni** della console.
 
+## Trucchi
+
+- Clic su ALTI, MEDI o BASSI: toglie quella banda, un altro clic la rimette
+- Clic destro su una manopola o un fader: torna al valore di partenza
+- Clic destro su un campione: carica il brano selezionato
+- Il tempo rimanente diventa rosso quando il brano sta per finire
+
 ## Provarlo subito dentro Mixxx
 
 1. Copia `skin/Djing` in `%LOCALAPPDATA%\Mixxx\skins` e i file di `controllers` in `%LOCALAPPDATA%\Mixxx\controllers`.
 2. In Mixxx apri Preferenze > Interfaccia e scegli la skin Djing.
-3. Nei tre riquadri in alto scegli gli effetti, per esempio Echo, Flanger e Filter.
+3. Nei tre riquadri in alto scegli gli effetti: Echo, Flanger e Filter. In Djing sono già pronti.
 
 ## Nuova versione
 

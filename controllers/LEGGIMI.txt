@@ -26,7 +26,7 @@ FX banco 1, tasti 1-3   effetto 1-3 su quel deck         sceglie l'effetto del s
 FX banco 1, tasto 4     slip                             reverse
 FX banco 2, tasti 1-4   loop 1, 2, 4, 8                  dimezza, raddoppia, salta -4, salta +4
 Vinyl                   acceso scratch, spento jog
-Magic                   sensore AIR acceso / spento
+Magic                   sensore AIR acceso / spento (all'inizio muove il Filtro)
 Rec                     registra
 Browse                  scorre i brani, premuto apre     premuto: cambia pannello
 

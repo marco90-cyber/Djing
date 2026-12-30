@@ -19,6 +19,7 @@ AirPlus.vinyl = true;                         // true = VINYL (scratch), false =
 AirPlus.vinylLinked = false;                  // vero se c'e' la grafica Djing
 AirPlus.air = false;
 AirPlus.airSaved = 0;
+AirPlus.airOnMaster = false;
 AirPlus.beat = [0, 0];
 AirPlus.msb = {};
 AirPlus.hasLsb = {};
@@ -311,14 +312,27 @@ AirPlus.pad = function(side, index, value) {
 };
 
 // ------------------------------------------------------------------ SENSORE AIR
-// Magic lo accende e lo spegne. Mano lontana = effetto a zero, mano vicina = massimo.
+// Magic lo accende e lo spegne. Eco e Flanger: mano vicina = piu' effetto.
+// Unita' 3 (Filtro): mano lontana = suono pulito, mano vicina = passa-alto.
+// Se l'effetto non e' assegnato a nessun deck, il sensore lo mette sul master finche' resta acceso.
+AirPlus.airTarget = function() {
+    return AirPlus.airUnit === 3 ?
+        {group: "[EffectRack1_EffectUnit3_Effect1]", key: "meta", rest: 0.5} :
+        {group: AirPlus.unit(AirPlus.airUnit), key: "mix", rest: 0};
+};
 AirPlus.setAir = function(on) {
+    const t = AirPlus.airTarget();
     const unit = AirPlus.unit(AirPlus.airUnit);
     if (on) {
-        AirPlus.airSaved = engine.getValue(unit, "mix");
-        engine.setValue(unit, "mix", 0);
+        AirPlus.airSaved = engine.getValue(t.group, t.key);
+        engine.setValue(t.group, t.key, t.rest);
+        const targets = ["[Master]", "[Channel1]", "[Channel2]", "[Channel3]", "[Channel4]"];
+        AirPlus.airOnMaster = !targets.some((g) => engine.getValue(unit, `group_${g}_enable`) > 0);
+        if (AirPlus.airOnMaster) { engine.setValue(unit, "group_[Master]_enable", 1); }
     } else {
-        engine.setValue(unit, "mix", AirPlus.airSaved);
+        engine.setValue(t.group, t.key, AirPlus.airSaved);
+        if (AirPlus.airOnMaster) { engine.setValue(unit, "group_[Master]_enable", 0); }
+        AirPlus.airOnMaster = false;
     }
     AirPlus.air = on;
     AirPlus.light(0x42, on);
@@ -330,7 +344,9 @@ AirPlus.chooseAirUnit = function(n) {
     if (wasOn) { AirPlus.setAir(true); }
 };
 AirPlus.airMove = function(_channel, _control, value) {
-    if (AirPlus.air) { engine.setValue(AirPlus.unit(AirPlus.airUnit), "mix", value / 0x7F); }
+    if (!AirPlus.air) { return; }
+    const t = AirPlus.airTarget();
+    engine.setValue(t.group, t.key, t.rest + (1 - t.rest) * value / 0x7F);
 };
 
 // ------------------------------------------------------------- TASTI GENERALI
