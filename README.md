@@ -5,6 +5,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 ## Cosa contiene
 
 - `skin/Djing`: la console, generata da `tools/gen_skin.py`
+- `src`: tema scuro dell'app e finestra delle impostazioni a gruppi
 - `defaults`: effetti caricati al primo avvio
 - `controllers`: mappatura per Hercules DJControl AIR+
 - `tools/apply.py`: applica Djing al sorgente ufficiale di Mixxx indicato in `MIXXX_VERSION`
@@ -18,7 +19,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - 3 effetti assegnabili a ogni deck o al master, filtro per deck, 8 campioni
 - Correzione della griglia dei battiti, stem (con file già separati), automix, registrazione
 
-Le scelte che si fanno una volta sola (vinyl o jog, curva e verso del crossfader, cuffia divisa, pad avanzati, parti da mostrare) sono nel pannello **Impostazioni** della console.
+Le scelte che si fanno una volta sola (vinyl o jog, curva e verso del crossfader, cuffia divisa, pad avanzati, parti da mostrare) sono nel pannello **Impostazioni** della console. Da lì il tasto **Tutte le impostazioni** apre la finestra completa: Suona, Musica, Attrezzatura, In pista.
 
 ## Trucchi
 

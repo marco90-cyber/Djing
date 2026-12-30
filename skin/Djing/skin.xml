@@ -7261,9 +7261,45 @@
        <Layout>horizontal</Layout>
        <Children>
         <WidgetGroup>
-         <Size>232f,22f</Size>
+         <Size>232f,23f</Size>
+         <Layout>horizontal</Layout>
+         <Children>
+          <PushButton>
+           <ObjectName>Blue1</ObjectName>
+           <Size>160f,23f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>TUTTE LE IMPOSTAZIONI</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[Djing],preferences</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <WidgetGroup>
+           <Size>1me,1min</Size>
+           <Layout>horizontal</Layout>
+           <Children/>
+          </WidgetGroup>
+         </Children>
+         <Connection>
+          <ConfigKey>[Skin],show_settings</ConfigKey>
+          <BindProperty>visible</BindProperty>
+         </Connection>
+        </WidgetGroup>
+        <WidgetGroup>
+         <Size>232f,23f</Size>
          <Layout>horizontal</Layout>
          <Children/>
+         <Connection>
+          <ConfigKey>[Skin],show_settings</ConfigKey>
+          <Transform>
+           <Not/>
+          </Transform>
+          <BindProperty>visible</BindProperty>
+         </Connection>
         </WidgetGroup>
         <WidgetGroup>
          <Size>1me,1min</Size>

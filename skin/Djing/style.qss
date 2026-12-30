@@ -36,6 +36,7 @@ WPushButton:hover { background: #2d3139; }
 WPushButton[pressed="true"] { background: #3a3e47; }
 #Nav { background: transparent; border-radius: 0; border-bottom: 2px solid transparent; }
 #Nav[displayValue="1"] { color: #ffffff; border-bottom: 2px solid #3d8bfd; }
+#Blue1, #Blue1:hover { background: #3d8bfd; color: #0b0c0e; }
 #Kill { font-size: 11px; background: transparent; color: #a3a9b4; }
 #Kill:hover { background: #22252b; }
 #Kill[displayValue="1"] { background: #ff4b3a; color: #0b0c0e; }

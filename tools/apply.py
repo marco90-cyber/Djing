@@ -27,6 +27,23 @@ def patch(src, file, *pairs):
     path.write_bytes(text.encode("latin-1"))
 
 
+def rename_translations(path):
+    """Mixxx -> Djing nei testi tradotti (UTF-16, stessa lunghezza). Restano intatti marchio e crediti."""
+    data = path.read_bytes()
+    old, new = "Mixxx".encode("utf-16-be"), "Djing".encode("utf-16-be")
+    keep = [w.encode("utf-16-be") for w in ("Team", "e.V.", "marchio", "trademark", "Development")]
+    out, pos, done = bytearray(data), 0, 0
+    while (pos := data.find(old, pos)) >= 0:
+        around = data[max(0, pos - 160):pos + 160]
+        if not any(k in around for k in keep):
+            out[pos:pos + len(old)] = new
+            done += 1
+        pos += len(old)
+    if done < 50:
+        sys.exit(f"{path.name}: solo {done} testi rinominati, formato cambiato?")
+    path.write_bytes(bytes(out))
+
+
 def main():
     src = Path(sys.argv[1]).resolve()
 
@@ -52,8 +69,12 @@ def main():
     shutil.copy(ROOT / "defaults/effects.xml", src / "res/effects/djing/effects.xml")
     patch(src, "src/preferences/upgrade.cpp",
           ("            m_bFirstRun = true;\n            return config;",
-           """            config->set(mixxx::library::prefs::kKeyNotationConfigKey,
-                    ConfigValue(static_cast<int>(KeyUtils::KeyNotation::Lancelot)));
+           """            config->set(ConfigKey(QStringLiteral("[Config]"), QStringLiteral("Locale")),
+                    ConfigValue(QStringLiteral("it")));
+            config->set(ConfigKey(QStringLiteral("[Config]"), QStringLiteral("show_menubar_hint")),
+                    ConfigValue(0));
+            config->set(ConfigKey(QStringLiteral("[Config]"), QStringLiteral("hide_menubar")),
+                    ConfigValue(0));
             for (int deck = 1; deck <= 4; ++deck) {
                 const QString group = QStringLiteral("[Channel%1]").arg(deck);
                 config->set(ConfigKey(group, QStringLiteral("keylock")), ConfigValue(1));
@@ -69,8 +90,13 @@ def main():
                         QFile::permissions(effectsFile) | QFileDevice::WriteOwner);
             }
             m_bFirstRun = true;
-            return config;"""),
-          ('#include "preferences/usersettings.h"\n', '#include "preferences/usersettings.h"\n#include "track/keyutils.h"\n'))
+            return config;"""))
+    path = src / "src/preferences/keydetectionsettings.h"
+    text = path.read_text(encoding="utf-8")
+    text, n = re.subn(r"(KEY_NOTATION,\s+|return )KEY_NOTATION_TRADITIONAL", r"\1KEY_NOTATION_LANCELOT", text)
+    if n < 1:
+        sys.exit("keydetectionsettings.h: formato predefinito della tonalita' non trovato")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
     # libreria: prima le colonne che servono per scegliere il brano dopo, il resto si riattiva col tasto destro
     patch(src, "src/library/basetracktablemodel.cpp",
@@ -105,6 +131,71 @@ def main():
     }
 }
 """))
+
+    # tema scuro dell'app e finestra delle impostazioni
+    (src / "src/djing").mkdir(exist_ok=True)
+    for name in ("djingstyle.h", "djingstyle.cpp"):
+        shutil.copy(ROOT / "src" / name, src / "src/djing")
+    patch(src, "CMakeLists.txt",
+          ("  src/preferences/dialog/dlgpreferences.cpp\n", "  src/preferences/dialog/dlgpreferences.cpp\n  src/djing/djingstyle.cpp\n"))
+    patch(src, "src/main.cpp",
+          ('QApplication::setStyle("windowsvista");', 'QApplication::setStyle("Fusion");'),
+          ('QApplication::style()->objectName() != "windowsvista"', 'QApplication::style()->objectName() != "fusion"'),
+          ("is not set to 'windowsvista'", "is not set to 'fusion'"),
+          ("    applyStyleOverride(&args);\n\n    qInfo()", "    applyStyleOverride(&args);\n    djing::applyTheme(&app);\n\n    qInfo()"),
+          ('#include "coreservices.h"\n', '#include "coreservices.h"\n#include "djing/djingstyle.h"\n'))
+    patch(src, "src/preferences/dialog/dlgpreferences.cpp",
+          ('#include "controllers/dlgprefcontrollers.h"\n', '#include "controllers/dlgprefcontrollers.h"\n#include "djing/djingstyle.h"\n'),
+          ("    // Find accept and apply buttons\n",
+           """    QHash<QString, QTreeWidgetItem*> djingPages;
+    for (const PreferencesPage& page : std::as_const(m_allPages)) {
+        djingPages.insert(page.iconFile, page.pTreeItem);
+    }
+    djing::stylePreferences(this,
+            contentsTreeWidget,
+            qobject_cast<QVBoxLayout*>(layoutWidget->layout()),
+            djingPages);
+
+    // Find accept and apply buttons
+"""))
+
+    shutil.copytree(ROOT / "branding/ui", src / "res/images/djing", dirs_exist_ok=True)
+    patch(src, "res/mixxx.qrc",
+          ("        <file>images/mixxx-icon-logo-symbolic.svg</file>",
+           "".join(f"        <file>images/djing/{f}.svg</file>\n" for f in ("check", "down", "up"))
+           + "        <file>images/mixxx-icon-logo-symbolic.svg</file>"))
+
+    # tasto nella console che apre le impostazioni complete
+    patch(src, "src/mixxxmainwindow.h",
+          ("class ControlObject;\n", "class ControlObject;\nclass ControlPushButton;\n"),
+          ("    QSet<ControlObject*> m_skinCreatedControls;\n",
+           "    QSet<ControlObject*> m_skinCreatedControls;\n    std::unique_ptr<ControlPushButton> m_pDjingPreferences;\n"))
+    patch(src, "src/mixxxmainwindow.cpp",
+          ("void MixxxMainWindow::initialize() {\n",
+           """void MixxxMainWindow::initialize() {
+    m_pDjingPreferences = std::make_unique<ControlPushButton>(
+            ConfigKey(QStringLiteral("[Djing]"), QStringLiteral("preferences")));
+    connect(
+            m_pDjingPreferences.get(),
+            &ControlObject::valueChanged,
+            this,
+            [this](double value) {
+                if (value > 0 && m_pPrefDlg) {
+                    slotOptionsPreferences();
+                }
+            },
+            Qt::QueuedConnection);
+
+"""),
+          ('#include "controllers/keyboard/keyboardeventfilter.h"\n', '#include "control/controlpushbutton.h"\n#include "controllers/keyboard/keyboardeventfilter.h"\n'))
+
+    # nome nei testi in italiano e versione nella finestra Informazioni
+    rename_translations(src / "res/translations/mixxx_it.qm")
+    patch(src, "src/dialog/dlgabout.cpp",
+          ("""    version_label->setText(VersionStore::applicationName() +
+            QStringLiteral(" ") + VersionStore::version());""",
+           f"""    version_label->setText(QStringLiteral("Djing {VERSION}, basato su Mixxx ") +
+            VersionStore::version());"""))
 
     # crossfader: NORMALE = curva lineare, SCRATCH = taglio netto
     patch(src, "src/engine/enginexfader.cpp", ("kTransformMin = 0.6;", "kTransformMin = 1.0;"))

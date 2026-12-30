@@ -319,7 +319,9 @@ def main():
     decks = box([box([deck(1), deck(3)], "vertical", "Col", "430me,1me"), mixer,
                  box([deck(2), deck(4)], "vertical", "Col", "430me,1me")], name="Row", size="1me,1me")
     cross = box([
-        spacer("232f,22f"), spacer(), label("A", "TagA", "20f,18f"), slider("[Master],crossfader", INK, True, "300f,28f", "crossfader"),
+        box([button("TUTTE LE IMPOSTAZIONI", "[Djing],preferences", "Blue1", "160f,23f", False), spacer()], size="232f,23f",
+            extra=visible("[Skin],show_settings")),
+        box([], size="232f,23f", extra=visible("[Skin],show_settings", True)), spacer(), label("A", "TagA", "20f,18f"), slider("[Master],crossfader", INK, True, "300f,28f", "crossfader"),
         label("B", "TagB", "20f,18f"),
         spacer(),
         label("CUFFIA", "Tiny", "50f,22f"), label("mix", "Tiny", "30f,22f"), knob("[Master],headMix", "", BLUE, "headMix", True, 30),
@@ -429,6 +431,7 @@ WPushButton:hover {{ background: #2d3139; }}
 WPushButton[pressed="true"] {{ background: {LINE}; }}
 #Nav {{ background: transparent; border-radius: 0; border-bottom: 2px solid transparent; }}
 #Nav[displayValue="1"] {{ color: #ffffff; border-bottom: 2px solid {BLUE}; }}
+#Blue1, #Blue1:hover {{ background: {BLUE}; color: #0b0c0e; }}
 #Kill {{ font-size: 11px; background: transparent; color: {SOFT}; }}
 #Kill:hover {{ background: {KEY}; }}
 #Kill[displayValue="1"] {{ background: {RED}; color: #0b0c0e; }}
