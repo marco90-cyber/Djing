@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Trasforma il sorgente di Mixxx (versione in MIXXX_VERSION) in Djing.
+
+Uso: python tools/apply.py CARTELLA_MIXXX
+Ogni sostituzione e' controllata: se Mixxx cambia, lo script si ferma e dice dove.
+"""
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+VERSION = (ROOT / "VERSION").read_text().strip()
+
+
+def patch(src, file, *pairs):
+    path = src / file
+    raw = path.read_bytes()
+    text = raw.decode("latin-1")  # conserva ogni byte
+    for old, new in pairs:
+        if old not in text:
+            sys.exit(f"{file}: testo non trovato: {old[:80]!r}")
+        text = text.replace(old, new)
+    path.write_bytes(text.encode("latin-1"))
+
+
+def main():
+    src = Path(sys.argv[1]).resolve()
+
+    # grafica e mappature
+    skin = src / "res/skins/Djing"
+    if skin.exists():
+        shutil.rmtree(skin)
+    shutil.copytree(ROOT / "skin/Djing", skin)
+    for f in (ROOT / "controllers").glob("*AIR*Plus*"):
+        shutil.copy(f, src / "res/controllers")
+    patch(src, "src/skin/skinloader.cpp",
+          ('QString SkinLoader::getDefaultSkinName() const {\n    return "LateNight";', 'QString SkinLoader::getDefaultSkinName() const {\n    return "Djing";'))
+
+    # nome dell'app: da qui dipende anche la cartella delle impostazioni, separata da Mixxx
+    patch(src, "src/util/versionstore.cpp", ('kMixxx = QStringLiteral("Mixxx")', 'kMixxx = QStringLiteral("Djing")'))
+    patch(src, "src/preferences/upgrade.cpp", ("/Local Settings/Application Data/Mixxx/", "/Local Settings/Application Data/Djing/"))
+    patch(src, "src/mixxx.rc",
+          ('VER_PRODUCTNAME_STR         "Mixxx\\0"', 'VER_PRODUCTNAME_STR         "Djing\\0"'),
+          ('"Mixxx digital DJ software"', '"Djing, software DJ basato su Mixxx"'))
+
+    # crossfader: NORMALE = curva lineare, SCRATCH = taglio netto
+    patch(src, "src/engine/enginexfader.cpp", ("kTransformMin = 0.6;", "kTransformMin = 1.0;"))
+
+    # logo di avvio e icona
+    shutil.copy(ROOT / "branding/djing-logo.svg", src / "res/images/mixxx-icon-logo-symbolic.svg")
+    shutil.copy(ROOT / "branding/djing-logo.svg", src / "res/images/mixxx-icon-logo-christmas.svg")
+    shutil.copy(ROOT / "branding/djing.ico", src / "res/images/icons/ic_mixxx.ico")
+
+    # programma di installazione: identita' propria, cosi' non tocca un Mixxx gia' installato
+    patch(src, "CMakeLists.txt",
+          ('set(CPACK_PACKAGE_NAME "Mixxx")', 'set(CPACK_PACKAGE_NAME "Djing")'),
+          ('set(CPACK_PACKAGE_VENDOR "Mixxx Project")', 'set(CPACK_PACKAGE_VENDOR "marco90-cyber")'),
+          ('set(CPACK_PACKAGE_INSTALL_DIRECTORY "Mixxx")', 'set(CPACK_PACKAGE_INSTALL_DIRECTORY "Djing")'),
+          ('set(CPACK_PACKAGE_EXECUTABLES "mixxx;Mixxx")', 'set(CPACK_PACKAGE_EXECUTABLES "mixxx;Djing")'),
+          ('set(CPACK_PACKAGE_HOMEPAGE_URL "https://www.mixxx.org/")', 'set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/marco90-cyber/Djing")'),
+          ("921DC99C-4DCF-478D-B950-50685CB9E6BE", "5B1F0C62-7E0A-4C7B-9B57-3D0B7A6C1D90"),
+          ("  add_subdirectory(packaging/wix)\n", ""))
+    path = src / "CMakeLists.txt"
+    text = path.read_text(encoding="utf-8")
+    text, n = re.subn(r'  file\(\n    GENERATE OUTPUT\n      "\$\{CMAKE_CURRENT_BINARY_DIR\}/packaging/wix/MixxxUpgradePatch\.xml".*?\n  \)\n'
+                      r'  set\(\n    CPACK_WIX_PATCH_FILE\n.*?\n  \)\n', "", text, flags=re.S)
+    if n != 1:
+        sys.exit("CMakeLists.txt: blocco di aggiornamento WiX non trovato")
+    text, n = re.subn(r"^include\(CPack\)$", f'set(CPACK_PACKAGE_VERSION "{VERSION}")\ninclude(CPack)', text, flags=re.M)
+    if n != 1:
+        sys.exit("CMakeLists.txt: include(CPack) non trovato")
+    path.write_text(text, encoding="utf-8", newline="\n")
+    print(f"Djing {VERSION} applicato a {src}")
+
+
+if __name__ == "__main__":
+    main()

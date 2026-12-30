@@ -1,0 +1,138 @@
+/* Generato da tools/gen_skin.py */
+WMainMenuBar { color: #eef0f3; background: #090a0c; }
+WMainMenuBar::item:selected { background: #22252b; }
+#Djing, #Rows, #Col { background: #090a0c; }
+#Djing { font-family: "Figtree", "Segoe UI", "Open Sans", sans-serif; font-size: 12px; color: #eef0f3; padding: 6px; qproperty-layoutSpacing: 5; }
+#Rows, #Col { qproperty-layoutSpacing: 5; }
+#Row { qproperty-layoutSpacing: 5; }
+#Top { qproperty-layoutSpacing: 8; padding: 0 6px; }
+#Stack { qproperty-layoutSpacing: 5; }
+#Tight { qproperty-layoutSpacing: 0; }
+#Center { qproperty-layoutSpacing: 2; qproperty-layoutAlignment: 'AlignHCenter'; }
+#Channel { qproperty-layoutSpacing: 1; qproperty-layoutAlignment: 'AlignHCenter'; }
+#Panel, #Deck, #Mixer, #Lib { background: #14161a; border: 1px solid #25282e; border-radius: 7px; }
+#Panel { padding: 4px 8px; qproperty-layoutSpacing: 6; }
+#Slim { background: #14161a; border: 1px solid #25282e; border-radius: 7px; padding: 0 10px; qproperty-layoutSpacing: 8; }
+#Tiles { qproperty-layoutSpacing: 2; }
+#Deck { padding: 6px; qproperty-layoutSpacing: 4; }
+#Mixer { padding: 7px 5px; qproperty-layoutSpacing: 2; }
+#Lib { padding: 6px; }
+#DeckIn { qproperty-layoutSpacing: 5; }
+#Seg { background: #050607; border-radius: 4px; qproperty-layoutSpacing: 0; }
+#Drop { border: 1px dashed #3a3e47; border-radius: 5px; qproperty-layoutSpacing: 6; qproperty-layoutAlignment: 'AlignCenter'; }
+WLabel, WTrackProperty, WNumber, WNumberPos, WNumberRate, WKey, WTime { color: #eef0f3; background: transparent; }
+#Tiny { color: #a3a9b4; font-size: 11px; font-weight: 600; }
+#Switch, #Switch:hover { background: transparent; }
+#SetName { font-size: 13px; font-weight: 600; }
+#SetCol { qproperty-layoutSpacing: 2; }
+#Wide { qproperty-layoutSpacing: 26; }
+#Soft, #SoftRight { color: #a3a9b4; font-size: 12px; }
+#Title { font-size: 16px; font-weight: 600; }
+#Big { font-size: 19px; font-weight: 600; }
+#Logo { font-size: 19px; font-weight: bold; }
+#KeyTag { font-size: 12px; font-weight: bold; color: #0b0c0e; background: #ee7fc0; border-radius: 4px; }
+WPushButton { font-size: 12px; font-weight: 600; color: #d3d7de; background: #22252b; border: 0; border-radius: 4px; }
+WPushButton:hover { background: #2d3139; }
+WPushButton[pressed="true"] { background: #3a3e47; }
+#Nav { background: transparent; border-radius: 0; border-bottom: 2px solid transparent; }
+#Nav[displayValue="1"] { color: #ffffff; border-bottom: 2px solid #3d8bfd; }
+#Tab { background: transparent; color: #a3a9b4; }
+#Tab[displayValue="1"] { background: #3a3e47; color: #ffffff; }
+#Play, #Play:hover { background: #a6e34b; }
+#Blue[displayValue="1"], #Blue[displayValue="2"] { background: #3d8bfd; color: #0b0c0e; }
+#Amber[displayValue="1"] { background: #ffab2e; color: #0b0c0e; }
+#Lime[displayValue="1"] { background: #a6e34b; color: #0b0c0e; }
+#Pink[displayValue="1"] { background: #ee7fc0; color: #0b0c0e; }
+#Rec[displayValue="1"], #Rec[displayValue="2"] { background: #ff4b3a; color: #0b0c0e; }
+#Hotcue { font-size: 14px; background: #1c1f24; border-top: 2px solid #3a3e47; border-radius: 4px; }
+#Hotcue[light="true"] { color: #0b0c0e; }
+#Hotcue[dark="true"] { color: #ffffff; }
+WBeatSpinBox { font-size: 13px; font-weight: bold; color: #eef0f3; background: #050607; border: 0; border-radius: 4px; padding: 0 3px; selection-background-color: #3a3e47; }
+WBeatSpinBox::up-button, WBeatSpinBox::down-button { width: 0; }
+WEffectSelector, WEffectChainPresetSelector, WComboBox { font-size: 14px; font-weight: 600; color: #eef0f3; background: #22252b; border: 0; border-radius: 4px; padding: 2px 8px; }
+WEffectSelector::drop-down { border: 0; width: 18px; }
+WEffectSelector QAbstractItemView { color: #eef0f3; background: #22252b; selection-background-color: #3a3e47; border: 0; }
+WSearchLineEdit { font-size: 13px; color: #eef0f3; background: #050607; border: 1px solid #25282e; border-radius: 5px; padding: 5px 8px; selection-background-color: #3a3e47; }
+WSearchLineEdit QToolButton { background: transparent; border: 0; }
+WSearchLineEdit::drop-down { border: 0; width: 18px; }
+WLibrarySidebar, WTrackTableView, WLibraryTextBrowser { font-size: 13px; color: #eef0f3; background: #14161a; alternate-background-color: #191b20; border: 0; outline: 0; selection-background-color: #274e86; selection-color: #ffffff; }
+WLibrarySidebar::item { padding: 3px 2px; }
+WLibrarySidebar::item:selected, WTrackTableView::item:selected { background: #274e86; color: #ffffff; }
+QHeaderView { background: #14161a; border: 0; }
+QHeaderView::section { font-size: 12px; color: #a3a9b4; background: #14161a; border: 0; border-bottom: 1px solid #25282e; padding: 4px 6px; }
+QSplitter::handle { background: transparent; }
+#MainSplit::handle { height: 5px; }
+#LibSplit::handle { width: 6px; }
+QScrollBar { background: transparent; border: 0; }
+QScrollBar:vertical { width: 9px; }
+QScrollBar:horizontal { height: 9px; }
+QScrollBar::handle { background: #3a3e47; border-radius: 4px; min-height: 30px; min-width: 30px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+#Lib QLabel, #Lib QRadioButton, #Lib QCheckBox { color: #eef0f3; }
+#Lib #SetHint { font-size: 11px; color: #a3a9b4; }
+#Lib #SetA { font-weight: bold; color: #ff6250; }
+#Lib #SetB { font-weight: bold; color: #45d6b5; }
+#Lib #SetC { font-weight: bold; color: #a98bff; }
+#Lib #SetD { font-weight: bold; color: #3d8bfd; }
+#Lib QPushButton { color: #eef0f3; background: #22252b; border: 0; border-radius: 4px; padding: 4px 9px; }
+#Lib QPushButton:checked { color: #0b0c0e; background: #3d8bfd; }
+#LetterA { font-size: 30px; font-weight: bold; color: #ff9f5a; }
+#TagA { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #ff9f5a; border-radius: 4px; }
+#LetterB { font-size: 30px; font-weight: bold; color: #3d8bfd; }
+#TagB { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #3d8bfd; border-radius: 4px; }
+#LetterC { font-size: 30px; font-weight: bold; color: #45d6b5; }
+#TagC { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #45d6b5; border-radius: 4px; }
+#LetterD { font-size: 30px; font-weight: bold; color: #a98bff; }
+#TagD { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #a98bff; border-radius: 4px; }
+#Fx1[displayValue="1"] { background: #ff6250; color: #0b0c0e; }
+#Fx2[displayValue="1"] { background: #b7d84a; color: #0b0c0e; }
+#Fx3[displayValue="1"] { background: #ee7fc0; color: #0b0c0e; }
+#Smp0 { background: #1c1f24; border-bottom: 2px solid #ee7fc0; }
+#Smp0[highlight="1"], #Smp0[pressed="true"] { background: #ee7fc0; color: #0b0c0e; }
+#Pad0 { background: #1c1f24; border-top: 2px solid #ee7fc0; }
+#Pad0[displayValue="1"], #Pad0[pressed="true"] { background: #ee7fc0; color: #0b0c0e; }
+#Stem0 { background: #ee7fc0; color: #0b0c0e; }
+#Stem0[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Smp1 { background: #1c1f24; border-bottom: 2px solid #ff9f5a; }
+#Smp1[highlight="1"], #Smp1[pressed="true"] { background: #ff9f5a; color: #0b0c0e; }
+#Pad1 { background: #1c1f24; border-top: 2px solid #ff9f5a; }
+#Pad1[displayValue="1"], #Pad1[pressed="true"] { background: #ff9f5a; color: #0b0c0e; }
+#Stem1 { background: #ff9f5a; color: #0b0c0e; }
+#Stem1[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Smp2 { background: #1c1f24; border-bottom: 2px solid #ffd75e; }
+#Smp2[highlight="1"], #Smp2[pressed="true"] { background: #ffd75e; color: #0b0c0e; }
+#Pad2 { background: #1c1f24; border-top: 2px solid #ffd75e; }
+#Pad2[displayValue="1"], #Pad2[pressed="true"] { background: #ffd75e; color: #0b0c0e; }
+#Stem2 { background: #ffd75e; color: #0b0c0e; }
+#Stem2[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Smp3 { background: #1c1f24; border-bottom: 2px solid #7ddc7a; }
+#Smp3[highlight="1"], #Smp3[pressed="true"] { background: #7ddc7a; color: #0b0c0e; }
+#Pad3 { background: #1c1f24; border-top: 2px solid #7ddc7a; }
+#Pad3[displayValue="1"], #Pad3[pressed="true"] { background: #7ddc7a; color: #0b0c0e; }
+#Stem3 { background: #7ddc7a; color: #0b0c0e; }
+#Stem3[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Smp4 { background: #1c1f24; border-bottom: 2px solid #45d6b5; }
+#Smp4[highlight="1"], #Smp4[pressed="true"] { background: #45d6b5; color: #0b0c0e; }
+#Pad4 { background: #1c1f24; border-top: 2px solid #45d6b5; }
+#Pad4[displayValue="1"], #Pad4[pressed="true"] { background: #45d6b5; color: #0b0c0e; }
+#Stem4 { background: #45d6b5; color: #0b0c0e; }
+#Stem4[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Smp5 { background: #1c1f24; border-bottom: 2px solid #5aa7ff; }
+#Smp5[highlight="1"], #Smp5[pressed="true"] { background: #5aa7ff; color: #0b0c0e; }
+#Pad5 { background: #1c1f24; border-top: 2px solid #5aa7ff; }
+#Pad5[displayValue="1"], #Pad5[pressed="true"] { background: #5aa7ff; color: #0b0c0e; }
+#Stem5 { background: #5aa7ff; color: #0b0c0e; }
+#Stem5[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Smp6 { background: #1c1f24; border-bottom: 2px solid #8f86ff; }
+#Smp6[highlight="1"], #Smp6[pressed="true"] { background: #8f86ff; color: #0b0c0e; }
+#Pad6 { background: #1c1f24; border-top: 2px solid #8f86ff; }
+#Pad6[displayValue="1"], #Pad6[pressed="true"] { background: #8f86ff; color: #0b0c0e; }
+#Stem6 { background: #8f86ff; color: #0b0c0e; }
+#Stem6[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Smp7 { background: #1c1f24; border-bottom: 2px solid #d77cff; }
+#Smp7[highlight="1"], #Smp7[pressed="true"] { background: #d77cff; color: #0b0c0e; }
+#Pad7 { background: #1c1f24; border-top: 2px solid #d77cff; }
+#Pad7[displayValue="1"], #Pad7[pressed="true"] { background: #d77cff; color: #0b0c0e; }
+#Stem7 { background: #d77cff; color: #0b0c0e; }
+#Stem7[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }

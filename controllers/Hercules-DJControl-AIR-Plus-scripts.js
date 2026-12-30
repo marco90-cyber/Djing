@@ -1,0 +1,373 @@
+// Hercules DJControl AIR+ per Djing / Mixxx (2.4 o successivo)
+// Codici MIDI dal documento Hercules "DJCAir+ - Technical specifications & MIDI Mapping".
+// Licenza: GPL-2.0-or-later
+var AirPlus = {};
+
+// ---------------------------------------------------------------- IMPOSTAZIONI
+AirPlus.jogSteps = 750;        // passi per giro: piu' basso = scratch piu' veloce
+AirPlus.rpm = 33 + 1 / 3;
+AirPlus.bendScale = 0.15;      // forza della jog quando rallenta o accelera il brano
+AirPlus.seekScale = 0.0004;    // velocita' di ricerca con Shift + jog
+AirPlus.samplePads = "hotcue"; // pad in modalita' Sample: "hotcue" (5-8) oppure "sampler"
+AirPlus.airUnit = 3;           // effetto mosso dal sensore AIR all'avvio (1, 2 o 3)
+
+// ----------------------------------------------------------------------- STATO
+AirPlus.group = ["[Channel1]", "[Channel2]"]; // deck comandati dal lato A e dal lato B
+AirPlus.shift = [false, false];
+AirPlus.knobFilter = [false, false];          // manopola Gain usata come Filtro
+AirPlus.vinyl = true;                         // true = VINYL (scratch), false = JOG
+AirPlus.vinylLinked = false;                  // vero se c'e' la grafica Djing
+AirPlus.air = false;
+AirPlus.airSaved = 0;
+AirPlus.beat = [0, 0];
+AirPlus.msb = {};
+AirPlus.hasLsb = {};
+AirPlus.connections = [[], []];
+
+AirPlus.loopSizes = [1, 2, 4, 8];
+AirPlus.led = { // note dei LED: [lato A, lato B]
+    fx: [0x01, 0x1C], play: [0x11, 0x2C], cue: [0x12, 0x2D], sync: [0x13, 0x2E],
+    filter: [0x17, 0x32], listen: [0x19, 0x34], hotcue: [0x44, 0x4C], sample: [0x48, 0x50],
+    beat: [0x54, 0x58],
+};
+AirPlus.knobs = { // CC: [lato, funzione]
+    0x02: [0, "volume"], 0x04: [0, "rate"], 0x05: [0, "high"], 0x06: [0, "mid"],
+    0x07: [0, "low"], 0x08: [0, "gain"],
+    0x09: [1, "volume"], 0x0A: [1, "rate"], 0x0B: [1, "high"], 0x0C: [1, "mid"],
+    0x0D: [1, "low"], 0x0E: [1, "gain"],
+};
+AirPlus.gainCc = [0x08, 0x0E];
+
+// ----------------------------------------------------------------------- AIUTI
+AirPlus.light = function(note, on) {
+    midi.sendShortMsg(0x90, note, on ? 0x7F : 0x00);
+};
+AirPlus.toggle = function(group, key) {
+    engine.setValue(group, key, engine.getValue(group, key) > 0 ? 0 : 1);
+};
+AirPlus.deckNumber = function(side) {
+    return parseInt(AirPlus.group[side].replace(/\D/g, ""), 10);
+};
+AirPlus.unit = function(n) {
+    return `[EffectRack1_EffectUnit${n}]`;
+};
+AirPlus.relative = function(value) { // 01-3F avanti, 7F-40 indietro
+    return value < 0x40 ? value : value - 0x80;
+};
+AirPlus.target = function(cc) {
+    if (cc === 0x01) { return ["[Master]", "crossfader"]; }
+    const [side, name] = AirPlus.knobs[cc];
+    const g = AirPlus.group[side];
+    const eq = `[EqualizerRack1_${g}_Effect1]`;
+    switch (name) {
+    case "high": return [eq, "parameter3"];
+    case "mid": return [eq, "parameter2"];
+    case "low": return [eq, "parameter1"];
+    case "gain": return AirPlus.knobFilter[side] ? [`[QuickEffectRack1_${g}]`, "super1"] : [g, "pregain"];
+    default: return [g, name];
+    }
+};
+// Evita i salti: il comando riparte solo quando raggiunge il valore a schermo.
+AirPlus.catchUp = function(cc) {
+    const [group, key] = AirPlus.target(cc);
+    engine.softTakeover(group, key, true);
+    engine.softTakeoverIgnoreNextValue(group, key);
+};
+
+// -------------------------------------------------------------- AVVIO E USCITA
+AirPlus.allOff = function() {
+    for (let n = 0x01; n <= 0x5B; n++) { AirPlus.light(n, false); }
+};
+AirPlus.init = function() {
+    AirPlus.allOff();
+    AirPlus.linkVinyl();
+    AirPlus.updateHeadLeds();
+    AirPlus.connectSide(0);
+    AirPlus.connectSide(1);
+    engine.makeConnection("[Recording]", "status", (v) => AirPlus.light(0x41, v > 0));
+    for (const cc of [0x04, 0x0A, 0x08, 0x0E]) { AirPlus.catchUp(cc); } // pitch e gain
+    midi.sendShortMsg(0xB0, 0x7F, 0x7F); // chiede la posizione di fader e manopole
+};
+AirPlus.shutdown = function() {
+    if (AirPlus.air) { AirPlus.setAir(false); }
+    AirPlus.allOff();
+};
+
+// ------------------------------------------------------------------------- LED
+AirPlus.connectSide = function(side) {
+    AirPlus.connections[side].forEach((c) => c.disconnect());
+    AirPlus.connections[side] = [];
+    const g = AirPlus.group[side];
+    const watch = function(group, key, callback) {
+        const c = engine.makeConnection(group, key, callback);
+        if (c) {
+            AirPlus.connections[side].push(c);
+            c.trigger();
+        }
+    };
+    const follow = (group, key, note) => watch(group, key, (v) => AirPlus.light(note, v > 0));
+    const L = AirPlus.led;
+
+    follow(g, "play_indicator", L.play[side]);
+    follow(g, "cue_indicator", L.cue[side]);
+    follow(g, "sync_enabled", L.sync[side]);
+    follow(g, "pfl", L.listen[side]);
+    for (let i = 0; i < 4; i++) {
+        follow(g, `hotcue_${i + 1}_status`, L.hotcue[side] + i);
+        if (AirPlus.samplePads === "sampler") {
+            follow(`[Sampler${side * 4 + i + 1}]`, "play_indicator", L.sample[side] + i);
+        } else {
+            follow(g, `hotcue_${i + 5}_status`, L.sample[side] + i);
+        }
+        if (i < 3) { follow(AirPlus.unit(i + 1), `group_${g}_enable`, L.fx[side] + i); }
+        follow(g, `beatloop_${AirPlus.loopSizes[i]}_enabled`, L.fx[side] + 4 + i);
+    }
+    follow(g, "slip_enabled", L.fx[side] + 3);
+    AirPlus.light(L.filter[side], AirPlus.knobFilter[side]);
+
+    const beatLed = (step, on) => AirPlus.light(L.beat[side] + step, on);
+    watch(g, "beat_active", function(v) {
+        if (v <= 0 || engine.getValue(g, "play") === 0) { return; }
+        beatLed(AirPlus.beat[side], false);
+        AirPlus.beat[side] = (AirPlus.beat[side] + 1) % 4;
+        beatLed(AirPlus.beat[side], true);
+    });
+    watch(g, "play", function(v) {
+        if (v === 0) {
+            for (let i = 0; i < 4; i++) { beatLed(i, false); }
+            AirPlus.beat[side] = 3; // il prossimo battito accende il primo LED
+        }
+    });
+};
+AirPlus.updateHeadLeds = function() {
+    const cueOnly = engine.getValue("[Master]", "headMix") < -0.5;
+    AirPlus.light(0x37, cueOnly);
+    AirPlus.light(0x38, !cueOnly);
+};
+
+// ------------------------------------------------------------ FADER E MANOPOLE
+AirPlus.apply = function(cc, parameter) {
+    const [group, key] = AirPlus.target(cc);
+    engine.setParameter(group, key, parameter);
+};
+AirPlus.knob = function(_channel, cc, value) {
+    AirPlus.msb[cc] = value;
+    if (!AirPlus.hasLsb[cc]) { AirPlus.apply(cc, value / 0x7F); }
+};
+AirPlus.knobFine = function(_channel, control, value) { // seconda meta' dei 14 bit
+    const cc = control - 0x20;
+    if (AirPlus.msb[cc] === undefined) { return; }
+    AirPlus.hasLsb[cc] = true;
+    AirPlus.apply(cc, (AirPlus.msb[cc] * 128 + value) / 16383);
+};
+
+// ------------------------------------------------------------------------- JOG
+// Il tasto Vinyl e l'interruttore nelle Impostazioni di Djing sono la stessa cosa.
+AirPlus.setVinyl = function(on) {
+    AirPlus.vinyl = on;
+    AirPlus.light(0x39, on);
+};
+AirPlus.linkVinyl = function() {
+    const c = engine.makeConnection("[Djing]", "vinyl", (v) => AirPlus.setVinyl(v > 0));
+    AirPlus.vinylLinked = Boolean(c);
+    if (c) {
+        c.trigger();
+    } else {
+        AirPlus.setVinyl(AirPlus.vinyl);
+    }
+};
+AirPlus.toggleVinyl = function() {
+    const on = !AirPlus.vinyl;
+    AirPlus.setVinyl(on);
+    if (AirPlus.vinylLinked) { engine.setValue("[Djing]", "vinyl", on ? 1 : 0); }
+};
+AirPlus.jogTouch = function(side, value) {
+    const deck = AirPlus.deckNumber(side);
+    if (value > 0 && AirPlus.vinyl && !AirPlus.shift[side]) {
+        const alpha = 1 / 8;
+        engine.scratchEnable(deck, AirPlus.jogSteps, AirPlus.rpm, alpha, alpha / 32);
+    } else if (engine.isScratching(deck)) {
+        engine.scratchDisable(deck);
+    }
+};
+AirPlus.jogTurn = function(_channel, control, value) {
+    const side = (control === 0x66 || control === 0x68) ? 0 : 1;
+    const g = AirPlus.group[side];
+    const deck = AirPlus.deckNumber(side);
+    const delta = AirPlus.relative(value);
+    if (engine.isScratching(deck)) {
+        engine.scratchTick(deck, delta);
+    } else if (AirPlus.shift[side]) {
+        const pos = engine.getValue(g, "playposition") + delta * AirPlus.seekScale;
+        engine.setValue(g, "playposition", Math.max(0, Math.min(1, pos)));
+    } else {
+        engine.setValue(g, "jog", delta * AirPlus.bendScale);
+    }
+};
+
+// ---------------------------------------------------------------- TASTI DECK
+// Ogni funzione riceve: lato (0 = A, 1 = B), valore (> 0 = premuto)
+AirPlus.play = function(side, value) {
+    const g = AirPlus.group[side];
+    if (AirPlus.shift[side]) {
+        engine.setValue(g, "play_stutter", value > 0 ? 1 : 0);
+    } else if (value > 0) {
+        AirPlus.toggle(g, "play");
+    }
+};
+AirPlus.cue = function(side, value) {
+    const g = AirPlus.group[side];
+    if (AirPlus.shift[side] && value > 0) {
+        engine.setValue(g, "start_stop", 1);
+        engine.setValue(g, "start_stop", 0);
+    } else {
+        engine.setValue(g, "cue_default", value > 0 ? 1 : 0);
+    }
+};
+AirPlus.sync = function(side, value) {
+    if (value === 0) { return; }
+    AirPlus.toggle(AirPlus.group[side], AirPlus.shift[side] ? "sync_leader" : "sync_enabled");
+};
+AirPlus.shiftKey = function(side, value) {
+    AirPlus.shift[side] = value > 0;
+};
+AirPlus.filterKey = function(side, value) {
+    if (value === 0) { return; }
+    if (AirPlus.shift[side]) {
+        AirPlus.toggle(AirPlus.group[side], "keylock");
+        return;
+    }
+    AirPlus.knobFilter[side] = !AirPlus.knobFilter[side];
+    AirPlus.light(AirPlus.led.filter[side], AirPlus.knobFilter[side]);
+    AirPlus.catchUp(AirPlus.gainCc[side]);
+};
+AirPlus.listen = function(side, value) {
+    if (value === 0) { return; }
+    if (AirPlus.shift[side]) {
+        AirPlus.switchDeck(side);
+    } else {
+        AirPlus.toggle(AirPlus.group[side], "pfl");
+    }
+};
+AirPlus.switchDeck = function(side) { // A <-> C, B <-> D
+    if (engine.getValue("[App]", "num_decks") < 4) { return; }
+    const old = AirPlus.deckNumber(side);
+    if (engine.isScratching(old)) { engine.scratchDisable(old); }
+    AirPlus.group[side] = `[Channel${old > 2 ? old - 2 : old + 2}]`;
+    AirPlus.connectSide(side);
+    for (const cc in AirPlus.knobs) {
+        if (AirPlus.knobs[cc][0] === side) { AirPlus.catchUp(Number(cc)); }
+    }
+};
+AirPlus.load = function(side, value) {
+    if (value > 0) { engine.setValue(AirPlus.group[side], "LoadSelectedTrack", 1); }
+};
+
+// ------------------------------------------------- 8 TASTI FX (BANCO 1 E 2)
+AirPlus.fx = function(side, index, value) {
+    const g = AirPlus.group[side];
+    if (index >= 4) { // banco 2: loop
+        if (value > 0) { engine.setValue(g, `beatloop_${AirPlus.loopSizes[index - 4]}_toggle`, 1); }
+    } else if (value === 0) {
+        return;
+    } else if (index === 3) {
+        AirPlus.toggle(g, "slip_enabled");
+    } else { // effetto 1-3 acceso o spento su questo deck
+        AirPlus.toggle(AirPlus.unit(index + 1), `group_${g}_enable`);
+    }
+};
+AirPlus.fxShift = function(side, index, value) {
+    const g = AirPlus.group[side];
+    const on = value > 0 ? 1 : 0;
+    if (index < 3) {
+        if (on) { AirPlus.chooseAirUnit(index + 1); }
+        return;
+    }
+    engine.setValue(g, ["reverseroll", "loop_halve", "loop_double",
+        "beatjump_4_backward", "beatjump_4_forward"][index - 3], on);
+};
+
+// ------------------------------------------------------------------------- PAD
+AirPlus.pad = function(side, index, value) {
+    const g = AirPlus.group[side];
+    const on = value > 0 ? 1 : 0;
+    if (index >= 4 && AirPlus.samplePads === "sampler") {
+        const s = `[Sampler${side * 4 + index - 3}]`;
+        if (!on) { return; }
+        if (AirPlus.shift[side]) {
+            engine.setValue(s, "LoadSelectedTrack", 1);
+        } else {
+            engine.setValue(s, "cue_gotoandplay", 1);
+        }
+        return;
+    }
+    const name = `hotcue_${index + 1}_`;
+    if (!on) {
+        engine.setValue(g, `${name}activate`, 0);
+        engine.setValue(g, `${name}clear`, 0);
+    } else {
+        engine.setValue(g, name + (AirPlus.shift[side] ? "clear" : "activate"), 1);
+    }
+};
+
+// ------------------------------------------------------------------ SENSORE AIR
+// Magic lo accende e lo spegne. Mano lontana = effetto a zero, mano vicina = massimo.
+AirPlus.setAir = function(on) {
+    const unit = AirPlus.unit(AirPlus.airUnit);
+    if (on) {
+        AirPlus.airSaved = engine.getValue(unit, "mix");
+        engine.setValue(unit, "mix", 0);
+    } else {
+        engine.setValue(unit, "mix", AirPlus.airSaved);
+    }
+    AirPlus.air = on;
+    AirPlus.light(0x42, on);
+};
+AirPlus.chooseAirUnit = function(n) {
+    const wasOn = AirPlus.air;
+    if (wasOn) { AirPlus.setAir(false); }
+    AirPlus.airUnit = n;
+    if (wasOn) { AirPlus.setAir(true); }
+};
+AirPlus.airMove = function(_channel, _control, value) {
+    if (AirPlus.air) { engine.setValue(AirPlus.unit(AirPlus.airUnit), "mix", value / 0x7F); }
+};
+
+// ------------------------------------------------------------- TASTI GENERALI
+AirPlus.common = function(note, value) {
+    if (value === 0) { return; }
+    const shift = AirPlus.shift[0] || AirPlus.shift[1];
+    switch (note) {
+    case 0x37: engine.setValue("[Master]", "headMix", -1); AirPlus.updateHeadLeds(); break;
+    case 0x38: engine.setValue("[Master]", "headMix", 0); AirPlus.updateHeadLeds(); break;
+    case 0x39: AirPlus.toggleVinyl(); break;
+    case 0x41: engine.setValue("[Recording]", "toggle_recording", 1); break;
+    case 0x42: AirPlus.setAir(!AirPlus.air); break;
+    case 0x43: engine.setValue("[Library]", shift ? "MoveFocusForward" : "GoToItem", 1); break;
+    }
+};
+AirPlus.browse = function(_channel, _control, value) {
+    engine.setValue("[Library]", "MoveVertical", AirPlus.relative(value));
+};
+
+// ------------------------------------------------------- SMISTAMENTO DELLE NOTE
+AirPlus.deckKeys = ["play", "cue", "sync", "shiftKey", null, null, "filterKey", null, "listen", "load", "jogTouch"];
+AirPlus.note = function(_channel, note, value, status) {
+    if ((status & 0xF0) === 0x80) { value = 0; }
+    if (note >= 0x44) {
+        const n = note - 0x44;
+        AirPlus.pad(n >> 3, n & 7, value);
+    } else if (note >= 0x37) {
+        AirPlus.common(note, value);
+    } else {
+        const side = note >= 0x1C ? 1 : 0;
+        const n = note - (side ? 0x1C : 0x01);
+        if (n < 8) {
+            AirPlus.fx(side, n, value);
+        } else if (n < 16) {
+            AirPlus.fxShift(side, n - 8, value);
+        } else if (AirPlus.deckKeys[n - 16]) {
+            AirPlus[AirPlus.deckKeys[n - 16]](side, value);
+        }
+    }
+};

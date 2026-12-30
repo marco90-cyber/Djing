@@ -1,0 +1,1392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MixxxControllerPreset mixxxVersion="2.4.0" schemaVersion="1">
+  <info>
+    <name>Hercules DJControl AIR+ (Djing)</name>
+    <author>Djing</author>
+    <description>Mappatura per Hercules DJControl AIR+ con scratch, hot cue, loop, effetti e sensore AIR.</description>
+  </info>
+  <controller id="DJControl AIR+">
+    <scriptfiles>
+      <file filename="Hercules-DJControl-AIR-Plus-scripts.js" functionprefix="AirPlus"/>
+    </scriptfiles>
+    <controls>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 1 deck A</description>
+        <status>0x90</status>
+        <midino>0x01</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 1 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x01</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 2 deck A</description>
+        <status>0x90</status>
+        <midino>0x02</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 2 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x02</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 3 deck A</description>
+        <status>0x90</status>
+        <midino>0x03</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 3 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x03</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 4 deck A</description>
+        <status>0x90</status>
+        <midino>0x04</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 4 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x04</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 5 deck A</description>
+        <status>0x90</status>
+        <midino>0x05</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 5 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x05</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 6 deck A</description>
+        <status>0x90</status>
+        <midino>0x06</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 6 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x06</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 7 deck A</description>
+        <status>0x90</status>
+        <midino>0x07</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 7 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x07</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 8 deck A</description>
+        <status>0x90</status>
+        <midino>0x08</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 8 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x08</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 1 deck A</description>
+        <status>0x90</status>
+        <midino>0x09</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 1 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x09</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 2 deck A</description>
+        <status>0x90</status>
+        <midino>0x0A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 2 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x0A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 3 deck A</description>
+        <status>0x90</status>
+        <midino>0x0B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 3 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x0B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 4 deck A</description>
+        <status>0x90</status>
+        <midino>0x0C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 4 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x0C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 5 deck A</description>
+        <status>0x90</status>
+        <midino>0x0D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 5 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x0D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 6 deck A</description>
+        <status>0x90</status>
+        <midino>0x0E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 6 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x0E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 7 deck A</description>
+        <status>0x90</status>
+        <midino>0x0F</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 7 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x0F</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 8 deck A</description>
+        <status>0x90</status>
+        <midino>0x10</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 8 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x10</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Play deck A</description>
+        <status>0x90</status>
+        <midino>0x11</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Play deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x11</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cue deck A</description>
+        <status>0x90</status>
+        <midino>0x12</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cue deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x12</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Sync deck A</description>
+        <status>0x90</status>
+        <midino>0x13</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Sync deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x13</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift deck A</description>
+        <status>0x90</status>
+        <midino>0x14</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x14</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Filtro deck A</description>
+        <status>0x90</status>
+        <midino>0x17</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Filtro deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x17</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cuffia deck A</description>
+        <status>0x90</status>
+        <midino>0x19</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cuffia deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x19</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Carica deck A</description>
+        <status>0x90</status>
+        <midino>0x1A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Carica deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x1A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Tocco jog deck A</description>
+        <status>0x90</status>
+        <midino>0x1B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Tocco jog deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x1B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 1 deck B</description>
+        <status>0x90</status>
+        <midino>0x1C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 1 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x1C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 2 deck B</description>
+        <status>0x90</status>
+        <midino>0x1D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 2 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x1D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 3 deck B</description>
+        <status>0x90</status>
+        <midino>0x1E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 3 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x1E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 4 deck B</description>
+        <status>0x90</status>
+        <midino>0x1F</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 4 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x1F</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 5 deck B</description>
+        <status>0x90</status>
+        <midino>0x20</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 5 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x20</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 6 deck B</description>
+        <status>0x90</status>
+        <midino>0x21</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 6 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x21</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 7 deck B</description>
+        <status>0x90</status>
+        <midino>0x22</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 7 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x22</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 8 deck B</description>
+        <status>0x90</status>
+        <midino>0x23</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>FX 8 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x23</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 1 deck B</description>
+        <status>0x90</status>
+        <midino>0x24</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 1 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x24</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 2 deck B</description>
+        <status>0x90</status>
+        <midino>0x25</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 2 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x25</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 3 deck B</description>
+        <status>0x90</status>
+        <midino>0x26</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 3 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x26</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 4 deck B</description>
+        <status>0x90</status>
+        <midino>0x27</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 4 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x27</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 5 deck B</description>
+        <status>0x90</status>
+        <midino>0x28</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 5 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x28</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 6 deck B</description>
+        <status>0x90</status>
+        <midino>0x29</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 6 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x29</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 7 deck B</description>
+        <status>0x90</status>
+        <midino>0x2A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 7 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x2A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 8 deck B</description>
+        <status>0x90</status>
+        <midino>0x2B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift FX 8 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x2B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Play deck B</description>
+        <status>0x90</status>
+        <midino>0x2C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Play deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x2C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cue deck B</description>
+        <status>0x90</status>
+        <midino>0x2D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cue deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x2D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Sync deck B</description>
+        <status>0x90</status>
+        <midino>0x2E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Sync deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x2E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift deck B</description>
+        <status>0x90</status>
+        <midino>0x2F</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Shift deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x2F</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Filtro deck B</description>
+        <status>0x90</status>
+        <midino>0x32</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Filtro deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x32</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cuffia deck B</description>
+        <status>0x90</status>
+        <midino>0x34</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cuffia deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x34</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Carica deck B</description>
+        <status>0x90</status>
+        <midino>0x35</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Carica deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x35</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Tocco jog deck B</description>
+        <status>0x90</status>
+        <midino>0x36</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Tocco jog deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x36</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cuffia Cue</description>
+        <status>0x90</status>
+        <midino>0x37</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cuffia Cue (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x37</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cuffia Mix</description>
+        <status>0x90</status>
+        <midino>0x38</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Cuffia Mix (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x38</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Vinyl</description>
+        <status>0x90</status>
+        <midino>0x39</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Vinyl (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x39</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Rec</description>
+        <status>0x90</status>
+        <midino>0x41</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Rec (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x41</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Magic (sensore AIR)</description>
+        <status>0x90</status>
+        <midino>0x42</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Magic (sensore AIR) (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x42</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Browse premuto</description>
+        <status>0x90</status>
+        <midino>0x43</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Browse premuto (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x43</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 1 deck A</description>
+        <status>0x90</status>
+        <midino>0x44</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 1 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x44</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 2 deck A</description>
+        <status>0x90</status>
+        <midino>0x45</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 2 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x45</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 3 deck A</description>
+        <status>0x90</status>
+        <midino>0x46</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 3 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x46</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 4 deck A</description>
+        <status>0x90</status>
+        <midino>0x47</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 4 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x47</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 1 deck A</description>
+        <status>0x90</status>
+        <midino>0x48</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 1 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x48</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 2 deck A</description>
+        <status>0x90</status>
+        <midino>0x49</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 2 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x49</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 3 deck A</description>
+        <status>0x90</status>
+        <midino>0x4A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 3 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x4A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 4 deck A</description>
+        <status>0x90</status>
+        <midino>0x4B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 4 deck A (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x4B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 1 deck B</description>
+        <status>0x90</status>
+        <midino>0x4C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 1 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x4C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 2 deck B</description>
+        <status>0x90</status>
+        <midino>0x4D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 2 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x4D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 3 deck B</description>
+        <status>0x90</status>
+        <midino>0x4E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 3 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x4E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 4 deck B</description>
+        <status>0x90</status>
+        <midino>0x4F</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Hot cue 4 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x4F</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 1 deck B</description>
+        <status>0x90</status>
+        <midino>0x50</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 1 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x50</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 2 deck B</description>
+        <status>0x90</status>
+        <midino>0x51</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 2 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x51</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 3 deck B</description>
+        <status>0x90</status>
+        <midino>0x52</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 3 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x52</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 4 deck B</description>
+        <status>0x90</status>
+        <midino>0x53</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.note</key>
+        <description>Pad Sample 4 deck B (rilascio)</description>
+        <status>0x80</status>
+        <midino>0x53</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Crossfader</description>
+        <status>0xB0</status>
+        <midino>0x01</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Crossfader (fine)</description>
+        <status>0xB0</status>
+        <midino>0x21</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Volume deck A</description>
+        <status>0xB0</status>
+        <midino>0x02</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Volume deck A (fine)</description>
+        <status>0xB0</status>
+        <midino>0x22</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Pitch deck A</description>
+        <status>0xB0</status>
+        <midino>0x04</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Pitch deck A (fine)</description>
+        <status>0xB0</status>
+        <midino>0x24</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Alti deck A</description>
+        <status>0xB0</status>
+        <midino>0x05</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Alti deck A (fine)</description>
+        <status>0xB0</status>
+        <midino>0x25</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Medi deck A</description>
+        <status>0xB0</status>
+        <midino>0x06</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Medi deck A (fine)</description>
+        <status>0xB0</status>
+        <midino>0x26</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Bassi deck A</description>
+        <status>0xB0</status>
+        <midino>0x07</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Bassi deck A (fine)</description>
+        <status>0xB0</status>
+        <midino>0x27</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Gain o Filtro deck A</description>
+        <status>0xB0</status>
+        <midino>0x08</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Gain o Filtro deck A (fine)</description>
+        <status>0xB0</status>
+        <midino>0x28</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Volume deck B</description>
+        <status>0xB0</status>
+        <midino>0x09</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Volume deck B (fine)</description>
+        <status>0xB0</status>
+        <midino>0x29</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Pitch deck B</description>
+        <status>0xB0</status>
+        <midino>0x0A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Pitch deck B (fine)</description>
+        <status>0xB0</status>
+        <midino>0x2A</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Alti deck B</description>
+        <status>0xB0</status>
+        <midino>0x0B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Alti deck B (fine)</description>
+        <status>0xB0</status>
+        <midino>0x2B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Medi deck B</description>
+        <status>0xB0</status>
+        <midino>0x0C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Medi deck B (fine)</description>
+        <status>0xB0</status>
+        <midino>0x2C</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Bassi deck B</description>
+        <status>0xB0</status>
+        <midino>0x0D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Bassi deck B (fine)</description>
+        <status>0xB0</status>
+        <midino>0x2D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knob</key>
+        <description>Gain o Filtro deck B</description>
+        <status>0xB0</status>
+        <midino>0x0E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.knobFine</key>
+        <description>Gain o Filtro deck B (fine)</description>
+        <status>0xB0</status>
+        <midino>0x2E</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.airMove</key>
+        <description>Sensore AIR</description>
+        <status>0xB0</status>
+        <midino>0x0F</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.jogTurn</key>
+        <description>Jog A</description>
+        <status>0xB0</status>
+        <midino>0x66</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.jogTurn</key>
+        <description>Jog B</description>
+        <status>0xB0</status>
+        <midino>0x67</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.jogTurn</key>
+        <description>Jog scratch A</description>
+        <status>0xB0</status>
+        <midino>0x68</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.jogTurn</key>
+        <description>Jog scratch B</description>
+        <status>0xB0</status>
+        <midino>0x69</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>AirPlus.browse</key>
+        <description>Browse</description>
+        <status>0xB0</status>
+        <midino>0x6A</midino>
+        <options><script-binding/></options>
+      </control>
+    </controls>
+    <outputs/>
+  </controller>
+</MixxxControllerPreset>

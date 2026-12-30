@@ -1,0 +1,76 @@
+name: Build Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [VERSION]
+permissions:
+  contents: write
+jobs:
+  windows:
+    # finche' il repo e' privato parte solo a mano, per non consumare i minuti gratuiti
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: windows-2022
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: djing}
+      - name: Versioni
+        id: v
+        shell: bash
+        run: |
+          echo "app=$(tr -d '\r\n' < djing/VERSION)" >> "$GITHUB_OUTPUT"
+          echo "mixxx=$(tr -d '\r\n' < djing/MIXXX_VERSION)" >> "$GITHUB_OUTPUT"
+      - name: Sorgente di Mixxx
+        uses: actions/checkout@v4
+        with:
+          repository: mixxxdj/mixxx
+          ref: ${{ steps.v.outputs.mixxx }}
+          path: mixxx
+          fetch-depth: 1
+      - name: Applica Djing
+        shell: bash
+        run: |
+          python djing/tools/gen_skin.py
+          python djing/tools/apply.py mixxx
+      - uses: jwlawson/actions-setup-cmake@v2
+        with: {cmake-version: "3.30.x"}
+      - uses: ilammy/msvc-dev-cmd@v1
+        with: {arch: x64}
+      - name: Librerie
+        shell: cmd
+        working-directory: mixxx
+        run: tools\windows_buildenv.bat setup
+        env:
+          BUILDENV_BASEPATH: C:\buildenv
+          BUILDENV_RELEASE: "TRUE"
+      - name: Configura
+        shell: bash
+        working-directory: mixxx
+        run: |
+          mkdir build && cd build
+          cmake -DBULK=ON -DHSS1394=ON -DLOCALECOMPARE=ON -DMAD=ON -DMEDIAFOUNDATION=ON -DMODPLUG=ON \
+            -DQT6=ON -DQML=ON -DWAVPACK=ON -DVCPKG_TARGET_TRIPLET=x64-windows-release \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH" -DDEBUG_ASSERTIONS_FATAL=OFF \
+            -DBATTERY=ON -DBROADCAST=ON -DDOWNLOAD_MANUAL=OFF -DHID=ON -DKEYFINDER=ON -DLILV=ON -DOPUS=ON \
+            -DQTKEYCHAIN=ON -DVINYLCONTROL=ON $CMAKE_ARGS_EXTRA ..
+        env: {CC: cl, CXX: cl}
+      - name: Compila
+        shell: bash
+        working-directory: mixxx/build
+        run: cmake --build . --config RelWithDebInfo
+        env: {CC: cl, CXX: cl}
+      - name: Crea l'installer
+        shell: pwsh
+        working-directory: mixxx/build
+        run: |
+          dotnet.exe tool install --global wix --version 6.0.2
+          wix extension add --global WixToolset.UI.wixext/6.0.2
+          cpack -G WIX -V
+          Copy-Item *.msi "$env:GITHUB_WORKSPACE\Djing-${{ steps.v.outputs.app }}-windows-x64.msi"
+      - name: Pubblica nelle Release
+        shell: bash
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh release create "v${{ steps.v.outputs.app }}" *.msi --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Djing ${{ steps.v.outputs.app }}" --notes "Installer per Windows 10 e 11 a 64 bit. Base: Mixxx ${{ steps.v.outputs.mixxx }}."
