@@ -37,6 +37,13 @@ WPushButton[pressed="true"] { background: #3a3e47; }
 #Nav { background: transparent; border-radius: 0; border-bottom: 2px solid transparent; }
 #Nav[displayValue="1"] { color: #ffffff; border-bottom: 2px solid #3d8bfd; }
 #Blue1, #Blue1:hover { background: #3d8bfd; color: #0b0c0e; }
+#LibraryPreviewButton { background: transparent; border: 0; padding: 0; }
+#LibraryPreviewButton:!checked { image: url(skin:/img/preview0.svg); }
+#LibraryPreviewButton:checked { image: url(skin:/img/preview1.svg); }
+#Side { font-size: 11px; background: #1c1f24; color: #a3a9b4; }
+#Side[displayValue="0"], #Side[displayValue="2"] { color: #eef0f3; background: #3a3e47; }
+#Lime1, #Lime1:hover { font-size: 11px; background: #1c1f24; border-top: 2px solid #a6e34b; color: #eef0f3; }
+#Lime1[pressed="true"] { background: #a6e34b; color: #0b0c0e; }
 #Amber1, #Amber1:hover { background: #ffab2e; color: #0b0c0e; }
 #Small, #SmallOn { font-size: 11px; background: transparent; color: #a3a9b4; }
 #SmallOn[displayValue="1"] { background: #eef0f3; color: #0b0c0e; }
@@ -121,34 +128,50 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 #Smp0[displayValue="1"], #Smp0[pressed="true"] { background: #ee7fc0; color: #0b0c0e; }
 #Pad0 { background: #1c1f24; border-top: 2px solid #ee7fc0; }
 #Pad0[displayValue="1"], #Pad0[pressed="true"] { background: #ee7fc0; color: #0b0c0e; }
+#Mini0 { background: #1c1f24; border-top: 2px solid #ee7fc0; font-size: 10px; }
+#Mini0[displayValue="1"], #Mini0[pressed="true"] { background: #ee7fc0; color: #0b0c0e; }
 #Smp1 { background: #1c1f24; border-bottom: 2px solid #ff9f5a; }
 #Smp1[displayValue="1"], #Smp1[pressed="true"] { background: #ff9f5a; color: #0b0c0e; }
 #Pad1 { background: #1c1f24; border-top: 2px solid #ff9f5a; }
 #Pad1[displayValue="1"], #Pad1[pressed="true"] { background: #ff9f5a; color: #0b0c0e; }
+#Mini1 { background: #1c1f24; border-top: 2px solid #ff9f5a; font-size: 10px; }
+#Mini1[displayValue="1"], #Mini1[pressed="true"] { background: #ff9f5a; color: #0b0c0e; }
 #Smp2 { background: #1c1f24; border-bottom: 2px solid #ffd75e; }
 #Smp2[displayValue="1"], #Smp2[pressed="true"] { background: #ffd75e; color: #0b0c0e; }
 #Pad2 { background: #1c1f24; border-top: 2px solid #ffd75e; }
 #Pad2[displayValue="1"], #Pad2[pressed="true"] { background: #ffd75e; color: #0b0c0e; }
+#Mini2 { background: #1c1f24; border-top: 2px solid #ffd75e; font-size: 10px; }
+#Mini2[displayValue="1"], #Mini2[pressed="true"] { background: #ffd75e; color: #0b0c0e; }
 #Smp3 { background: #1c1f24; border-bottom: 2px solid #7ddc7a; }
 #Smp3[displayValue="1"], #Smp3[pressed="true"] { background: #7ddc7a; color: #0b0c0e; }
 #Pad3 { background: #1c1f24; border-top: 2px solid #7ddc7a; }
 #Pad3[displayValue="1"], #Pad3[pressed="true"] { background: #7ddc7a; color: #0b0c0e; }
+#Mini3 { background: #1c1f24; border-top: 2px solid #7ddc7a; font-size: 10px; }
+#Mini3[displayValue="1"], #Mini3[pressed="true"] { background: #7ddc7a; color: #0b0c0e; }
 #Smp4 { background: #1c1f24; border-bottom: 2px solid #45d6b5; }
 #Smp4[displayValue="1"], #Smp4[pressed="true"] { background: #45d6b5; color: #0b0c0e; }
 #Pad4 { background: #1c1f24; border-top: 2px solid #45d6b5; }
 #Pad4[displayValue="1"], #Pad4[pressed="true"] { background: #45d6b5; color: #0b0c0e; }
+#Mini4 { background: #1c1f24; border-top: 2px solid #45d6b5; font-size: 10px; }
+#Mini4[displayValue="1"], #Mini4[pressed="true"] { background: #45d6b5; color: #0b0c0e; }
 #Smp5 { background: #1c1f24; border-bottom: 2px solid #5aa7ff; }
 #Smp5[displayValue="1"], #Smp5[pressed="true"] { background: #5aa7ff; color: #0b0c0e; }
 #Pad5 { background: #1c1f24; border-top: 2px solid #5aa7ff; }
 #Pad5[displayValue="1"], #Pad5[pressed="true"] { background: #5aa7ff; color: #0b0c0e; }
+#Mini5 { background: #1c1f24; border-top: 2px solid #5aa7ff; font-size: 10px; }
+#Mini5[displayValue="1"], #Mini5[pressed="true"] { background: #5aa7ff; color: #0b0c0e; }
 #Smp6 { background: #1c1f24; border-bottom: 2px solid #8f86ff; }
 #Smp6[displayValue="1"], #Smp6[pressed="true"] { background: #8f86ff; color: #0b0c0e; }
 #Pad6 { background: #1c1f24; border-top: 2px solid #8f86ff; }
 #Pad6[displayValue="1"], #Pad6[pressed="true"] { background: #8f86ff; color: #0b0c0e; }
+#Mini6 { background: #1c1f24; border-top: 2px solid #8f86ff; font-size: 10px; }
+#Mini6[displayValue="1"], #Mini6[pressed="true"] { background: #8f86ff; color: #0b0c0e; }
 #Smp7 { background: #1c1f24; border-bottom: 2px solid #d77cff; }
 #Smp7[displayValue="1"], #Smp7[pressed="true"] { background: #d77cff; color: #0b0c0e; }
 #Pad7 { background: #1c1f24; border-top: 2px solid #d77cff; }
 #Pad7[displayValue="1"], #Pad7[pressed="true"] { background: #d77cff; color: #0b0c0e; }
+#Mini7 { background: #1c1f24; border-top: 2px solid #d77cff; font-size: 10px; }
+#Mini7[displayValue="1"], #Mini7[pressed="true"] { background: #d77cff; color: #0b0c0e; }
 #Stem1 { background: #ff6250; color: #0b0c0e; }
 #Stem1[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
 #Stem2 { background: #4b93ff; color: #0b0c0e; }

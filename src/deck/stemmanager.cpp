@@ -133,6 +133,11 @@ StemManager::StemManager(UserSettingsPointer pConfig,
     // lo stesso interruttore della pagina Stem, a portata di mano nelle Impostazioni
     m_pAuto = std::make_unique<ControlPushButton>(key("stems_auto"));
     m_pAuto->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    if (m_pConfig->getValue(key("defaults"), 0) < 4) {
+        // stem automatici accesi per tutti, anche per chi aggiorna
+        m_pConfig->setValue(key("stems_auto"), true);
+        m_pConfig->setValue(key("stems_load"), true);
+    }
     loadSettings();
     connect(m_pAuto.get(), &ControlObject::valueChanged, this, [this](double value) {
         m_pConfig->setValue(key("stems_auto"), value > 0);
@@ -152,6 +157,9 @@ StemManager::StemManager(UserSettingsPointer pConfig,
         // ogni deck tiene il suo effetto sulla manopola Filtro, anche dopo il riavvio
         m_pConfig->setValue(key("defaults"), 3);
         m_pConfig->setValue(ConfigKey(QStringLiteral("[Mixer Profile]"), QStringLiteral("SingleEQEffect")), 0);
+    }
+    if (m_pConfig->getValue(key("defaults"), 0) < 4) {
+        m_pConfig->setValue(key("defaults"), 4);
     }
     for (int i = 0; i < kDecks; ++i) {
         auto pDeck = std::make_unique<Deck>();
@@ -257,7 +265,7 @@ StemManager::~StemManager() {
 void StemManager::loadSettings() {
     stems::setFolder(m_pConfig->getValue(key("stems_folder"), defaultFolder()));
     stems::setUseOnLoad(m_pConfig->getValue(key("stems_load"), true));
-    m_pAuto->set(m_pConfig->getValue(key("stems_auto"), false) ? 1 : 0);
+    m_pAuto->set(m_pConfig->getValue(key("stems_auto"), true) ? 1 : 0);
     QFile::remove(temporaryInput());
     for (const auto& pDeck : m_decks) {
         refresh(*pDeck);
@@ -314,7 +322,7 @@ void StemManager::addDecks() {
         connect(deck.pPlayer, &BaseTrackPlayer::newTrackLoaded, this, [this, &deck] {
             deck.failed = false;
             refresh(deck);
-            if (deck.found == stems::None && m_pConfig->getValue(key("stems_auto"), false)) {
+            if (deck.found == stems::None && m_pConfig->getValue(key("stems_auto"), true)) {
                 make(deck, false);
             }
         });
@@ -422,31 +430,7 @@ void StemManager::load(Deck& deck) {
         return;
     }
     stems::attach(pTrack, true);
-    const QString group = deck.group;
-    const auto value = [&group](const char* name) {
-        return ControlObject::get(ConfigKey(group, QString::fromLatin1(name)));
-    };
-    // il motore audio riprende dal campione giusto; qui si rimette solo il loop
-    if (value("loop_enabled") > 0) {
-        const double in = value("loop_start_position");
-        const double out = value("loop_end_position");
-        connect(
-                deck.pPlayer,
-                &BaseTrackPlayer::newTrackLoaded,
-                this,
-                [group, in, out] {
-                    const auto set = [&group](const char* name, double v) {
-                        ControlObject::set(ConfigKey(group, QString::fromLatin1(name)), v);
-                    };
-                    set("loop_start_position", in);
-                    set("loop_end_position", out);
-                    if (ControlObject::get(ConfigKey(group, QStringLiteral("loop_enabled"))) <= 0) {
-                        set("reloop_toggle", 1);
-                        set("reloop_toggle", 0);
-                    }
-                },
-                static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
-    }
+    // il brano continua a suonare: posizione, loop, cue e slip restano come sono
     deck.pPlayer->djingReload();
 }
 
@@ -727,8 +711,11 @@ void StemManager::finish(const QString& error) {
         }
         pDeck->failed = !error.isEmpty();
         refresh(*pDeck);
-        // se il deck è fermo gli stem entrano subito, altrimenti decide il DJ
-        if (error.isEmpty() && !pDeck->pPlay->toBool()) {
+        // gli stem entrano da soli, anche mentre il brano suona. Con Automix acceso il deck
+        // che suona non si tocca: Automix lo prenderebbe per un brano nuovo
+        if (error.isEmpty() &&
+                (!pDeck->pPlay->toBool() ||
+                        ControlObject::get(ConfigKey(QStringLiteral("[AutoDJ]"), QStringLiteral("enabled"))) <= 0)) {
             load(*pDeck);
         }
     }

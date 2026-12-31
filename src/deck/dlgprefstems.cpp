@@ -152,7 +152,7 @@ void DlgPrefStems::slotUpdate() {
     m_pDevice->setCurrentIndex(m_pDevice->findData(
             m_pConfig->getValue(key("stems_device"), QStringLiteral("auto"))));
     m_pLoad->setChecked(m_pConfig->getValue(key("stems_load"), true));
-    m_pAuto->setChecked(m_pConfig->getValue(key("stems_auto"), false));
+    m_pAuto->setChecked(m_pConfig->getValue(key("stems_auto"), true));
     m_folder = stems::folder();
     updateUsage();
 }
@@ -179,7 +179,7 @@ void DlgPrefStems::slotResetToDefaults() {
     m_pModel->setCurrentIndex(0);
     m_pDevice->setCurrentIndex(0);
     m_pLoad->setChecked(true);
-    m_pAuto->setChecked(false);
+    m_pAuto->setChecked(true);
     m_folder = StemManager::instance() ? StemManager::instance()->defaultFolder() : m_folder;
     updateUsage();
 }

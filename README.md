@@ -10,6 +10,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - Velocità ±8, 16, 24, 32, 50 o 100% per ogni deck, con il tasto 0 per tornare all'originale
 - Hot cue, loop, loop roll, slicer, salti, slip, censura, reverse, giro indietro, freno, cambio e accordo del tono, cue 1 suonato in 8 note
 - ‹ › accanto alla barretta spostano un poco il brano: tenuti premuti mentre suona, a piccoli passi quando è fermo
+- Loop a mano con IN e OUT nella pagina LOOP; velocità di precisione con − e +; griglia da correggere, copiare e bloccare
 - Slip: finito lo scratch, il loop o il reverse il brano riprende da solo dove sarebbe arrivato
 - Partenza automatica sulla prossima frase dell'altro deck (tasto destro su Play)
 - Conto alla rovescia in battute verso il prossimo cue
@@ -18,6 +19,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 **Stem**
 - Voce, batteria, basso e strumenti separati dal deck, con la scheda video (DirectML) o con il processore
 - Il brano continua a suonare mentre si calcolano; il risultato si salva, quindi ogni brano si calcola una volta sola
+- Partono da soli quando carichi un brano ed entrano nel deck appena pronti, anche mentre suona, senza interrompere il suono (si spegne in IMPOSTAZIONI)
 - Muti, solo voce, senza voce, solo batteria, effetti su un solo stem, equalizzatore che regola voce, strumenti e ritmo
 
 **Effetti e campioni**
@@ -28,6 +30,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - 8 campioni, da accendere in IMPOSTAZIONI; CATTURA ci mette il loop o le ultime battute del deck
 
 **Libreria e aiuti**
+- Anteprima: il tasto con la cuffia accanto a Cerca fa sentire in cuffia il brano scelto senza metterlo in un deck
 - Cartelle: l'albero delle cartelle con la musica, con il numero dei brani. Tasto destro per aggiungerne, aggiornare o togliere; si trascinano anche da Esplora file
 - ADATTI: i brani della libreria con un punteggio da 0 a 100 e il motivo, in base a tonalità, BPM e brani già suonati
 - Hercules DJControl AIR+ pronto appena lo colleghi, anche a Djing aperto; se manca il driver o lo usa un altro programma, un messaggio lo dice
@@ -35,8 +38,9 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - Anche le luci si scelgono: cosa mostrano, se lampeggiano, o spente
 - Più mappature con nome: di serie "2026" (come VirtualDJ) e "Djing"
 - Clic su FILTRO: cambia l'effetto della manopola (Eco, Riverbero, Flanger, Crush)
-- Risonanza del filtro regolabile e stem calcolati da soli al caricamento, in IMPOSTAZIONI
+- Risonanza del filtro regolabile in IMPOSTAZIONI
 - Automatismi facoltativi: BPM, tonalità, cuffia ed effetti al caricamento, Play a tempo, partenza col fader
+- Facoltativi, in IMPOSTAZIONI: microfono con la musica che si abbassa da sola, lato del crossfader per ogni deck, carico del PC, copertina grande
 - Automix con MIX ORA, registrazione
 
 Le scelte che si fanno una volta sola sono nel pannello **Impostazioni** della console. Da lì il tasto **Tutte le impostazioni** apre la finestra completa: Suona, Musica, Attrezzatura, In pista.

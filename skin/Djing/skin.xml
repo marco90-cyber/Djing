@@ -76,6 +76,10 @@
    <attribute persist="true" config_key="[Djing],more_pads">0</attribute>
    <attribute persist="true" config_key="[Djing],drop">0</attribute>
    <attribute persist="true" config_key="[Djing],parallel">0</attribute>
+   <attribute persist="true" config_key="[Djing],load">0</attribute>
+   <attribute persist="true" config_key="[Djing],mic">0</attribute>
+   <attribute persist="true" config_key="[Djing],sides">0</attribute>
+   <attribute persist="true" config_key="[Djing],big_cover">0</attribute>
    <attribute persist="false" config_key="[Djing],pad_cue1">1</attribute>
    <attribute persist="false" config_key="[Djing],pad_loop1">0</attribute>
    <attribute persist="false" config_key="[Djing],pad_roll1">0</attribute>
@@ -196,6 +200,44 @@
      <Size>1me,1min</Size>
      <Layout>horizontal</Layout>
      <Children/>
+    </WidgetGroup>
+    <WidgetGroup>
+     <ObjectName>Row</ObjectName>
+     <Size>96f,23f</Size>
+     <Layout>horizontal</Layout>
+     <Children>
+      <Label>
+       <ObjectName>Tiny</ObjectName>
+       <Size>18f,23f</Size>
+       <Text>PC</Text>
+       <Alignment>center</Alignment>
+      </Label>
+      <VuMeter>
+       <Size>54f,8f</Size>
+       <PathBack scalemode="STRETCH">img/bar_bg.svg</PathBack>
+       <PathVu scalemode="STRETCH">img/bar.svg</PathVu>
+       <Horizontal>true</Horizontal>
+       <PeakHoldSize>0</PeakHoldSize>
+       <PeakHoldTime>0</PeakHoldTime>
+       <PeakFallTime>0</PeakFallTime>
+       <PeakFallStep>0</PeakFallStep>
+       <Connection>
+        <ConfigKey>[App],audio_latency_usage</ConfigKey>
+       </Connection>
+      </VuMeter>
+      <StatusLight>
+       <Size>10f,6f</Size>
+       <PathStatusLight>img/clip1.svg</PathStatusLight>
+       <PathBack>img/clip0.svg</PathBack>
+       <Connection>
+        <ConfigKey>[App],audio_latency_overload</ConfigKey>
+       </Connection>
+      </StatusLight>
+     </Children>
+     <Connection>
+      <ConfigKey>[Djing],load</ConfigKey>
+      <BindProperty>visible</BindProperty>
+     </Connection>
     </WidgetGroup>
     <WidgetGroup>
      <Size>46f,23f</Size>
@@ -4236,6 +4278,56 @@
                   <EmitOnDownPress>false</EmitOnDownPress>
                  </Connection>
                 </SliderComposed>
+                <WidgetGroup>
+                 <Size>36f,0min</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <WidgetGroup>
+                   <ObjectName>Tiles</ObjectName>
+                   <Size>36f,17f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <PushButton>
+                     <ObjectName>Small</ObjectName>
+                     <Tooltip>Rallenta di pochissimo</Tooltip>
+                     <Size>17f,17f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>−</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],rate_perm_down_small</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Small</ObjectName>
+                     <Tooltip>Accelera di pochissimo</Tooltip>
+                     <Size>17f,17f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>+</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],rate_perm_up_small</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                   </Children>
+                  </WidgetGroup>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Skin],show_4decks</ConfigKey>
+                  <Transform>
+                   <Not/>
+                  </Transform>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
                 <PushButton>
                  <ObjectName>Small</ObjectName>
                  <Tooltip>Velocità originale</Tooltip>
@@ -5293,6 +5385,36 @@
                    <Size>1me,36f</Size>
                    <Layout>horizontal</Layout>
                    <Children>
+                    <PushButton>
+                     <ObjectName>Lime1</ObjectName>
+                     <Tooltip>Inizio del loop, a mano. Tenuto premuto con il loop acceso: lo sposti</Tooltip>
+                     <Size>34f,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>IN</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],loop_in</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Lime1</ObjectName>
+                     <Tooltip>Fine del loop, a mano. Tenuto premuto con il loop acceso: la sposti</Tooltip>
+                     <Size>34f,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>OUT</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],loop_out</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
                     <PushButton>
                      <ObjectName>Pad0</ObjectName>
                      <Size>30me,36f</Size>
@@ -6604,7 +6726,7 @@ BATT.</Text>
                    <Layout>horizontal</Layout>
                    <Children>
                     <PushButton>
-                     <ObjectName>Pad0</ObjectName>
+                     <ObjectName>Mini0</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6618,7 +6740,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad1</ObjectName>
+                     <ObjectName>Mini1</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>2</NumberStates>
                      <State>
@@ -6636,7 +6758,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad2</ObjectName>
+                     <ObjectName>Mini2</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6650,7 +6772,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad3</ObjectName>
+                     <ObjectName>Mini3</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6664,7 +6786,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad4</ObjectName>
+                     <ObjectName>Mini4</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6678,7 +6800,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad5</ObjectName>
+                     <ObjectName>Mini5</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6692,7 +6814,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad6</ObjectName>
+                     <ObjectName>Mini6</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6706,7 +6828,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad7</ObjectName>
+                     <ObjectName>Mini7</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6719,6 +6841,38 @@ BATT.</Text>
                       <ButtonState>LeftButton</ButtonState>
                      </Connection>
                     </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini0</ObjectName>
+                     <Size>30me,36f</Size>
+                     <NumberStates>2</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>RIPETI</Text>
+                     </State>
+                     <State>
+                      <Number>1</Number>
+                      <Text>RIPETI</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],repeat</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini1</ObjectName>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>ESPELLI</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],eject</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
                    </Children>
                   </WidgetGroup>
                   <WidgetGroup trigger="[Djing],pad_grid1">
@@ -6727,7 +6881,8 @@ BATT.</Text>
                    <Layout>horizontal</Layout>
                    <Children>
                     <PushButton>
-                     <ObjectName>Pad0</ObjectName>
+                     <ObjectName>Mini0</ObjectName>
+                     <Tooltip>Una battuta cade qui</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6741,12 +6896,13 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad1</ObjectName>
+                     <ObjectName>Mini1</ObjectName>
+                     <Tooltip>Sposta la griglia indietro</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
-                      <Text>‹ SPOSTA</Text>
+                      <Text>‹</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel1],beats_translate_earlier</ConfigKey>
@@ -6755,12 +6911,13 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad2</ObjectName>
+                     <ObjectName>Mini2</ObjectName>
+                     <Tooltip>Sposta la griglia avanti</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
-                      <Text>SPOSTA ›</Text>
+                      <Text>›</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel1],beats_translate_later</ConfigKey>
@@ -6769,7 +6926,37 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad3</ObjectName>
+                     <ObjectName>Mini3</ObjectName>
+                     <Tooltip>Sposta la griglia di mezza battuta</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>½</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],beats_translate_half</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini4</ObjectName>
+                     <Tooltip>Allinea la griglia a quella dell'altro deck</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>COPIA</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],beats_translate_match_alignment</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini5</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6783,7 +6970,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad4</ObjectName>
+                     <ObjectName>Mini6</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6797,12 +6984,12 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad5</ObjectName>
+                     <ObjectName>Mini7</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
-                      <Text>BPM ÷2</Text>
+                      <Text>÷2</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel1],beats_set_halve</ConfigKey>
@@ -6811,12 +6998,12 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad6</ObjectName>
+                     <ObjectName>Mini0</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
-                      <Text>BPM ×2</Text>
+                      <Text>×2</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel1],beats_set_double</ConfigKey>
@@ -6825,7 +7012,8 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad7</ObjectName>
+                     <ObjectName>Mini1</ObjectName>
+                     <Tooltip>Batti il tempo per dare i BPM</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6834,6 +7022,40 @@ BATT.</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel1],bpm_tap</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini2</ObjectName>
+                     <Tooltip>Annulla l'ultima modifica alla griglia</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>TORNA</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],beats_undo_adjustment</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini3</ObjectName>
+                     <Tooltip>Blocca i BPM: nessuno li cambia più</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>2</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>FISSA</Text>
+                     </State>
+                     <State>
+                      <Number>1</Number>
+                      <Text>FISSA</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],bpmlock</ConfigKey>
                       <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
                       <ButtonState>LeftButton</ButtonState>
                      </Connection>
@@ -7311,6 +7533,56 @@ BATT.</Text>
                     <EmitOnDownPress>false</EmitOnDownPress>
                    </Connection>
                   </SliderComposed>
+                  <WidgetGroup>
+                   <Size>36f,0min</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <WidgetGroup>
+                     <ObjectName>Tiles</ObjectName>
+                     <Size>36f,17f</Size>
+                     <Layout>horizontal</Layout>
+                     <Children>
+                      <PushButton>
+                       <ObjectName>Small</ObjectName>
+                       <Tooltip>Rallenta di pochissimo</Tooltip>
+                       <Size>17f,17f</Size>
+                       <NumberStates>1</NumberStates>
+                       <State>
+                        <Number>0</Number>
+                        <Text>−</Text>
+                       </State>
+                       <Connection>
+                        <ConfigKey>[Channel3],rate_perm_down_small</ConfigKey>
+                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                        <ButtonState>LeftButton</ButtonState>
+                       </Connection>
+                      </PushButton>
+                      <PushButton>
+                       <ObjectName>Small</ObjectName>
+                       <Tooltip>Accelera di pochissimo</Tooltip>
+                       <Size>17f,17f</Size>
+                       <NumberStates>1</NumberStates>
+                       <State>
+                        <Number>0</Number>
+                        <Text>+</Text>
+                       </State>
+                       <Connection>
+                        <ConfigKey>[Channel3],rate_perm_up_small</ConfigKey>
+                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                        <ButtonState>LeftButton</ButtonState>
+                       </Connection>
+                      </PushButton>
+                     </Children>
+                    </WidgetGroup>
+                   </Children>
+                   <Connection>
+                    <ConfigKey>[Skin],show_4decks</ConfigKey>
+                    <Transform>
+                     <Not/>
+                    </Transform>
+                    <BindProperty>visible</BindProperty>
+                   </Connection>
+                  </WidgetGroup>
                   <PushButton>
                    <ObjectName>Small</ObjectName>
                    <Tooltip>Velocità originale</Tooltip>
@@ -8128,6 +8400,39 @@ BATT.</Text>
              </Connection>
             </PushButton>
             <WidgetGroup>
+             <Size>80me,0min</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <PushButton>
+               <ObjectName>Side</ObjectName>
+               <Tooltip>Lato del crossfader: A, sempre acceso, B</Tooltip>
+               <Size>80me,18f</Size>
+               <NumberStates>3</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>‹ A</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>A · B</Text>
+               </State>
+               <State>
+                <Number>2</Number>
+                <Text>B ›</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel3],orientation</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+             <Connection>
+              <ConfigKey>[Djing],sides</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
              <ObjectName>Center</ObjectName>
              <Size>60me,40me</Size>
              <Layout>horizontal</Layout>
@@ -8703,6 +9008,39 @@ BATT.</Text>
              </Connection>
             </PushButton>
             <WidgetGroup>
+             <Size>80me,0min</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <PushButton>
+               <ObjectName>Side</ObjectName>
+               <Tooltip>Lato del crossfader: A, sempre acceso, B</Tooltip>
+               <Size>80me,18f</Size>
+               <NumberStates>3</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>‹ A</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>A · B</Text>
+               </State>
+               <State>
+                <Number>2</Number>
+                <Text>B ›</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],orientation</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+             <Connection>
+              <ConfigKey>[Djing],sides</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
              <ObjectName>Center</ObjectName>
              <Size>60me,40me</Size>
              <Layout>horizontal</Layout>
@@ -8769,6 +9107,29 @@ BATT.</Text>
                 <ConfigKey>[Master],gain</ConfigKey>
                </Connection>
               </KnobComposed>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Center</ObjectName>
+             <Size>56f,7f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <StatusLight>
+               <Size>10f,6f</Size>
+               <PathStatusLight>img/clip1.svg</PathStatusLight>
+               <PathBack>img/clip0.svg</PathBack>
+               <Connection>
+                <ConfigKey>[Main],peak_indicator_left</ConfigKey>
+               </Connection>
+              </StatusLight>
+              <StatusLight>
+               <Size>10f,6f</Size>
+               <PathStatusLight>img/clip1.svg</PathStatusLight>
+               <PathBack>img/clip0.svg</PathBack>
+               <Connection>
+                <ConfigKey>[Main],peak_indicator_right</ConfigKey>
+               </Connection>
+              </StatusLight>
              </Children>
             </WidgetGroup>
             <WidgetGroup>
@@ -9345,6 +9706,39 @@ BATT.</Text>
              </Connection>
             </PushButton>
             <WidgetGroup>
+             <Size>80me,0min</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <PushButton>
+               <ObjectName>Side</ObjectName>
+               <Tooltip>Lato del crossfader: A, sempre acceso, B</Tooltip>
+               <Size>80me,18f</Size>
+               <NumberStates>3</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>‹ A</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>A · B</Text>
+               </State>
+               <State>
+                <Number>2</Number>
+                <Text>B ›</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],orientation</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+             <Connection>
+              <ConfigKey>[Djing],sides</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
              <ObjectName>Center</ObjectName>
              <Size>60me,40me</Size>
              <Layout>horizontal</Layout>
@@ -9916,6 +10310,39 @@ BATT.</Text>
              </Connection>
             </PushButton>
             <WidgetGroup>
+             <Size>80me,0min</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <PushButton>
+               <ObjectName>Side</ObjectName>
+               <Tooltip>Lato del crossfader: A, sempre acceso, B</Tooltip>
+               <Size>80me,18f</Size>
+               <NumberStates>3</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>‹ A</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>A · B</Text>
+               </State>
+               <State>
+                <Number>2</Number>
+                <Text>B ›</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel4],orientation</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+             <Connection>
+              <ConfigKey>[Djing],sides</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
              <ObjectName>Center</ObjectName>
              <Size>60me,40me</Size>
              <Layout>horizontal</Layout>
@@ -10457,6 +10884,56 @@ BATT.</Text>
                   <EmitOnDownPress>false</EmitOnDownPress>
                  </Connection>
                 </SliderComposed>
+                <WidgetGroup>
+                 <Size>36f,0min</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <WidgetGroup>
+                   <ObjectName>Tiles</ObjectName>
+                   <Size>36f,17f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <PushButton>
+                     <ObjectName>Small</ObjectName>
+                     <Tooltip>Rallenta di pochissimo</Tooltip>
+                     <Size>17f,17f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>−</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],rate_perm_down_small</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Small</ObjectName>
+                     <Tooltip>Accelera di pochissimo</Tooltip>
+                     <Size>17f,17f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>+</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],rate_perm_up_small</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                   </Children>
+                  </WidgetGroup>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Skin],show_4decks</ConfigKey>
+                  <Transform>
+                   <Not/>
+                  </Transform>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
                 <PushButton>
                  <ObjectName>Small</ObjectName>
                  <Tooltip>Velocità originale</Tooltip>
@@ -11514,6 +11991,36 @@ BATT.</Text>
                    <Size>1me,36f</Size>
                    <Layout>horizontal</Layout>
                    <Children>
+                    <PushButton>
+                     <ObjectName>Lime1</ObjectName>
+                     <Tooltip>Inizio del loop, a mano. Tenuto premuto con il loop acceso: lo sposti</Tooltip>
+                     <Size>34f,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>IN</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],loop_in</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Lime1</ObjectName>
+                     <Tooltip>Fine del loop, a mano. Tenuto premuto con il loop acceso: la sposti</Tooltip>
+                     <Size>34f,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>OUT</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],loop_out</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
                     <PushButton>
                      <ObjectName>Pad0</ObjectName>
                      <Size>30me,36f</Size>
@@ -12825,7 +13332,7 @@ BATT.</Text>
                    <Layout>horizontal</Layout>
                    <Children>
                     <PushButton>
-                     <ObjectName>Pad0</ObjectName>
+                     <ObjectName>Mini0</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -12839,7 +13346,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad1</ObjectName>
+                     <ObjectName>Mini1</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>2</NumberStates>
                      <State>
@@ -12857,7 +13364,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad2</ObjectName>
+                     <ObjectName>Mini2</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -12871,7 +13378,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad3</ObjectName>
+                     <ObjectName>Mini3</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -12885,7 +13392,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad4</ObjectName>
+                     <ObjectName>Mini4</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -12899,7 +13406,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad5</ObjectName>
+                     <ObjectName>Mini5</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -12913,7 +13420,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad6</ObjectName>
+                     <ObjectName>Mini6</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -12927,7 +13434,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad7</ObjectName>
+                     <ObjectName>Mini7</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -12940,6 +13447,38 @@ BATT.</Text>
                       <ButtonState>LeftButton</ButtonState>
                      </Connection>
                     </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini0</ObjectName>
+                     <Size>30me,36f</Size>
+                     <NumberStates>2</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>RIPETI</Text>
+                     </State>
+                     <State>
+                      <Number>1</Number>
+                      <Text>RIPETI</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],repeat</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini1</ObjectName>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>ESPELLI</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],eject</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
                    </Children>
                   </WidgetGroup>
                   <WidgetGroup trigger="[Djing],pad_grid2">
@@ -12948,7 +13487,8 @@ BATT.</Text>
                    <Layout>horizontal</Layout>
                    <Children>
                     <PushButton>
-                     <ObjectName>Pad0</ObjectName>
+                     <ObjectName>Mini0</ObjectName>
+                     <Tooltip>Una battuta cade qui</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -12962,12 +13502,13 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad1</ObjectName>
+                     <ObjectName>Mini1</ObjectName>
+                     <Tooltip>Sposta la griglia indietro</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
-                      <Text>‹ SPOSTA</Text>
+                      <Text>‹</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel2],beats_translate_earlier</ConfigKey>
@@ -12976,12 +13517,13 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad2</ObjectName>
+                     <ObjectName>Mini2</ObjectName>
+                     <Tooltip>Sposta la griglia avanti</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
-                      <Text>SPOSTA ›</Text>
+                      <Text>›</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel2],beats_translate_later</ConfigKey>
@@ -12990,7 +13532,37 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad3</ObjectName>
+                     <ObjectName>Mini3</ObjectName>
+                     <Tooltip>Sposta la griglia di mezza battuta</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>½</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],beats_translate_half</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini4</ObjectName>
+                     <Tooltip>Allinea la griglia a quella dell'altro deck</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>COPIA</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],beats_translate_match_alignment</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini5</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -13004,7 +13576,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad4</ObjectName>
+                     <ObjectName>Mini6</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -13018,12 +13590,12 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad5</ObjectName>
+                     <ObjectName>Mini7</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
-                      <Text>BPM ÷2</Text>
+                      <Text>÷2</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel2],beats_set_halve</ConfigKey>
@@ -13032,12 +13604,12 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad6</ObjectName>
+                     <ObjectName>Mini0</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
-                      <Text>BPM ×2</Text>
+                      <Text>×2</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel2],beats_set_double</ConfigKey>
@@ -13046,7 +13618,8 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Pad7</ObjectName>
+                     <ObjectName>Mini1</ObjectName>
+                     <Tooltip>Batti il tempo per dare i BPM</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -13055,6 +13628,40 @@ BATT.</Text>
                      </State>
                      <Connection>
                       <ConfigKey>[Channel2],bpm_tap</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini2</ObjectName>
+                     <Tooltip>Annulla l'ultima modifica alla griglia</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>TORNA</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],beats_undo_adjustment</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini3</ObjectName>
+                     <Tooltip>Blocca i BPM: nessuno li cambia più</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>2</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>FISSA</Text>
+                     </State>
+                     <State>
+                      <Number>1</Number>
+                      <Text>FISSA</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],bpmlock</ConfigKey>
                       <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
                       <ButtonState>LeftButton</ButtonState>
                      </Connection>
@@ -13532,6 +14139,56 @@ BATT.</Text>
                     <EmitOnDownPress>false</EmitOnDownPress>
                    </Connection>
                   </SliderComposed>
+                  <WidgetGroup>
+                   <Size>36f,0min</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <WidgetGroup>
+                     <ObjectName>Tiles</ObjectName>
+                     <Size>36f,17f</Size>
+                     <Layout>horizontal</Layout>
+                     <Children>
+                      <PushButton>
+                       <ObjectName>Small</ObjectName>
+                       <Tooltip>Rallenta di pochissimo</Tooltip>
+                       <Size>17f,17f</Size>
+                       <NumberStates>1</NumberStates>
+                       <State>
+                        <Number>0</Number>
+                        <Text>−</Text>
+                       </State>
+                       <Connection>
+                        <ConfigKey>[Channel4],rate_perm_down_small</ConfigKey>
+                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                        <ButtonState>LeftButton</ButtonState>
+                       </Connection>
+                      </PushButton>
+                      <PushButton>
+                       <ObjectName>Small</ObjectName>
+                       <Tooltip>Accelera di pochissimo</Tooltip>
+                       <Size>17f,17f</Size>
+                       <NumberStates>1</NumberStates>
+                       <State>
+                        <Number>0</Number>
+                        <Text>+</Text>
+                       </State>
+                       <Connection>
+                        <ConfigKey>[Channel4],rate_perm_up_small</ConfigKey>
+                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                        <ButtonState>LeftButton</ButtonState>
+                       </Connection>
+                      </PushButton>
+                     </Children>
+                    </WidgetGroup>
+                   </Children>
+                   <Connection>
+                    <ConfigKey>[Skin],show_4decks</ConfigKey>
+                    <Transform>
+                     <Not/>
+                    </Transform>
+                    <BindProperty>visible</BindProperty>
+                   </Connection>
+                  </WidgetGroup>
                   <PushButton>
                    <ObjectName>Small</ObjectName>
                    <Tooltip>Velocità originale</Tooltip>
@@ -13857,9 +14514,178 @@ BATT.</Text>
          </Connection>
         </WidgetGroup>
         <WidgetGroup>
-         <Size>250f,23f</Size>
+         <Size>250f,34f</Size>
          <Layout>horizontal</Layout>
-         <Children/>
+         <Children>
+          <WidgetGroup>
+           <Size>250f,34f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>250f,34f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <WidgetGroup>
+               <ObjectName>Row</ObjectName>
+               <Size>250f,34f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <PushButton>
+                 <ObjectName>Rec</ObjectName>
+                 <Tooltip>Microfono. Un tocco lo accende o lo spegne, tenuto premuto resta acceso finché lasci</Tooltip>
+                 <Size>44f,23f</Size>
+                 <NumberStates>2</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>MIC</Text>
+                 </State>
+                 <State>
+                  <Number>1</Number>
+                  <Text>MIC</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Microphone],talkover</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+                <WidgetGroup>
+                 <ObjectName>Center</ObjectName>
+                 <Size>30f,30f</Size>
+                 <Layout>vertical</Layout>
+                 <Children>
+                  <KnobComposed>
+                   <TooltipId>microphone_pregain</TooltipId>
+                   <Size>30f,30f</Size>
+                   <Knob>img/knob.svg</Knob>
+                   <BackPath>img/knob_bg.svg</BackPath>
+                   <MinAngle>-135</MinAngle>
+                   <MaxAngle>135</MaxAngle>
+                   <ArcRadius>12</ArcRadius>
+                   <ArcThickness>4</ArcThickness>
+                   <ArcBgThickness>4</ArcBgThickness>
+                   <ArcColor>#3d8bfd</ArcColor>
+                   <ArcBgColor>#3a3e47</ArcBgColor>
+                   <ArcRoundCaps>true</ArcRoundCaps>
+                   <ArcUnipolar>false</ArcUnipolar>
+                   <Connection>
+                    <ConfigKey>[Microphone],pregain</ConfigKey>
+                   </Connection>
+                  </KnobComposed>
+                 </Children>
+                </WidgetGroup>
+                <VuMeter>
+                 <Size>44f,8f</Size>
+                 <PathBack scalemode="STRETCH">img/bar_bg.svg</PathBack>
+                 <PathVu scalemode="STRETCH">img/bar.svg</PathVu>
+                 <Horizontal>true</Horizontal>
+                 <PeakHoldSize>0</PeakHoldSize>
+                 <PeakHoldTime>0</PeakHoldTime>
+                 <PeakFallTime>0</PeakFallTime>
+                 <PeakFallStep>0</PeakFallStep>
+                 <Connection>
+                  <ConfigKey>[Microphone],vu_meter</ConfigKey>
+                 </Connection>
+                </VuMeter>
+                <PushButton>
+                 <ObjectName>Blue</ObjectName>
+                 <Tooltip>Quando parli la musica si abbassa da sola</Tooltip>
+                 <Size>66f,23f</Size>
+                 <NumberStates>3</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>ABBASSA</Text>
+                 </State>
+                 <State>
+                  <Number>1</Number>
+                  <Text>ABBASSA</Text>
+                 </State>
+                 <State>
+                  <Number>2</Number>
+                  <Text>ABBASSA</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Master],talkoverDucking</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+                <WidgetGroup>
+                 <ObjectName>Center</ObjectName>
+                 <Size>30f,30f</Size>
+                 <Layout>vertical</Layout>
+                 <Children>
+                  <KnobComposed>
+                   <TooltipId>talkover_duck_strength</TooltipId>
+                   <Size>30f,30f</Size>
+                   <Knob>img/knob.svg</Knob>
+                   <BackPath>img/knob_bg.svg</BackPath>
+                   <MinAngle>-135</MinAngle>
+                   <MaxAngle>135</MaxAngle>
+                   <ArcRadius>12</ArcRadius>
+                   <ArcThickness>4</ArcThickness>
+                   <ArcBgThickness>4</ArcBgThickness>
+                   <ArcColor>#3d8bfd</ArcColor>
+                   <ArcBgColor>#3a3e47</ArcBgColor>
+                   <ArcRoundCaps>true</ArcRoundCaps>
+                   <ArcUnipolar>true</ArcUnipolar>
+                   <Connection>
+                    <ConfigKey>[Master],duckStrength</ConfigKey>
+                   </Connection>
+                  </KnobComposed>
+                 </Children>
+                </WidgetGroup>
+               </Children>
+               <Connection>
+                <ConfigKey>[Microphone],input_configured</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+              <WidgetGroup>
+               <ObjectName>Row</ObjectName>
+               <Size>250f,34f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Scegli l'ingresso del microfono</Tooltip>
+                 <Size>44f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>MIC</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Djing],preferences</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+                <Label>
+                 <ObjectName>Tiny</ObjectName>
+                 <Size>196f,23f</Size>
+                 <Text>Scegli l'ingresso in Attrezzatura</Text>
+                 <Alignment>center</Alignment>
+                </Label>
+               </Children>
+               <Connection>
+                <ConfigKey>[Microphone],input_configured</ConfigKey>
+                <Transform>
+                 <Not/>
+                </Transform>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+             </Children>
+            </WidgetGroup>
+           </Children>
+           <Connection>
+            <ConfigKey>[Djing],mic</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+         </Children>
          <Connection>
           <ConfigKey>[Skin],show_settings</ConfigKey>
           <Transform>
@@ -14010,8 +14836,149 @@ BATT.</Text>
              <Size>160me,40me</Size>
              <Layout>vertical</Layout>
              <Children>
-              <SearchBox/>
+              <WidgetGroup>
+               <ObjectName>Row</ObjectName>
+               <Size>160me,30f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <SearchBox/>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Ascolta in cuffia il brano scelto, senza metterlo in un deck</Tooltip>
+                 <Size>34f,28f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text/>
+                  <Unpressed scalemode="STRETCH_ASPECT">img/listen.svg</Unpressed>
+                  <Pressed scalemode="STRETCH_ASPECT">img/listen.svg</Pressed>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[PreviewDeck1],LoadSelectedTrackAndPlay</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+               </Children>
+              </WidgetGroup>
+              <WidgetGroup>
+               <ObjectName>Row</ObjectName>
+               <Size>160me,26f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <PushButton>
+                 <ObjectName>Play</ObjectName>
+                 <Tooltip>Anteprima in cuffia</Tooltip>
+                 <Size>34f,24f</Size>
+                 <NumberStates>2</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text/>
+                  <Unpressed scalemode="STRETCH_ASPECT">img/play.svg</Unpressed>
+                  <Pressed scalemode="STRETCH_ASPECT">img/play.svg</Pressed>
+                 </State>
+                 <State>
+                  <Number>1</Number>
+                  <Text/>
+                  <Unpressed scalemode="STRETCH_ASPECT">img/pause.svg</Unpressed>
+                  <Pressed scalemode="STRETCH_ASPECT">img/pause.svg</Pressed>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[PreviewDeck1],play</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+                <Overview>
+                 <Group>[PreviewDeck1]</Group>
+                 <Size>40me,24f</Size>
+                 <BgColor>#050607</BgColor>
+                 <PlayedOverlayColor>#99050607</PlayedOverlayColor>
+                 <SignalLowColor>#ff4326</SignalLowColor>
+                 <SignalMidColor>#3f8fe0</SignalMidColor>
+                 <SignalHighColor>#ffe9c2</SignalHighColor>
+                 <SignalRGBLowColor>#ff4326</SignalRGBLowColor>
+                 <SignalRGBMidColor>#3f8fe0</SignalRGBMidColor>
+                 <SignalRGBHighColor>#ffe9c2</SignalRGBHighColor>
+                 <SignalColor>#ff4326</SignalColor>
+                 <AxesColor>#050607</AxesColor>
+                 <PlayPosColor>#ffffff</PlayPosColor>
+                 <Connection>
+                  <ConfigKey>[PreviewDeck1],playposition</ConfigKey>
+                  <EmitOnDownPress>false</EmitOnDownPress>
+                 </Connection>
+                </Overview>
+                <WidgetGroup>
+                 <ObjectName>Center</ObjectName>
+                 <Size>24f,24f</Size>
+                 <Layout>vertical</Layout>
+                 <Children>
+                  <KnobComposed>
+                   <TooltipId>pregain</TooltipId>
+                   <Size>24f,24f</Size>
+                   <Knob>img/knob.svg</Knob>
+                   <BackPath>img/knob_bg.svg</BackPath>
+                   <MinAngle>-135</MinAngle>
+                   <MaxAngle>135</MaxAngle>
+                   <ArcRadius>10</ArcRadius>
+                   <ArcThickness>4</ArcThickness>
+                   <ArcBgThickness>4</ArcBgThickness>
+                   <ArcColor>#3d8bfd</ArcColor>
+                   <ArcBgColor>#3a3e47</ArcBgColor>
+                   <ArcRoundCaps>true</ArcRoundCaps>
+                   <ArcUnipolar>false</ArcUnipolar>
+                   <Connection>
+                    <ConfigKey>[PreviewDeck1],pregain</ConfigKey>
+                   </Connection>
+                  </KnobComposed>
+                 </Children>
+                </WidgetGroup>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Chiudi l'anteprima</Tooltip>
+                 <Size>22f,24f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>×</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[PreviewDeck1],eject</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+               </Children>
+               <Connection>
+                <ConfigKey>[PreviewDeck1],track_loaded</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
               <LibrarySidebar/>
+              <WidgetGroup>
+               <Size>160me,0min</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <WidgetGroup>
+                 <Size>160me,0min</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <CoverArt>
+                   <Size>120me,150f</Size>
+                   <DefaultCover>skin:img/cover.svg</DefaultCover>
+                  </CoverArt>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Djing],big_cover</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
+               </Children>
+               <Connection>
+                <ConfigKey>[Skin],show_maximized_library</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
              </Children>
             </WidgetGroup>
             <Library>
@@ -14274,6 +15241,46 @@ BATT.</Text>
              </Children>
             </WidgetGroup>
             <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Carico PC</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>in alto, rosso se è troppo</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],load</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
              <Size>1me,1me</Size>
              <Layout>horizontal</Layout>
              <Children/>
@@ -14486,6 +15493,46 @@ BATT.</Text>
                </State>
                <Connection>
                 <ConfigKey>[Djing],more_pads</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Microfono</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>voce sopra la musica</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],mic</ConfigKey>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>
@@ -14742,6 +15789,46 @@ BATT.</Text>
              </Children>
             </WidgetGroup>
             <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Lati crossfader</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>A, B o sempre acceso</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],sides</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
              <Size>1me,1me</Size>
              <Layout>horizontal</Layout>
              <Children/>
@@ -14954,6 +16041,46 @@ BATT.</Text>
                </State>
                <Connection>
                 <ConfigKey>[Djing],platters</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Copertina grande</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>con LIBRERIA aperta</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],big_cover</ConfigKey>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>

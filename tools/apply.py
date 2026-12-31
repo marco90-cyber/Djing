@@ -297,6 +297,8 @@ bool Track::setStemInfosWhileLocked("""))
            "    if (m_pPlay->toBool() && m_pChannelToCloneFrom != m_pChannel) {\n        m_pPlay->set(0.0);\n    }\n"),
           ("    auto pOldTrack = unloadTrack();\n\n    loadTrack(pNewTrack);\n",
            "    djing::stems::attach(pNewTrack, false);\n\n    auto pOldTrack = unloadTrack();\n\n    loadTrack(pNewTrack);\n"),
+          ('ConfigKey("[Mixer Profile]", "EqAutoReset"), false)) {', 'ConfigKey("[Mixer Profile]", "EqAutoReset"), false) && m_pChannelToCloneFrom != m_pChannel) {'),
+          ('ConfigKey("[Mixer Profile]", "GainAutoReset"), false)) {', 'ConfigKey("[Mixer Profile]", "GainAutoReset"), false) && m_pChannelToCloneFrom != m_pChannel) {'),
           ("void BaseTrackPlayerImpl::slotLoadFailed(", """void BaseTrackPlayerImpl::djingReload() {
     const TrackPointer pTrack = m_pLoadedTrack;
     if (!pTrack) {
@@ -310,32 +312,143 @@ bool Track::setStemInfosWhileLocked("""))
 void BaseTrackPlayerImpl::slotLoadFailed("""))
     patch(src, "src/engine/enginebuffer.h",
           ("    QAtomicInt m_iTrackLoading;\n", """    QAtomicInt m_iTrackLoading;
-    // Djing: ricarica dello stesso brano. 0 no, 1 in corso, 2 pronto a riprendere
+    // Djing: passaggio dal brano ai suoi stem mentre suona. 1 = in corso
     QAtomicInt m_djingResume;
-    mixxx::audio::FramePos m_djingPosition;
-    double m_djingRate = 0;
+    // Il motore nuovo, preparato da chi carica. 0 niente, 1 pronto, 2 montato, 3 in montaggio
+    QAtomicInt m_djingSwap;
+    mixxx::audio::ChannelCount m_djingChannels;
+    EngineBufferScaleLinear* m_pDjingLinear = nullptr;
+    EngineBufferScaleST* m_pDjingST = nullptr;
+#ifdef __RUBBERBAND__
+    EngineBufferScaleRubberBand* m_pDjingRB = nullptr;
+#endif
+    void djingStemsLoaded(TrackPointer pTrack, mixxx::audio::ChannelCount channels);
+    void djingMount(std::size_t bufferSize);
+    void djingCapture();
     void djingSetSignal();
     // slip: rate normale del brano, parentesi aperta (scratch, loop, reverse), salto su un cue
     double m_djingPlayRate = 0;
     bool m_djingAside = false;
     bool m_djingJumped = false;
     bool m_djingReturning = false;
-    std::atomic<double> m_djingSilentFrames{0};
 """),
           ("#include <QAtomicInt>\n", "#include <QAtomicInt>\n#include <atomic>\n"))
-    patch(src, "src/engine/enginebuffer.cpp",
-          ("    m_iTrackLoading = 1;\n    m_pause.unlock();\n", """    m_iTrackLoading = 1;
-    m_djingPosition = m_playPos;
-    m_djingRate = m_rate_old;
-    m_djingSilentFrames = 0;
-    m_pause.unlock();
-"""),
-          ("    // Start buffer processing after all EngineContols are up to date\n",
-           """    if (m_djingResume.loadAcquire() == 1) {
-        m_djingResume.storeRelease(2);
+    patch(src, "src/engine/cachingreader/cachingreader.h",
+          ("#include <QAtomicInt>\n", "#include <QAtomicInt>\n#include <atomic>\n"),
+          ('#include "util/fifo.h"\n', '#include "util/fifo.h"\n#include "util/samplebuffer.h"\n'),
+          ("    void setScheduler(EngineWorkerScheduler* pScheduler) {\n", """    // Djing: qualche secondo di brano messo da parte, che suona mentre si aprono gli stem.
+    // Richiesta e annullamento da chi carica, il resto solo dal giro audio.
+    void djingBridgeRequest();
+    void djingBridgeCancel() {
+        m_djingBridgeState = 0;
     }
+    bool djingBridgeWanted() const {
+        return m_djingBridgeState == 1;
+    }
+    bool djingBridgeReady() const {
+        return m_djingBridgeState == 2;
+    }
+    void djingBridgeCapture(SINT start, SINT now, SINT frames, mixxx::audio::ChannelCount channels);
 
-    // Start buffer processing after all EngineContols are up to date
+    void setScheduler(EngineWorkerScheduler* pScheduler) {
+"""),
+          ("    QAtomicInt m_state;\n", """    QAtomicInt m_state;
+
+    bool djingBridgeRead(SINT startSample, SINT numSamples, bool reverse, CSAMPLE* buffer, int channels) const;
+    std::atomic<int> m_djingBridgeState{0}; // 1 richiesta, 2 pronta
+    mixxx::SampleBuffer m_djingBridge;
+    SINT m_djingBridgeStart = 0;
+    SINT m_djingBridgeFrames = 0;
+    int m_djingBridgeChannels = 2;
+"""))
+    patch(src, "src/engine/cachingreader/cachingreader.cpp",
+          ("CachingReader::ReadResult CachingReader::read(SINT startSample,\n", """void CachingReader::djingBridgeRequest() {
+    m_djingBridgeState = 0;
+    if (m_djingBridge.size() == 0) {
+        m_djingBridge = mixxx::SampleBuffer(static_cast<SINT>(4 * 48000 * mixxx::kMaxEngineChannelInputCount));
+    }
+    m_djingBridgeState = 1;
+}
+
+void CachingReader::djingBridgeCapture(
+        SINT start, SINT now, SINT frames, mixxx::audio::ChannelCount channels) {
+    constexpr SINT kPiece = 2048;
+    const auto wanted = intersect(m_readableFrameIndexRange,
+            mixxx::IndexRange::forward(start, std::min<SINT>(frames, m_djingBridge.size() / channels)));
+    m_djingBridgeStart = wanted.start();
+    m_djingBridgeFrames = 0;
+    m_djingBridgeChannels = channels;
+    for (SINT frame = wanted.start(); frame < wanted.end(); frame += kPiece) {
+        const SINT count = std::min(kPiece, wanted.end() - frame);
+        if (read(frame * channels, count * channels, false,
+                    m_djingBridge.data(m_djingBridgeFrames * channels), channels) == ReadResult::AVAILABLE) {
+            m_djingBridgeFrames += count;
+        } else if (frame <= now) {
+            m_djingBridgeStart = frame + count; // prima del punto attuale: ne basta di meno
+            m_djingBridgeFrames = 0;
+        } else {
+            break;
+        }
+    }
+    m_djingBridgeState = 2;
+}
+
+bool CachingReader::djingBridgeRead(
+        SINT startSample, SINT numSamples, bool reverse, CSAMPLE* buffer, int channels) const {
+    if (m_djingBridgeState != 2 || channels < m_djingBridgeChannels) {
+        return false;
+    }
+    const SINT frames = numSamples / channels;
+    const SINT offset = startSample / channels - (reverse ? frames : 0) - m_djingBridgeStart;
+    if (offset < 0 || offset + frames > m_djingBridgeFrames) {
+        return false;
+    }
+    const int from = m_djingBridgeChannels;
+    // il brano intero diviso in parti uguali fra gli stem: sommati danno lo stesso suono
+    const CSAMPLE gain = static_cast<CSAMPLE>(from) / channels;
+    for (SINT i = 0; i < frames; ++i) {
+        const CSAMPLE* pIn = m_djingBridge.data((offset + (reverse ? frames - 1 - i : i)) * from);
+        for (int channel = 0; channel < channels; ++channel) {
+            buffer[i * channels + channel] = pIn[channel % from] * gain;
+        }
+    }
+    return true;
+}
+
+CachingReader::ReadResult CachingReader::read(SINT startSample,
+"""),
+          ("    if (atomicLoadRelaxed(m_state) != STATE_TRACK_LOADED) {\n        return ReadResult::UNAVAILABLE;\n",
+           """    CSAMPLE* const pDjingBuffer = buffer;
+    if (atomicLoadRelaxed(m_state) != STATE_TRACK_LOADED) {
+        if (atomicLoadRelaxed(m_state) == STATE_TRACK_LOADING && numSamples > 0 &&
+                djingBridgeRead(startSample, numSamples, reverse, pDjingBuffer, channelCount)) {
+            process(); // gli stem possono essere pronti
+            return ReadResult::AVAILABLE;
+        }
+        return ReadResult::UNAVAILABLE;
+"""),
+          ("                if (bufferedFrameIndexRange.empty()) {\n                    if (samplesRemaining == numSamples) {\n",
+           """                if (bufferedFrameIndexRange.empty()) {
+                    if (djingBridgeRead(startSample, numSamples, reverse, pDjingBuffer, channelCount)) {
+                        return ReadResult::AVAILABLE;
+                    }
+                    if (samplesRemaining == numSamples) {
+"""))
+    patch(src, "src/engine/enginebuffer.cpp",
+          ("void EngineBuffer::slotTrackLoading() {\n", """void EngineBuffer::slotTrackLoading() {
+    if (m_djingResume.loadAcquire() == 1) {
+        return; // stesso brano: si continua a suonare con la scorta gia' letta
+    }
+"""),
+          ("    TrackPointer pOldTrack = m_pCurrentTrack;\n    m_pause.lock();\n\n    m_visualPlayPos->setInvalid();\n",
+           """    if (m_djingResume.testAndSetOrdered(1, 0)) {
+        djingStemsLoaded(pTrack, trackChannelCount);
+        return;
+    }
+    TrackPointer pOldTrack = m_pCurrentTrack;
+    m_pause.lock();
+
+    m_visualPlayPos->setInvalid();
 """),
           # slip: finito lo scratch, il loop o il reverse il brano riprende da solo
           ("void EngineBuffer::processSlip(std::size_t bufferSize) {\n    // Do a single read from m_bSlipEnabled so we don't run in to race conditions.\n    bool enabled = m_pSlipButton->toBool();\n    if (enabled != m_bSlipEnabledProcessing) {\n        m_bSlipEnabledProcessing = enabled;\n        if (enabled) {\n            m_slipPos = m_playPos;\n            m_dSlipRate = m_rate_old;\n        } else {\n            // TODO(owen) assuming that looping will get canceled properly\n            seekExact(m_slipPos.toNearestFrameBoundary());\n            m_slipPos = mixxx::audio::kStartFramePos;\n        }\n    }\n\n    // Increment slip position even if it was just toggled -- this ensures the position is correct.\n    if (enabled) {\n        // `bufferSize` originates from `SoundManager::onDeviceOutputCallback`\n        // and is always a multiple of channel count, so we can safely use integer division\n        // to find the number of frames per buffer here.\n        //\n        // TODO: Check if we can replace `bufferSize` with the number of\n        // frames per buffer in most engine method signatures to avoid this\n        // back and forth calculations.\n        const std::size_t bufferFrameCount = bufferSize / m_channelCount;\n        DEBUG_ASSERT(bufferFrameCount * m_channelCount == bufferSize);\n        const mixxx::audio::FrameDiff_t slipDelta =\n                static_cast<mixxx::audio::FrameDiff_t>(bufferFrameCount) * m_dSlipRate;\n        // Simulate looping if a regular loop is active or repeat is enabled\n        bool looping = m_pLoopingControl->isLoopingEnabled();\n        if ((looping || m_pRepeat->toBool()) &&\n                m_pLoopingControl->loopOrRepeatWasEnabledBeforeSlipEnable() &&\n                !m_pLoopingControl->isLoopRollActive()) {\n            const mixxx::audio::FramePos newPos = m_slipPos + slipDelta;\n            m_slipPos = m_pLoopingControl->adjustedPositionForCurrentLoopOrRepeat(\n                    newPos,\n                    m_dSlipRate < 0);\n            if (looping) {\n                m_slipModeState = SlipModeState::Armed;\n            } else { // repeat\n                m_slipModeState = SlipModeState::Running;\n            }\n        } else {\n            m_slipPos += slipDelta;\n            m_slipModeState = SlipModeState::Running;\n        }\n    } else {\n        m_slipModeState = SlipModeState::Disabled;\n    }\n}\n",
@@ -464,6 +577,9 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
     }
 
     if (djingLocked && isTrackLoaded()) {
+        if (m_pReader->djingBridgeWanted()) {
+            djingCapture();
+        }
         processTrackLocked(pOutput, bufferSize, m_sampleRate);
         // release the pauselock
         m_pause.unlock();
@@ -483,7 +599,132 @@ void EngineBuffer::djingSetSignal() {
 #endif
 }
 
+/// Giro audio: copia dalla scorta il pezzo che sta per suonare, compreso il loop acceso.
+void EngineBuffer::djingCapture() {
+    const auto sampleRate = m_pTrackSampleRate->get();
+    double start = m_playPos.value();
+    if (m_pLoopingControl->isLoopingEnabled()) {
+        const auto loop = m_pLoopingControl->getLoopInfo();
+        if (loop.startPosition.isValid() && loop.startPosition.value() < start &&
+                start - loop.startPosition.value() < 2.5 * sampleRate) {
+            start = loop.startPosition.value();
+        }
+    }
+    m_pReader->djingBridgeCapture(static_cast<SINT>(start - 0.3 * sampleRate),
+            static_cast<SINT>(m_playPos.value()),
+            static_cast<SINT>(3.5 * sampleRate),
+            m_channelCount);
+}
+
+/// Thread di lettura: gli stem sono aperti. Prepara il motore a parte e lo fa montare dal giro audio.
+/// Il brano e' lo stesso, quindi posizione, loop, cue e slip restano come sono.
+void EngineBuffer::djingStemsLoaded(TrackPointer pTrack, mixxx::audio::ChannelCount channels) {
+    if (channels <= mixxx::audio::ChannelCount::stereo()) {
+        channels = mixxx::audio::ChannelCount::stereo();
+    }
+    const auto sampleRate = mixxx::audio::SampleRate::fromDouble(m_pSampleRate->get());
+    m_pDjingLinear = new EngineBufferScaleLinear(m_pReadAheadManager);
+    m_pDjingLinear->setSignal(sampleRate, channels);
+    m_pDjingLinear->clear();
+    m_pDjingST = new EngineBufferScaleST(m_pReadAheadManager);
+    m_pDjingST->setSignal(sampleRate, channels);
+    m_pDjingST->clear();
+#ifdef __RUBBERBAND__
+    const auto engine = static_cast<KeylockEngine>(static_cast<int>(m_pKeylockEngine->get()));
+    m_pDjingRB = new EngineBufferScaleRubberBand(m_pReadAheadManager);
+    m_pDjingRB->useEngineFiner(engine == KeylockEngine::RubberBandFiner ||
+            engine == KeylockEngine::RubberBandR3ShortWindow);
+    m_pDjingRB->useOptionWindowShort(engine == KeylockEngine::RubberBandR3ShortWindow);
+    m_pDjingRB->setSignal(sampleRate, channels);
+    m_pDjingRB->clear();
+#endif
+    m_djingChannels = channels;
+    m_djingSwap.storeRelease(1);
+    for (int i = 0; i < 150 && m_djingSwap.loadAcquire() != 2; ++i) {
+        QThread::msleep(2);
+    }
+    if (m_djingSwap.testAndSetOrdered(1, 3)) {
+        // nessun giro audio, per esempio senza scheda audio
+        m_pause.lock();
+        djingMount(0);
+        m_pause.unlock();
+    }
+    while (m_djingSwap.loadAcquire() != 2) {
+        QThread::msleep(1);
+    }
+    m_djingSwap.storeRelease(0);
+    // qui ci sono quelli vecchi
+    delete m_pDjingLinear;
+    delete m_pDjingST;
+#ifdef __RUBBERBAND__
+    delete m_pDjingRB;
+#endif
+    m_pChannelToCloneFrom = nullptr;
+    emit trackLoaded(pTrack, pTrack);
+}
+
+/// Con m_pause chiuso, alla fine di un giro audio: scambia i motori. Quello vecchio fa ancora un giro,
+/// che sfuma in quello nuovo.
+void EngineBuffer::djingMount(std::size_t bufferSize) {
+    const int before = m_channelCount;
+    const int after = m_djingChannels;
+    const SINT frames = static_cast<SINT>(bufferSize) / before;
+    const bool fade = frames > 0 && m_speed_old != 0 && isTrackLoaded();
+    if (fade) {
+        m_pScale->scaleBuffer(m_pCrossfadeBuffer, static_cast<SINT>(bufferSize));
+        if (after != before) {
+            const int pairs = after / 2;
+            for (SINT frame = frames - 1; frame >= 0; --frame) {
+                CSAMPLE left = 0;
+                CSAMPLE right = 0;
+                for (int channel = 0; channel < before; channel += 2) {
+                    left += m_pCrossfadeBuffer[frame * before + channel];
+                    right += m_pCrossfadeBuffer[frame * before + channel + 1];
+                }
+                for (int pair = 0; pair < pairs; ++pair) {
+                    m_pCrossfadeBuffer[frame * after + 2 * pair] = left / pairs;
+                    m_pCrossfadeBuffer[frame * after + 2 * pair + 1] = right / pairs;
+                }
+            }
+        }
+    }
+    const EngineBufferScale* const pActive = m_pScale;
+    const EngineBufferScale* const pKeylock = m_pScaleKeylock;
+    const EngineBufferScale* const pOldLinear = m_pScaleLinear;
+    const EngineBufferScale* const pOldST = m_pScaleST;
+    std::swap(m_pScaleLinear, m_pDjingLinear);
+    std::swap(m_pScaleST, m_pDjingST);
+#ifdef __RUBBERBAND__
+    std::swap(m_pScaleRB, m_pDjingRB);
+    EngineBufferScale* const pOther = m_pScaleRB;
+#else
+    EngineBufferScale* const pOther = m_pScaleST;
+#endif
+    const auto same = [&](const EngineBufferScale* pOld) -> EngineBufferScale* {
+        return pOld == pOldLinear ? m_pScaleLinear : pOld == pOldST ? static_cast<EngineBufferScale*>(m_pScaleST) : pOther;
+    };
+    m_pScaleVinyl = m_pScaleLinear;
+    m_pScaleKeylock = same(pKeylock);
+    m_pScale = same(pActive);
+    m_channelCount = m_djingChannels;
+    m_pReadAheadManager->notifySeek(m_playPos.toSamplePos(m_channelCount));
+    m_bScalerChanged = true;
+    m_bCrossfadeReady = fade;
+    m_lastBufferSize = static_cast<std::size_t>(frames) * after;
+    m_djingSwap.storeRelease(2);
+}
+
 void EngineBuffer::process(CSAMPLE* pOutput, const std::size_t bufferSize) {
+"""),
+          ("    m_lastBufferSize = bufferSize;\n    m_bCrossfadeReady = false;\n", """    m_lastBufferSize = bufferSize;
+    m_bCrossfadeReady = false;
+
+    if (m_djingSwap.loadAcquire() == 1 && m_pause.tryLock()) {
+        if (m_djingSwap.testAndSetOrdered(1, 3)) {
+            djingMount(bufferSize);
+        }
+        m_pause.unlock();
+    }
 """),
           # uscendo da un roll proprio a fine giro la lettura e' gia' tornata indietro: il salto serve comunque
           ("    if (position != m_playPos) {\n        if (kLogger", "    if (position != m_playPos || (!paused && (seekType & SEEK_EXACT))) {\n        if (kLogger"),
@@ -491,31 +732,17 @@ void EngineBuffer::process(CSAMPLE* pOutput, const std::size_t bufferSize) {
            "    m_iTrackLoading = 0;\n    m_djingResume = 0;\n    m_pChannelToCloneFrom = nullptr;\n\n    // Loading of a new track failed."),
           ("        m_bPlayAfterLoading = play;\n", """        m_bPlayAfterLoading = play;
         if (pChannelToCloneFrom && pChannelToCloneFrom->getEngineBuffer() == this) {
+            // il giro audio mette da parte qualche secondo di brano: lo suona finche' arrivano gli stem
+            m_pReader->djingBridgeRequest();
+            for (int i = 0; i < 100 && !m_pReader->djingBridgeReady(); ++i) {
+                QThread::msleep(2);
+            }
             m_djingResume.storeRelease(1);
             pChannelToCloneFrom = nullptr;
         } else {
             m_djingResume.storeRelease(0);
+            m_pReader->djingBridgeCancel();
         }
-"""),
-          ("    // Update the slipped position and seek to it if slip mode was disabled.\n    processSlip(bufferSize);\n",
-           """    // Djing: riprende dal punto giusto, contando anche i campioni persi mentre caricava
-    if (m_djingResume.testAndSetOrdered(2, 0)) {
-        const double skipped = m_djingSilentFrames.load() * m_djingRate;
-        m_iSeekPhaseQueued = 0;
-        m_queuedSeek.setValue({m_djingPosition + skipped, SEEK_EXACT});
-    }
-
-    // Update the slipped position and seek to it if slip mode was disabled.
-    processSlip(bufferSize);
-"""),
-          ("        SampleUtil::clear(pOutput, bufferSize);\n\n        m_rate_old = 0;\n",
-           """        SampleUtil::clear(pOutput, bufferSize);
-        if (m_iTrackLoading.loadAcquire()) {
-            m_djingSilentFrames = m_djingSilentFrames.load() +
-                    static_cast<double>(bufferSize) / m_channelCount;
-        }
-
-        m_rate_old = 0;
 """))
 
     # gestore: vive quanto i deck
