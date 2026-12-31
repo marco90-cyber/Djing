@@ -46,10 +46,10 @@ def rename_translations(path):
 
 def deck_features(src):
     """Effetti di Djing, stem calcolati dal deck, escursione della velocita', brani compatibili."""
-    for name in ("effects", "stems", "deck"):
+    for name in ("effects", "stems", "deck", "library"):
         shutil.copytree(ROOT / "src" / name, src / "src/djing" / name, dirs_exist_ok=True)
     sources = "".join(f"  src/djing/{f}.cpp\n" for f in (
-        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview"))
+        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview", "library/foldersfeature"))
     helper = """
 # Separatore di stem: programma a parte, cosi' un problema della GPU non ferma la musica
 set(DJING_ORT_DIR "" CACHE PATH "Cartella di ONNX Runtime (include e lib)")
@@ -407,6 +407,29 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
     }
     if (m_pCurrentTrack) {
 """))
+
+    # le cartelle della musica, subito sotto i brani
+    patch(src, "src/library/library.cpp",
+          ('#include "library/library.h"\n', '#include "library/library.h"\n\n#include "djing/library/foldersfeature.h"\n'),
+          ("    addFeature(new AutoDJFeature(", "    addFeature(new djing::FoldersFeature(this, m_pConfig));\n    addFeature(new AutoDJFeature("))
+    shutil.copy(ROOT / "branding/ic_library_folders.svg", src / "res/images/library/ic_library_folders.svg")
+    patch(src, "res/mixxx.qrc",
+          ("        <file>images/library/ic_library_computer.svg</file>", "        <file>images/library/ic_library_folders.svg</file>\n        <file>images/library/ic_library_computer.svg</file>"))
+
+    # la colonna a sinistra: nomi lunghi accorciati (interi passandoci sopra), una riga in piu' senza la barra in basso
+    patch(src, "src/widget/wlibrarysidebar.cpp",
+          ("    header()->setSectionResizeMode(QHeaderView::ResizeToContents);\n", "    header()->setSectionResizeMode(QHeaderView::Stretch);\n    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);\n"),
+          ("        header()->setMinimumSectionSize(viewport()->width() - 1);\n", ""))
+    # riepilogo della ricerca di brani: Mixxx non l'ha tradotto. Qui gli accenti non servono
+    patch(src, "src/mixxxmainwindow.cpp",
+          ('tr("Scan took %1").arg(result.durationString)', 'QStringLiteral("Ricerca finita in %1").arg(result.durationString)'),
+          ('tr("No changes detected.")', 'QStringLiteral("Nessuna novit\\u00e0.")'),
+          ('tr("%1 tracks in total")', 'QStringLiteral("Brani in tutto: %1")'),
+          ('tr("%1 new tracks found")', 'QStringLiteral("Brani nuovi: %1")'),
+          ('tr("%1 moved tracks detected")', 'QStringLiteral("Brani spostati: %1")'),
+          ('tr("%1 tracks are missing (%2 total)")', 'QStringLiteral("Brani non trovati: %1 (in tutto %2)")'),
+          ('tr("%1 tracks have been rediscovered")', 'QStringLiteral("Brani ritrovati: %1")'),
+          ('tr("Library scan finished")', 'QStringLiteral("Libreria aggiornata")'))
 
     # i pezzi catturati nei campioni non riempiono la libreria
     patch(src, "src/library/librarytablemodel.cpp",

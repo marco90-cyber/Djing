@@ -26,6 +26,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - 8 campioni, da accendere in IMPOSTAZIONI; CATTURA ci mette il loop o le ultime battute del deck
 
 **Libreria e aiuti**
+- Cartelle: l'albero delle cartelle con la musica, con il numero dei brani. Tasto destro per aggiungerne, aggiornare o togliere; si trascinano anche da Esplora file
 - ADATTI: i brani della libreria con un punteggio da 0 a 100 e il motivo, in base a tonalità, BPM e brani già suonati
 - Automatismi facoltativi: BPM, tonalità, cuffia ed effetti al caricamento, Play a tempo, partenza col fader
 - Automix con MIX ORA, registrazione
@@ -44,7 +45,7 @@ Le scelte che si fanno una volta sola sono nel pannello **Impostazioni** della c
 ## Cosa contiene il progetto
 
 - `skin/Djing`: la console, generata da `tools/gen_skin.py`
-- `src`: tema e impostazioni, `effects` (effetti a tempo), `stems` (il programma `djing-stems`, con ONNX Runtime), `deck` (stem, slicer, parti del brano, brani adatti, automatismi)
+- `src`: tema e impostazioni, `effects` (effetti a tempo), `stems` (il programma `djing-stems`, con ONNX Runtime), `library` (cartelle), `deck` (stem, slicer, parti del brano, brani adatti, automatismi)
 - `defaults`: effetti caricati al primo avvio
 - `controllers`: mappatura per Hercules DJControl AIR+
 - `tools/apply.py`: applica Djing al sorgente ufficiale di Mixxx indicato in `MIXXX_VERSION`
