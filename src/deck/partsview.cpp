@@ -75,7 +75,7 @@ double fromByte(unsigned char value) {
 }
 
 /// Legge tutto il brano e ne tiene solo i livelli: bassi, tutto, acuti.
-QByteArray listen(TrackPointer pTrack) {
+QByteArray measureLevels(TrackPointer pTrack) {
     QThread::currentThread()->setPriority(QThread::LowPriority);
     mixxx::AudioSource::OpenParams params;
     params.setChannelCount(mixxx::audio::ChannelCount::stereo());
@@ -271,7 +271,7 @@ void PartsManager::trackChanged(int deck) {
                     }
                 }
             });
-            pWatcher->setFuture(QtConcurrent::run(&m_pool, listen, pTrack));
+            pWatcher->setFuture(QtConcurrent::run(&m_pool, measureLevels, pTrack));
         }
     }
     update(deck);
