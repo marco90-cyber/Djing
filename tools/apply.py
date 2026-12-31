@@ -46,10 +46,10 @@ def rename_translations(path):
 
 def deck_features(src):
     """Effetti di Djing, stem calcolati dal deck, escursione della velocita', brani compatibili."""
-    for name in ("effects", "stems", "deck", "library"):
+    for name in ("effects", "stems", "deck", "library", "controller"):
         shutil.copytree(ROOT / "src" / name, src / "src/djing" / name, dirs_exist_ok=True)
     sources = "".join(f"  src/djing/{f}.cpp\n" for f in (
-        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview", "library/foldersfeature"))
+        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview", "library/foldersfeature", "controller/controllerwatch"))
     helper = """
 # Separatore di stem: programma a parte, cosi' un problema della GPU non ferma la musica
 set(DJING_ORT_DIR "" CACHE PATH "Cartella di ONNX Runtime (include e lib)")
@@ -333,15 +333,15 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
     # gestore: vive quanto i deck
     patch(src, "src/coreservices.h",
           ("    std::shared_ptr<PlayerManager> m_pPlayerManager;\n",
-           "    std::shared_ptr<PlayerManager> m_pPlayerManager;\n    std::unique_ptr<djing::StemManager> m_pDjingStems;\n    std::unique_ptr<djing::DjTools> m_pDjingTools;\n    std::unique_ptr<djing::PartsManager> m_pDjingParts;\n"),
-          ("class PlayerManager;\n", "class PlayerManager;\nnamespace djing {\nclass DjTools;\nclass PartsManager;\nclass StemManager;\n}\n"))
+           "    std::shared_ptr<PlayerManager> m_pPlayerManager;\n    std::unique_ptr<djing::StemManager> m_pDjingStems;\n    std::unique_ptr<djing::DjTools> m_pDjingTools;\n    std::unique_ptr<djing::PartsManager> m_pDjingParts;\n    std::unique_ptr<djing::ControllerWatch> m_pDjingController;\n"),
+          ("class PlayerManager;\n", "class PlayerManager;\nnamespace djing {\nclass ControllerWatch;\nclass DjTools;\nclass PartsManager;\nclass StemManager;\n}\n"))
     patch(src, "src/coreservices.cpp",
-          ('#include "coreservices.h"\n', '#include "coreservices.h"\n\n#include "djing/deck/djtools.h"\n#include "djing/deck/partsview.h"\n#include "djing/deck/stemmanager.h"\n'),
+          ('#include "coreservices.h"\n', '#include "coreservices.h"\n\n#include "djing/controller/controllerwatch.h"\n#include "djing/deck/djtools.h"\n#include "djing/deck/partsview.h"\n#include "djing/deck/stemmanager.h"\n'),
           ("    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n",
            "    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n    m_pDjingStems = std::make_unique<djing::StemManager>(\n"
            "            pConfig, m_pPlayerManager.get());\n"
            "    m_pDjingTools = std::make_unique<djing::DjTools>(\n            pConfig, m_pPlayerManager.get(), m_pEffectsManager.get());\n    m_pDjingParts = std::make_unique<djing::PartsManager>(pConfig, m_pPlayerManager.get());\n"),
-          ("    // Stop all pending library operations\n", "    m_pDjingParts.reset();\n    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
+          ("    // Stop all pending library operations\n", "    m_pDjingController.reset();\n    m_pDjingParts.reset();\n    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
 
     # pagina delle impostazioni
     for theme in ("light", "dark"):
@@ -415,6 +415,54 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
     shutil.copy(ROOT / "branding/ic_library_folders.svg", src / "res/images/library/ic_library_folders.svg")
     patch(src, "res/mixxx.qrc",
           ("        <file>images/library/ic_library_computer.svg</file>", "        <file>images/library/ic_library_folders.svg</file>\n        <file>images/library/ic_library_computer.svg</file>"))
+
+    # l'AIR+ si accende da solo, anche collegato a Djing gia' aperto
+    patch(src, "src/coreservices.cpp",
+          ("    m_pControllerManager = std::make_shared<ControllerManager>(pConfig);\n",
+           "    m_pControllerManager = std::make_shared<ControllerManager>(pConfig);\n    m_pDjingController = std::make_unique<djing::ControllerWatch>(m_pControllerManager);\n"))
+    patch(src, "src/controllers/controllermanager.h",
+          ("    void devicesChanged();\n", "    void devicesChanged();\n    /// Djing: i controller stanno per essere rifatti, chi li usa li lasci\n    void djingReleaseControllers();\n"),
+          ("  signals:\n", "    /// Djing: vero se il controller e' acceso nelle preferenze\n    bool djingIsEnabled(const QString& name) const;\n\n  signals:\n"),
+          ("  public slots:\n", "  public slots:\n    /// Djing: cerca di nuovo i controller, quando se ne collega o scollega uno\n    void slotDjingRescan();\n"))
+    patch(src, "src/controllers/controllermanager.cpp",
+          ("#include \"moc_controllermanager.cpp\"\n", "#include \"djing/controller/controllerwatch.h\"\n#include \"moc_controllermanager.cpp\"\n"),
+          ("        // Check if device is enabled\n        if (!m_pConfig", """        if (pController->getDataRepresentationProtocol() == DataRepresentationProtocol::MIDI) {
+            djing::enableAirPlusOnce(m_pConfig, name, deviceName, resourceMappingsPath(m_pConfig));
+        }
+
+        // Check if device is enabled
+        if (!m_pConfig"""),
+          ("void ControllerManager::slotShutdown() {\n", """bool ControllerManager::djingIsEnabled(const QString& name) const {
+    return m_pConfig->getValue(ConfigKey("[Controller]", sanitizeDeviceName(name)), 0) != 0;
+}
+
+void ControllerManager::slotDjingRescan() {
+    stopPolling();
+    auto locker = lockMutex(&m_mutex);
+    const QList<ControllerEnumerator*> old = m_enumerators;
+    m_enumerators.clear();
+    m_controllers.clear();
+    locker.unlock();
+    for (ControllerEnumerator* pEnumerator : old) {
+        delete pEnumerator; // chiude e cancella anche i suoi controller
+    }
+    createEnumerators();
+    slotSetUpDevices();
+    emit devicesChanged();
+}
+
+void ControllerManager::slotShutdown() {
+"""),
+          ("    // Instantiate all enumerators. Enumerators can take", "    createEnumerators();\n}\n\nvoid ControllerManager::createEnumerators() {\n    // Instantiate all enumerators. Enumerators can take"))
+    patch(src, "src/controllers/controllermanager.h", ("    void updateControllerList();\n", "    void createEnumerators();\n    void updateControllerList();\n"))
+    patch(src, "src/controllers/dlgprefcontrollers.cpp",
+          ("    // Connections\n    connect(m_pControllerManager.get(),\n", """    // Connections
+    connect(m_pControllerManager.get(),
+            &ControllerManager::djingReleaseControllers,
+            this,
+            &DlgPrefControllers::destroyControllerWidgets);
+    connect(m_pControllerManager.get(),
+"""))
 
     # la colonna a sinistra: nomi lunghi accorciati (interi passandoci sopra), una riga in piu' senza la barra in basso
     patch(src, "src/widget/wlibrarysidebar.cpp",

@@ -198,6 +198,53 @@
      <Layout>horizontal</Layout>
      <Children/>
     </WidgetGroup>
+    <WidgetGroup>
+     <Size>46f,23f</Size>
+     <Layout>horizontal</Layout>
+     <Children>
+      <Label>
+       <ObjectName>AirOn</ObjectName>
+       <Size>46f,23f</Size>
+       <Text>AIR+</Text>
+       <Alignment>center</Alignment>
+      </Label>
+     </Children>
+     <Connection>
+      <ConfigKey>[Djing],controller</ConfigKey>
+      <Transform>
+       <IsEqual>1</IsEqual>
+      </Transform>
+      <BindProperty>visible</BindProperty>
+     </Connection>
+    </WidgetGroup>
+    <WidgetGroup>
+     <Size>58f,23f</Size>
+     <Layout>horizontal</Layout>
+     <Children>
+      <PushButton>
+       <ObjectName>Amber1</ObjectName>
+       <Tooltip>L'AIR+ non risponde: tocca per sapere perché</Tooltip>
+       <Size>58f,23f</Size>
+       <NumberStates>1</NumberStates>
+       <State>
+        <Number>0</Number>
+        <Text>AIR+ ?</Text>
+       </State>
+       <Connection>
+        <ConfigKey>[Djing],controller_help</ConfigKey>
+        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+        <ButtonState>LeftButton</ButtonState>
+       </Connection>
+      </PushButton>
+     </Children>
+     <Connection>
+      <ConfigKey>[Djing],controller</ConfigKey>
+      <Transform>
+       <IsEqual>2</IsEqual>
+      </Transform>
+      <BindProperty>visible</BindProperty>
+     </Connection>
+    </WidgetGroup>
     <PushButton>
      <ObjectName>Blue</ObjectName>
      <Size>76f,23f</Size>

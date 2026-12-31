@@ -389,6 +389,8 @@ def main():
         button("LIBRERIA", "[Skin],show_maximized_library", "Nav", "78f,30f"),
         button("IMPOSTAZIONI", "[Skin],show_settings", "Nav", "104f,30f"),
         spacer(),
+        box([label("AIR+", "AirOn", "46f,23f")], size="46f,23f", extra=when("[Djing],controller", 1)),
+        box([button("AIR+ ?", "[Djing],controller_help", "Amber1", "58f,23f", False, hint="L'AIR+ non risponde: tocca per sapere perché")], size="58f,23f", extra=when("[Djing],controller", 2)),
         button("AUTOMIX", "[AutoDJ],enabled", "Blue", "76f,23f"),
         box([button("MIX ORA", "[AutoDJ],fade_now", "Key", "68f,23f", False, hint="Passa subito al prossimo brano")], size="68f,23f", extra=visible("[AutoDJ],enabled")),
         button("REC", "[Recording],toggle_recording", "Rec", "56f,23f", display="[Recording],status"),
@@ -531,6 +533,7 @@ WPushButton[pressed="true"] {{ background: {LINE}; }}
 #Small, #SmallOn {{ font-size: 11px; background: transparent; color: {SOFT}; }}
 #SmallOn[displayValue="1"] {{ background: {INK}; color: #0b0c0e; }}
 #Small:hover {{ background: {KEY}; color: {INK}; }}
+#AirOn {{ font-size: 11px; font-weight: bold; color: #0b0c0e; background: {LIME}; border-radius: 4px; }}
 #Preset, #FxS1, #FxS2, #FxS3, #FxS4 {{ font-size: 11px; background: #1c1f24; }}
 #MatchesTitle {{ font-size: 14px; font-weight: 600; }}
 #Lib QTreeWidget {{ font-size: 13px; color: {INK}; background: {PANEL}; alternate-background-color: #191b20; border: 0; outline: 0; selection-background-color: #274e86; selection-color: #ffffff; }}
