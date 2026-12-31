@@ -265,6 +265,7 @@ AirPlus.switchDeck = function(side) { // A <-> C, B <-> D
     const old = AirPlus.deckNumber(side);
     if (engine.isScratching(old)) { engine.scratchDisable(old); }
     AirPlus.group[side] = `[Channel${old > 2 ? old - 2 : old + 2}]`;
+    if (AirPlus.vinylLinked) { engine.setValue("[Djing]", `controller_deck${side + 1}`, AirPlus.deckNumber(side)); }
     AirPlus.connectSide(side);
     for (const cc in AirPlus.knobs) {
         if (AirPlus.knobs[cc][0] === side) { AirPlus.catchUp(Number(cc)); }

@@ -3,6 +3,8 @@
 // Separazione in 4 stem con ONNX Runtime. Portata in C++ dei motori di MLStems.
 // Licenza: GPL-2.0-or-later
 
+#include <cstdint>
+#include <cstring>
 #include <functional>
 #include <string>
 #include <vector>
@@ -16,6 +18,13 @@ struct StemOptions {
     bool gpu = false;
     int threads = 2;
 };
+
+/// Falso per NaN e infinito. Si guardano i bit: con fast-math std::isfinite dice sempre sì.
+inline bool isValid(float value) {
+    std::uint32_t bits;
+    std::memcpy(&bits, &value, sizeof(bits));
+    return (bits & 0x7F800000u) != 0x7F800000u;
+}
 
 /// Riceve blocchi già pronti: 8 canali interlacciati (sinistra e destra di ogni stem).
 using StemSink = std::function<void(const float* data, size_t frames)>;

@@ -130,6 +130,16 @@ class FlacWriter {
         sf_close(m_pFile);
     }
     void write(const float* data, size_t frames) {
+        // un solo valore non valido farebbe rifiutare tutto il blocco al file FLAC
+        std::vector<float> valid;
+        const size_t count = frames * 2 * StemCount;
+        if (!std::all_of(data, data + count, [](float v) { return isValid(v); })) {
+            valid.assign(data, data + count);
+            for (float& v : valid) {
+                v = isValid(v) ? v : 0.0f;
+            }
+            data = valid.data();
+        }
         if (sf_writef_float(m_pFile, data, static_cast<sf_count_t>(frames)) !=
                 static_cast<sf_count_t>(frames)) {
             throw std::runtime_error("disco pieno o non scrivibile");

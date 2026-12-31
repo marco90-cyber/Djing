@@ -13,6 +13,8 @@
 #include "control/controlpushbutton.h"
 #include "controllers/controller.h"
 #include "controllers/controllermanager.h"
+#include "djing/controller/assignwindow.h"
+#include "djing/controller/keyassign.h"
 #include "moc_controllerwatch.cpp"
 #include "util/desktophelper.h"
 
@@ -113,13 +115,32 @@ void enableAirPlusOnce(const UserSettingsPointer& pConfig,
     pConfig->setValue(enabled, 1);
 }
 
-ControllerWatch::ControllerWatch(std::shared_ptr<ControllerManager> pManager, QObject* pParent)
+ControllerWatch::ControllerWatch(std::shared_ptr<ControllerManager> pManager,
+        const QString& settingsPath,
+        QObject* pParent)
         : QObject(pParent),
           m_pManager(std::move(pManager)),
           m_pState(std::make_unique<ControlObject>(
                   ConfigKey(kGroup, QStringLiteral("controller")))),
           m_pHelp(std::make_unique<ControlPushButton>(
-                  ConfigKey(kGroup, QStringLiteral("controller_help")))) {
+                  ConfigKey(kGroup, QStringLiteral("controller_help")))),
+          m_pKeys(std::make_unique<ControlPushButton>(
+                  ConfigKey(kGroup, QStringLiteral("controller_keys")))),
+          m_pVinyl(std::make_unique<ControlPushButton>(
+                  ConfigKey(kGroup, QStringLiteral("vinyl")), true, 1)),
+          m_pAssignments(std::make_unique<KeyAssignments>(
+                  QDir(settingsPath).filePath(QStringLiteral("tasti.json")))) {
+    m_pVinyl->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    for (int side = 0; side < 2; ++side) {
+        m_decks[side] = std::make_unique<ControlObject>(ConfigKey(
+                kGroup, QStringLiteral("controller_deck%1").arg(side + 1)));
+        m_decks[side]->set(side + 1);
+    }
+    connect(m_pKeys.get(), &ControlObject::valueChanged, this, [this](double value) {
+        if (value > 0) {
+            QTimer::singleShot(0, this, &ControllerWatch::showKeys);
+        }
+    });
     m_pState->setReadOnly();
     connect(m_pHelp.get(), &ControlObject::valueChanged, this, [this](double value) {
         if (value > 0) {
@@ -135,7 +156,9 @@ ControllerWatch::ControllerWatch(std::shared_ptr<ControllerManager> pManager, QO
     m_timer.start();
 }
 
-ControllerWatch::~ControllerWatch() = default;
+ControllerWatch::~ControllerWatch() {
+    delete m_pWindow; // prima dell'elenco che usa
+}
 
 void ControllerWatch::check() {
     const QString ports = midiPorts();
@@ -183,6 +206,28 @@ ControllerWatch::State ControllerWatch::state() const {
         return m_pManager->djingIsEnabled(pController->getName()) ? State::Busy : State::Off;
     }
     return isOnUsb() ? State::NoDriver : State::Absent;
+}
+
+void ControllerWatch::showKeys() {
+    if (!m_pWindow) {
+        QWidget* pMain = nullptr;
+        const QWidgetList windows = QApplication::topLevelWidgets();
+        for (QWidget* pWidget : windows) {
+            if (pWidget->inherits("QMainWindow")) {
+                pMain = pWidget;
+            }
+        }
+        m_pWindow = new AssignWindow(m_pManager->getControllerLearningEventFilter(), pMain);
+    }
+    const QList<Controller*> controllers = m_pManager->getControllers();
+    for (const auto* pController : controllers) {
+        if (pController->isOpen()) {
+            m_pWindow->setConnected(pController->getName());
+        }
+    }
+    m_pWindow->show();
+    m_pWindow->raise();
+    m_pWindow->activateWindow();
 }
 
 void ControllerWatch::explain(State state) {

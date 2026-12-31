@@ -159,10 +159,10 @@ double runSpleeter(const StemOptions& options,
             }
         });
 
-        for (int s = 0; s < StemCount; ++s) {
+        const auto run = [&](int s, std::vector<float>& from) {
             Ort::Value input = Ort::Value::CreateTensor<float>(memory,
-                    magnitude.data(),
-                    magnitude.size(),
+                    from.data(),
+                    from.size(),
                     shape.data(),
                     shape.size());
             Ort::Value output = Ort::Value::CreateTensor<float>(memory,
@@ -171,6 +171,24 @@ double runSpleeter(const StemOptions& options,
                     shape.data(),
                     shape.size());
             sessions[s]->Run(Ort::RunOptions{nullptr}, &inputName, &input, 1, &outputName, &output, 1);
+            return std::all_of(estimate[s].begin(), estimate[s].end(), [](float v) {
+                return isValid(v);
+            });
+        };
+        for (int s = 0; s < StemCount; ++s) {
+            if (run(s, magnitude)) {
+                continue;
+            }
+            // il modello lavora a 16 bit e certi passaggi escono dalla scala: più piano ci stanno
+            constexpr float kQuieter = 0.25f;
+            std::vector<float> quiet(magnitude);
+            for (float& v : quiet) {
+                v *= kQuieter;
+            }
+            run(s, quiet);
+            for (float& v : estimate[s]) {
+                v = isValid(v) ? v / kQuieter : 0.0f;
+            }
         }
 
         // maschere "soft": la somma dei quattro stem ridà il brano

@@ -49,7 +49,7 @@ def deck_features(src):
     for name in ("effects", "stems", "deck", "library", "controller"):
         shutil.copytree(ROOT / "src" / name, src / "src/djing" / name, dirs_exist_ok=True)
     sources = "".join(f"  src/djing/{f}.cpp\n" for f in (
-        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview", "library/foldersfeature", "controller/controllerwatch"))
+        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview", "library/foldersfeature", "controller/controllerwatch", "controller/keyassign", "controller/assignwindow"))
     helper = """
 # Separatore di stem: programma a parte, cosi' un problema della GPU non ferma la musica
 set(DJING_ORT_DIR "" CACHE PATH "Cartella di ONNX Runtime (include e lib)")
@@ -419,7 +419,7 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
     # l'AIR+ si accende da solo, anche collegato a Djing gia' aperto
     patch(src, "src/coreservices.cpp",
           ("    m_pControllerManager = std::make_shared<ControllerManager>(pConfig);\n",
-           "    m_pControllerManager = std::make_shared<ControllerManager>(pConfig);\n    m_pDjingController = std::make_unique<djing::ControllerWatch>(m_pControllerManager);\n"))
+           "    m_pControllerManager = std::make_shared<ControllerManager>(pConfig);\n    m_pDjingController = std::make_unique<djing::ControllerWatch>(\n            m_pControllerManager, pConfig->getSettingsPath());\n"))
     patch(src, "src/controllers/controllermanager.h",
           ("    void devicesChanged();\n", "    void devicesChanged();\n    /// Djing: i controller stanno per essere rifatti, chi li usa li lasci\n    void djingReleaseControllers();\n"),
           ("  signals:\n", "    /// Djing: vero se il controller e' acceso nelle preferenze\n    bool djingIsEnabled(const QString& name) const;\n\n  signals:\n"),
@@ -463,6 +463,67 @@ void ControllerManager::slotShutdown() {
             &DlgPrefControllers::destroyControllerWidgets);
     connect(m_pControllerManager.get(),
 """))
+
+    # tasti riassegnati: stanno fra il controller e la mappatura
+    patch(src, "src/controllers/midi/midicontroller.h",
+          ("class MidiOutputHandler;\nclass MidiController;\n", "class MidiOutputHandler;\nclass MidiController;\nnamespace djing {\nclass KeyLayer;\n}\n"),
+          ("    bool matchMapping(const MappingInfo& mapping) override;\n", """    bool matchMapping(const MappingInfo& mapping) override;
+    /// Djing: accende o spegne la luce di un tasto riassegnato
+    void djingSend(unsigned char status, unsigned char byte1, unsigned char byte2) {
+        sendShortMsg(status, byte1, byte2);
+    }
+    /// Djing: vero se la luce non e' piu' della mappatura
+    bool djingHoldsLight(unsigned char status, unsigned char byte1, unsigned char byte2);
+"""),
+          ("        m_pMidiController->sendShortMsg(status, byte1, byte2);\n", "        if (!m_pMidiController->djingHoldsLight(status, byte1, byte2)) {\n            m_pMidiController->sendShortMsg(status, byte1, byte2);\n        }\n"),
+          ("    std::unique_ptr<LegacyMidiControllerMapping> m_pMapping;\n", "    std::unique_ptr<LegacyMidiControllerMapping> m_pMapping;\n    std::unique_ptr<djing::KeyLayer> m_pDjingKeys;\n"))
+    patch(src, "src/controllers/midi/midicontroller.cpp",
+          ('#include "controllers/midi/midicontroller.h"\n', '#include "controllers/midi/midicontroller.h"\n\n#include "djing/controller/keyassign.h"\n'),
+          ("int MidiController::close() {\n", """bool MidiController::djingHoldsLight(unsigned char status, unsigned char byte1, unsigned char byte2) {
+    return m_pDjingKeys && m_pDjingKeys->holdsLight(status, byte1, byte2);
+}
+
+int MidiController::close() {
+    m_pDjingKeys.reset();
+"""),
+          ("    // Handles the engine\n    bool result = Controller::applyMapping", """    QHash<int, QString> names;
+    const auto& mappings = m_pMapping->getInputMappings();
+    for (auto it = mappings.cbegin(); it != mappings.cend(); ++it) {
+        names.insert(it.value().key.status << 8 | it.value().key.control, it.value().description);
+    }
+    m_pDjingKeys = std::make_unique<djing::KeyLayer>(this, names);
+
+    // Handles the engine
+    bool result = Controller::applyMapping"""),
+          ("                processInputMapping(it.value(), status, control, value, timestamp);\n            }\n            return;\n        }\n    }\n", "                processInputMapping(it.value(), status, control, value, timestamp);\n            }\n            return;\n        }\n    } else if (m_pDjingKeys && m_pDjingKeys->receive(status, control, value)) {\n        return;\n    }\n"))
+    patch(src, "src/controllers/controllerlearningeventfilter.h",
+          ("  public slots:\n", """    /// Djing: il comando mosso da un tasto dello schermo, per il contagocce
+    ConfigKey djingControl(QWidget* pWidget, Qt::MouseButton button) const {
+        const auto it = m_widgetControlInfo.constFind(pWidget);
+        if (it == m_widgetControlInfo.constEnd()) {
+            return {};
+        }
+        const ControlObject* pControl = button == Qt::RightButton && it->rightClickControl
+                ? it->rightClickControl
+                : it->leftClickControl ? it->leftClickControl : it->clickControl;
+        return pControl ? pControl->getKey() : ConfigKey();
+    }
+
+  public slots:
+"""))
+    patch(src, "src/widget/wpushbutton.h",
+          ("  protected:\n", "  public:\n    /// Djing: la scritta sul tasto\n    QString djingText() const {\n        return m_text.value(0);\n    }\n\n  protected:\n"))
+    # le preferenze aperte mentre si collega il controller mostrano subito lo stato giusto
+    patch(src, "src/controllers/dlgprefcontrollers.cpp",
+          ("    destroyControllerWidgets();\n    setupControllerWidgets();\n", """    destroyControllerWidgets();
+    setupControllerWidgets();
+    if (m_pDlgPreferences->isVisible()) {
+        for (DlgPrefController* pControllerDlg : std::as_const(m_controllerPages)) {
+            pControllerDlg->slotUpdate();
+        }
+    }
+"""),
+          ("    // Connections\n", "    txtNoControllersAvailable->setText(QStringLiteral(\n            \"<b>Nessun controller collegato.</b> Quando ne colleghi uno compare qui da solo.\"));\n    // Connections\n"))
 
     # la colonna a sinistra: nomi lunghi accorciati (interi passandoci sopra), una riga in piu' senza la barra in basso
     patch(src, "src/widget/wlibrarysidebar.cpp",

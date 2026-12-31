@@ -5,6 +5,7 @@
 // Licenza: GPL-2.0-or-later
 
 #include <QObject>
+#include <QPointer>
 #include <QTimer>
 #include <memory>
 
@@ -25,10 +26,15 @@ void enableAirPlusOnce(const UserSettingsPointer& pConfig,
         const QString& deviceName,
         const QString& mappingsPath);
 
+class AssignWindow;
+class KeyAssignments;
+
 class ControllerWatch : public QObject {
     Q_OBJECT
   public:
-    ControllerWatch(std::shared_ptr<ControllerManager> pManager, QObject* pParent = nullptr);
+    ControllerWatch(std::shared_ptr<ControllerManager> pManager,
+            const QString& settingsPath,
+            QObject* pParent = nullptr);
     ~ControllerWatch() override;
 
   private:
@@ -44,10 +50,16 @@ class ControllerWatch : public QObject {
     void rescan();
     State state() const;
     void explain(State state);
+    void showKeys();
 
     std::shared_ptr<ControllerManager> m_pManager;
     std::unique_ptr<ControlObject> m_pState;
     std::unique_ptr<ControlPushButton> m_pHelp;
+    std::unique_ptr<ControlPushButton> m_pKeys;
+    std::unique_ptr<ControlPushButton> m_pVinyl; // jog: scratch o spinta. Serve prima della grafica
+    std::unique_ptr<ControlObject> m_decks[2]; // deck comandato da ogni lato
+    std::unique_ptr<KeyAssignments> m_pAssignments;
+    QPointer<AssignWindow> m_pWindow;
     QTimer m_timer;
     QString m_ports;     // porte MIDI all'ultima ricerca
     QString m_lastPorts; // porte MIDI all'ultimo giro

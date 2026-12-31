@@ -18,6 +18,7 @@
 #include "control/controlproxy.h"
 #include "control/controlpushbutton.h"
 #include "effects/backends/effectmanifest.h"
+#include "effects/chains/quickeffectchain.h"
 #include "effects/effectchain.h"
 #include "effects/effectslot.h"
 #include "effects/effectsmanager.h"
@@ -73,7 +74,19 @@ DjTools::DjTools(UserSettingsPointer pConfig,
         : QObject(pParent),
           m_pConfig(pConfig),
           m_pPlayerManager(pPlayerManager),
-          m_pEffectsManager(pEffectsManager) {
+          m_pEffectsManager(pEffectsManager),
+          m_pResonanceOn(std::make_unique<ControlPushButton>(
+                  ConfigKey(kGroup, QStringLiteral("filter_resonance_on")), true)),
+          m_pResonance(std::make_unique<ControlPotmeter>(
+                  ConfigKey(kGroup, QStringLiteral("filter_resonance")), 0, 1, false, true, false, true, 0.4)) {
+    m_pResonanceOn->setButtonMode(mixxx::control::ButtonMode::Toggle);
+    const auto resonance = [this] {
+        for (const auto& pDeck : m_decks) {
+            applyResonance(*pDeck);
+        }
+    };
+    connect(m_pResonanceOn.get(), &ControlObject::valueChanged, this, resonance);
+    connect(m_pResonance.get(), &ControlObject::valueChanged, this, resonance);
     for (int i = 0; i < kDecks; ++i) {
         auto pDeck = std::make_unique<Deck>();
         Deck& deck = *pDeck;
@@ -384,7 +397,33 @@ void DjTools::setEffect(Deck& deck, bool on) {
     deck.effectOn = on;
 }
 
+void DjTools::applyResonance(Deck& deck) {
+    const ConfigKey key(QStringLiteral("[QuickEffectRack1_%1_Effect1]").arg(deck.group),
+            QStringLiteral("parameter2"));
+    const double amount = m_pResonanceOn->toBool() ? m_pResonance->get() : 0;
+    double want = 0;
+    if (deck.filterId == QLatin1String("org.mixxx.effects.filter")) {
+        constexpr double kFlat = 0.707106781; // nessun fischio
+        constexpr double kMost = 4;
+        want = kFlat * std::pow(kMost / kFlat, amount);
+    } else if (deck.filterId == QLatin1String("org.mixxx.effects.moogladder4filter")) {
+        want = 3.2 * amount; // a 4 suona da solo
+    } else {
+        return;
+    }
+    if (std::abs(ControlObject::get(key) - want) > 0.001) {
+        ControlObject::set(key, want);
+    }
+}
+
 void DjTools::updateEffect(Deck& deck) {
+    const auto pFilterChain = m_pEffectsManager->getQuickEffectChain(deck.group);
+    const auto pFilterSlot = pFilterChain ? pFilterChain->getEffectSlot(0) : nullptr;
+    const auto pFilter = pFilterSlot ? pFilterSlot->getManifest() : nullptr;
+    // all'avvio Mixxx rimette i valori salvati dopo aver caricato l'effetto: si controlla sempre
+    deck.filterId = pFilter ? pFilter->id() : QString();
+    applyResonance(deck);
+
     const auto pChain = m_pEffectsManager->getStandardEffectChain(deck.number - 1);
     const auto pSlot = pChain ? pChain->getEffectSlot(0) : nullptr;
     const auto pManifest = pSlot ? pSlot->getManifest() : nullptr;

@@ -116,6 +116,7 @@ class StemManager : public QObject {
     std::vector<std::unique_ptr<Deck>> m_decks;
     std::vector<std::unique_ptr<ControlPushButton>> m_effectPanels;
     std::unique_ptr<ControlObject> m_pMatches;
+    std::unique_ptr<ControlPushButton> m_pAuto; // calcola gli stem dei brani nuovi al caricamento
     std::vector<Job> m_queue;
     std::unique_ptr<Job> m_pJob;
     int m_jobId = 0;

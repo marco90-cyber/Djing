@@ -329,16 +329,17 @@ def settings():
 
     pair = lambda name, key: box([label(name, "SetName", "112f,23f"), spacer(),
                                   choice("NORMALE", key, False, "66f,21f"), choice("SCRATCH", key, True, "66f,21f")], name="Row", size="200me,23f")
+    resonance = box([label("Risonanza filtro", "SetName", "112f,23f"), slider("[Djing],filter_resonance", BLUE, True, "60me,20f"), switch("[Djing],filter_resonance_on")], name="Row", size="200me,23f")
     cols = [
         ("DECK", "SetA", [("4 deck", "apre C e D", "[Skin],show_4decks"), ("Copertine", "immagine del brano", "[Djing],covers"),
-                          ("Titoli", "titolo e artista", "[Djing],titles"), ("Riga C e D", "per aprirli dal deck", "[Djing],drop")]),
+                          ("Titoli", "titolo e artista", "[Djing],titles"), ("Riga C e D", "per aprirli dal deck", "[Djing],drop"), ("Stem automatici", "calcola i brani nuovi", "[Djing],stems_auto")]),
         ("COMANDI", "SetB", [("Vinyl", "acceso scratch, spento jog", "[Djing],vinyl"), ("Sync e salti", "riga sotto il titolo", "[Djing],sync_row"),
                              ("Allinea e Adatti", "tasti in più", "[Djing],more_keys"), ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads")]),
         ("MIXER", "SetD", [None, ("Inverti A e B", "crossfader al contrario", "[Mixer Profile],xFaderReverse"),
-                           ("Cuffia divisa", "preascolto | master", "[Master],headSplit"), ("Effetti", "barra in alto", "[Skin],show_effectrack")]),
+                           ("Cuffia divisa", "preascolto | master", "[Master],headSplit"), ("Effetti", "barra in alto", "[Skin],show_effectrack"), resonance]),
         ("VISTA", "SetC", [("Campioni", "8 pad, con CATTURA", "[Djing],show_samples"), ("Panoramica", "brano intero", "[Djing],overview"), ("Parti", "intro, salita, drop, break", "[Djing],parts"),
                            ("Onde affiancate", "A sopra B", "[Djing],parallel"), ("Piatti", "scratch col mouse", "[Djing],platters")])]
-    body = box([box([label(t, o, "150me,20f"), *[row(*x) if x else pair("Crossfader", "[Mixer Profile],xFaderCurve") for x in rows], spacer("1me,1me")], "vertical", "SetCol", "220me,1me") for t, o, rows in cols],
+    body = box([box([label(t, o, "150me,20f"), *[x if isinstance(x, str) else row(*x) if x else pair("Crossfader", "[Mixer Profile],xFaderCurve") for x in rows], spacer("1me,1me")], "vertical", "SetCol", "220me,1me") for t, o, rows in cols],
                name="Wide", size="1me,1me")
     return box([body], "vertical", "Lib", "1me,96me", visible("[Skin],show_settings"))
 
@@ -389,7 +390,7 @@ def main():
         button("LIBRERIA", "[Skin],show_maximized_library", "Nav", "78f,30f"),
         button("IMPOSTAZIONI", "[Skin],show_settings", "Nav", "104f,30f"),
         spacer(),
-        box([label("AIR+", "AirOn", "46f,23f")], size="46f,23f", extra=when("[Djing],controller", 1)),
+        box([button("AIR+", "[Djing],controller_keys", "AirOn", "46f,23f", False, hint="Collegato. Tocca per cambiare i tasti")], size="46f,23f", extra=when("[Djing],controller", 1)),
         box([button("AIR+ ?", "[Djing],controller_help", "Amber1", "58f,23f", False, hint="L'AIR+ non risponde: tocca per sapere perché")], size="58f,23f", extra=when("[Djing],controller", 2)),
         button("AUTOMIX", "[AutoDJ],enabled", "Blue", "76f,23f"),
         box([button("MIX ORA", "[AutoDJ],fade_now", "Key", "68f,23f", False, hint="Passa subito al prossimo brano")], size="68f,23f", extra=visible("[AutoDJ],enabled")),
@@ -406,13 +407,13 @@ def main():
     decks = box([box([deck(1), deck(3)], "vertical", "Col", "430me,1me"), mixer,
                  box([deck(2), deck(4)], "vertical", "Col", "430me,1me")], name="Row", size="1me,1me")
     cross = box([
-        box([button("TUTTE LE IMPOSTAZIONI", "[Djing],preferences", "Blue1", "160f,23f", False), spacer()], size="232f,23f",
+        box([button("TUTTE LE IMPOSTAZIONI", "[Djing],preferences", "Blue1", "160f,23f", False), button("TASTI AIR+", "[Djing],controller_keys", "Key", "84f,23f", False, hint="Cambia cosa fanno i tasti del controller"), spacer()], size="250f,23f",
             extra=visible("[Skin],show_settings")),
-        box([], size="232f,23f", extra=visible("[Skin],show_settings", True)), spacer(), label("A", "TagA", "20f,18f"), slider("[Master],crossfader", INK, True, "300f,28f", "crossfader"),
+        box([], size="250f,23f", extra=visible("[Skin],show_settings", True)), spacer(), label("A", "TagA", "20f,18f"), slider("[Master],crossfader", INK, True, "300f,28f", "crossfader"),
         label("B", "TagB", "20f,18f"),
         spacer(),
         label("CUFFIA", "Tiny", "50f,22f"), label("mix", "Tiny", "30f,22f"), knob("[Master],headMix", "", BLUE, "headMix", True, 30),
-        label("volume", "Tiny", "48f,22f"), knob("[Master],headGain", "", BLUE, "headphone_gain", True, 30),
+        label("volume", "Tiny", "48f,22f"), knob("[Master],headGain", "", BLUE, "headphone_gain", True, 30), box([], size="12f,22f"),
     ], name="Slim", size="1me,34f")
     lib = box(["<Splitter><ObjectName>LibSplit</ObjectName><Orientation>horizontal</Orientation><SizePolicy>me,me</SizePolicy>"
                "<SplitSizesConfigKey>[Djing],lib_split</SplitSizesConfigKey><SplitSizes>2,8</SplitSizes><Children>"
@@ -427,7 +428,7 @@ def main():
              f"<Children>{upper}{box([lib, settings()], size='1me,128me')}</Children></Splitter>")
     attrs = {"[App],num_decks": 4, "[App],num_samplers": 8, "[App],num_preview_decks": 1,
              "[Skin],show_maximized_library": 0, "[Skin],show_settings": 0, "[Controls],ShowDurationRemaining": 1}
-    keep = {"[Skin],show_4decks": 0, "[Skin],show_effectrack": 1, **{f"[Djing],{k}": 1 for k in ("covers", "titles", "sync_row", "overview", "parts", "pads")}, "[Djing],show_samples": 0, "[Djing],more_keys": 0, "[Djing],vinyl": 1, "[Djing],platters": 0, "[Djing],more_pads": 0, "[Djing],drop": 0, "[Djing],parallel": 0}
+    keep = {"[Skin],show_4decks": 0, "[Skin],show_effectrack": 1, **{f"[Djing],{k}": 1 for k in ("covers", "titles", "sync_row", "overview", "parts", "pads")}, "[Djing],show_samples": 0, "[Djing],more_keys": 0, "[Djing],platters": 0, "[Djing],more_pads": 0, "[Djing],drop": 0, "[Djing],parallel": 0}
     attrs |= {f"[EffectRack1_EffectUnit{u}],group_[{t}]_enable": 0 for u in range(1, 5)
               for t in ("Channel1", "Channel2", "Channel3", "Channel4", "Master", "MasterOutput", "BusLeft", "BusCenter", "BusRight", "BusTalkover")}
     attrs |= {f"[EffectRack1_EffectUnit{u}_Effect1],enabled": 1 for u in LET}

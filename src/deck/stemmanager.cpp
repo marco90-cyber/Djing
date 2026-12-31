@@ -130,7 +130,13 @@ StemManager::StemManager(UserSettingsPointer pConfig,
           m_pPlayerManager(pPlayerManager),
           m_pNetwork(new QNetworkAccessManager(this)) {
     s_pInstance = this;
+    // lo stesso interruttore della pagina Stem, a portata di mano nelle Impostazioni
+    m_pAuto = std::make_unique<ControlPushButton>(key("stems_auto"));
+    m_pAuto->setButtonMode(mixxx::control::ButtonMode::Toggle);
     loadSettings();
+    connect(m_pAuto.get(), &ControlObject::valueChanged, this, [this](double value) {
+        m_pConfig->setValue(key("stems_auto"), value > 0);
+    });
     // pannello dei brani adatti: 0 chiuso, altrimenti il numero del deck
     m_pMatches = std::make_unique<ControlObject>(ConfigKey(QStringLiteral("[Djing]"), QStringLiteral("matches")));
     connect(m_pMatches.get(), &ControlObject::valueChanged, this, [this] { showMatches(); });
@@ -246,6 +252,7 @@ StemManager::~StemManager() {
 void StemManager::loadSettings() {
     stems::setFolder(m_pConfig->getValue(key("stems_folder"), defaultFolder()));
     stems::setUseOnLoad(m_pConfig->getValue(key("stems_load"), true));
+    m_pAuto->set(m_pConfig->getValue(key("stems_auto"), false) ? 1 : 0);
     QFile::remove(temporaryInput());
     for (const auto& pDeck : m_decks) {
         refresh(*pDeck);

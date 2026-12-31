@@ -72,7 +72,6 @@
    <attribute persist="true" config_key="[Djing],pads">1</attribute>
    <attribute persist="true" config_key="[Djing],show_samples">0</attribute>
    <attribute persist="true" config_key="[Djing],more_keys">0</attribute>
-   <attribute persist="true" config_key="[Djing],vinyl">1</attribute>
    <attribute persist="true" config_key="[Djing],platters">0</attribute>
    <attribute persist="true" config_key="[Djing],more_pads">0</attribute>
    <attribute persist="true" config_key="[Djing],drop">0</attribute>
@@ -202,12 +201,21 @@
      <Size>46f,23f</Size>
      <Layout>horizontal</Layout>
      <Children>
-      <Label>
+      <PushButton>
        <ObjectName>AirOn</ObjectName>
+       <Tooltip>Collegato. Tocca per cambiare i tasti</Tooltip>
        <Size>46f,23f</Size>
-       <Text>AIR+</Text>
-       <Alignment>center</Alignment>
-      </Label>
+       <NumberStates>1</NumberStates>
+       <State>
+        <Number>0</Number>
+        <Text>AIR+</Text>
+       </State>
+       <Connection>
+        <ConfigKey>[Djing],controller_keys</ConfigKey>
+        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+        <ButtonState>LeftButton</ButtonState>
+       </Connection>
+      </PushButton>
      </Children>
      <Connection>
       <ConfigKey>[Djing],controller</ConfigKey>
@@ -13049,7 +13057,7 @@ BATT.</Text>
        <Layout>horizontal</Layout>
        <Children>
         <WidgetGroup>
-         <Size>232f,23f</Size>
+         <Size>250f,23f</Size>
          <Layout>horizontal</Layout>
          <Children>
           <PushButton>
@@ -13066,6 +13074,21 @@ BATT.</Text>
             <ButtonState>LeftButton</ButtonState>
            </Connection>
           </PushButton>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Tooltip>Cambia cosa fanno i tasti del controller</Tooltip>
+           <Size>84f,23f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>TASTI AIR+</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[Djing],controller_keys</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
           <WidgetGroup>
            <Size>1me,1min</Size>
            <Layout>horizontal</Layout>
@@ -13078,7 +13101,7 @@ BATT.</Text>
          </Connection>
         </WidgetGroup>
         <WidgetGroup>
-         <Size>232f,23f</Size>
+         <Size>250f,23f</Size>
          <Layout>horizontal</Layout>
          <Children/>
          <Connection>
@@ -13189,6 +13212,11 @@ BATT.</Text>
            </Connection>
           </KnobComposed>
          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+         <Size>12f,22f</Size>
+         <Layout>horizontal</Layout>
+         <Children/>
         </WidgetGroup>
        </Children>
       </WidgetGroup>
@@ -13444,6 +13472,46 @@ BATT.</Text>
                </State>
                <Connection>
                 <ConfigKey>[Djing],drop</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Stem automatici</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>calcola i brani nuovi</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],stems_auto</ConfigKey>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>
@@ -13867,6 +13935,51 @@ BATT.</Text>
                </State>
                <Connection>
                 <ConfigKey>[Skin],show_effectrack</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Risonanza filtro</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <SliderComposed>
+               <TooltipId/>
+               <Size>60me,20f</Size>
+               <Slider scalemode="STRETCH">img/groove_h.svg</Slider>
+               <Handle scalemode="STRETCH_ASPECT">img/handle_h.svg</Handle>
+               <Horizontal>true</Horizontal>
+               <Connection>
+                <ConfigKey>[Djing],filter_resonance</ConfigKey>
+                <EmitOnDownPress>false</EmitOnDownPress>
+               </Connection>
+              </SliderComposed>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],filter_resonance_on</ConfigKey>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>
