@@ -18,6 +18,7 @@ class ControlObject;
 class ControlPotmeter;
 class ControlProxy;
 class ControlPushButton;
+class EffectsManager;
 class PlayerManager;
 
 namespace djing {
@@ -25,7 +26,10 @@ namespace djing {
 class DjTools : public QObject {
     Q_OBJECT
   public:
-    DjTools(UserSettingsPointer pConfig, PlayerManager* pPlayerManager, QObject* pParent = nullptr);
+    DjTools(UserSettingsPointer pConfig,
+            PlayerManager* pPlayerManager,
+            EffectsManager* pEffectsManager,
+            QObject* pParent = nullptr);
     ~DjTools() override;
 
     struct Option {
@@ -54,7 +58,15 @@ class DjTools : public QObject {
         int slicePad = -1;
         bool phraseSoon = false;
         Spin spin = Spin::None;
-        double spinFrom = 1;
+        double spinFrom = 1; // velocità di partenza
+        double spinSeconds = 1;
+        double spinCurve = 1;
+        // effetto del deck: ogni deck ha la sua unità
+        std::unique_ptr<ControlObject> pEffectFull;
+        QString effectId;
+        bool effectOn = false;
+        double effectBeats = 0; // battute passate dall'accensione
+        QElapsedTimer effectTime;
         QElapsedTimer spinTime;
     };
 
@@ -68,7 +80,11 @@ class DjTools : public QObject {
 
     void slice(Deck& deck, int pad, bool pressed);
     void playNote(Deck& deck, int semitones);
-    void startSpin(Deck& deck, Spin spin);
+    void startSpin(Deck& deck, Spin spin, double seconds, double strength);
+    void stopSpin(Deck& deck, bool stopTrack);
+    void updateEffect(Deck& deck);
+    void setEffect(Deck& deck, bool on);
+    double effectValue(const Deck& deck, const char* name) const;
     void updateSpin(Deck& deck);
     void updatePhrase(Deck& deck);
     void updateSlice(Deck& deck);
@@ -82,6 +98,7 @@ class DjTools : public QObject {
 
     UserSettingsPointer m_pConfig;
     PlayerManager* m_pPlayerManager;
+    EffectsManager* m_pEffectsManager;
     std::vector<std::unique_ptr<Deck>> m_decks;
     std::vector<std::unique_ptr<ControlPushButton>> m_samplePads;
     QTimer m_timer;

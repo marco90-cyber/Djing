@@ -9,7 +9,7 @@ AirPlus.rpm = 33 + 1 / 3;
 AirPlus.bendScale = 0.15;      // forza della jog quando rallenta o accelera il brano
 AirPlus.seekScale = 0.0004;    // velocita' di ricerca con Shift + jog
 AirPlus.samplePads = "hotcue"; // pad in modalita' Sample: "hotcue" (5-8) oppure "sampler"
-AirPlus.airUnit = 3;           // effetto mosso dal sensore AIR all'avvio (1, 2 o 3)
+AirPlus.airMode = "filter";    // sensore AIR all'avvio: "filter" (filtro) oppure "effect" (effetto)
 
 // ----------------------------------------------------------------------- STATO
 AirPlus.group = ["[Channel1]", "[Channel2]"]; // deck comandati dal lato A e dal lato B
@@ -18,8 +18,8 @@ AirPlus.knobFilter = [false, false];          // manopola Gain usata come Filtro
 AirPlus.vinyl = true;                         // true = VINYL (scratch), false = JOG
 AirPlus.vinylLinked = false;                  // vero se c'e' la grafica Djing
 AirPlus.air = false;
-AirPlus.airSaved = 0;
-AirPlus.airOnMaster = false;
+AirPlus.airSides = [0, 1];                     // deck mossi dal sensore: tutti e due, o uno solo
+AirPlus.airSaved = [];                         // valori da rimettere quando si spegne
 AirPlus.beat = [0, 0];
 AirPlus.msb = {};
 AirPlus.hasLsb = {};
@@ -51,6 +51,9 @@ AirPlus.deckNumber = function(side) {
 };
 AirPlus.unit = function(n) {
     return `[EffectRack1_EffectUnit${n}]`;
+};
+AirPlus.slot = function(n) {
+    return `[EffectRack1_EffectUnit${n}_Effect1]`;
 };
 AirPlus.relative = function(value) { // 01-3F avanti, 7F-40 indietro
     return value < 0x40 ? value : value - 0x80;
@@ -123,9 +126,10 @@ AirPlus.connectSide = function(side) {
         } else {
             follow(g, `hotcue_${i + 5}_status`, L.sample[side] + i);
         }
-        if (i < 3) { follow(AirPlus.unit(i + 1), `group_${g}_enable`, L.fx[side] + i); }
         follow(g, `beatloop_${AirPlus.loopSizes[i]}_enabled`, L.fx[side] + 4 + i);
     }
+    // ogni deck ha il suo effetto: tasto 1 lo accende, 2 e 3 lo scelgono, 4 e' lo slip
+    follow(AirPlus.unit(AirPlus.deckNumber(side)), `group_${g}_enable`, L.fx[side]);
     follow(g, "slip_enabled", L.fx[side] + 3);
     AirPlus.light(L.filter[side], AirPlus.knobFilter[side]);
 
@@ -279,15 +283,22 @@ AirPlus.fx = function(side, index, value) {
         return;
     } else if (index === 3) {
         AirPlus.toggle(g, "slip_enabled");
-    } else { // effetto 1-3 acceso o spento su questo deck
-        AirPlus.toggle(AirPlus.unit(index + 1), `group_${g}_enable`);
+    } else if (index === 0) {
+        AirPlus.toggle(AirPlus.unit(AirPlus.deckNumber(side)), `group_${g}_enable`);
+    } else {
+        engine.setValue(AirPlus.slot(AirPlus.deckNumber(side)), index === 1 ? "prev_effect" : "next_effect", 1);
     }
 };
 AirPlus.fxShift = function(side, index, value) {
     const g = AirPlus.group[side];
     const on = value > 0 ? 1 : 0;
     if (index < 3) {
-        if (on) { AirPlus.chooseAirUnit(index + 1); }
+        if (!on) { return; }
+        if (index === 2) {
+            AirPlus.toggle("[Djing]", `fx_params${AirPlus.deckNumber(side)}`);
+        } else {
+            AirPlus.chooseAir(index ? "effect" : "filter", side);
+        }
         return;
     }
     engine.setValue(g, ["reverseroll", "loop_halve", "loop_double",
@@ -318,41 +329,43 @@ AirPlus.pad = function(side, index, value) {
 };
 
 // ------------------------------------------------------------------ SENSORE AIR
-// Magic lo accende e lo spegne. Eco e Flanger: mano vicina = piu' effetto.
-// Unita' 3 (Filtro): mano lontana = suono pulito, mano vicina = passa-alto.
-// Se l'effetto non e' assegnato a nessun deck, il sensore lo mette sul master finche' resta acceso.
-AirPlus.airTarget = function() {
-    return AirPlus.airUnit === 3 ?
-        {group: "[EffectRack1_EffectUnit3_Effect1]", key: "meta", rest: 0.5} :
-        {group: AirPlus.unit(AirPlus.airUnit), key: "mix", rest: 0};
+// Magic lo accende e lo spegne. All'inizio muove il filtro dei due deck: mano lontana = suono
+// pulito, mano vicina = via i bassi. Shift + FX 1 e 2 scelgono filtro o effetto di quel deck;
+// con l'effetto, la mano vicina ne aumenta la quantita'. Spegnendolo torna tutto com'era.
+AirPlus.airTarget = function(side) {
+    const n = AirPlus.deckNumber(side);
+    if (AirPlus.airMode === "filter") {
+        return {group: `[QuickEffectRack1_[Channel${n}]]`, key: "super1", rest: 0.5};
+    }
+    return engine.getValue("[Djing]", `fx_full${n}`) > 0 ?
+        {group: AirPlus.slot(n), key: "meta", rest: 0} :
+        {group: AirPlus.unit(n), key: "mix", rest: 0};
 };
 AirPlus.setAir = function(on) {
-    const t = AirPlus.airTarget();
-    const unit = AirPlus.unit(AirPlus.airUnit);
     if (on) {
-        AirPlus.airSaved = engine.getValue(t.group, t.key);
-        engine.setValue(t.group, t.key, t.rest);
-        const targets = ["[Master]", "[Channel1]", "[Channel2]", "[Channel3]", "[Channel4]"];
-        AirPlus.airOnMaster = !targets.some((g) => engine.getValue(unit, `group_${g}_enable`) > 0);
-        if (AirPlus.airOnMaster) { engine.setValue(unit, "group_[Master]_enable", 1); }
+        AirPlus.airSaved = AirPlus.airSides.map((side) => {
+            const t = AirPlus.airTarget(side);
+            t.value = engine.getValue(t.group, t.key);
+            engine.setValue(t.group, t.key, t.rest);
+            return t;
+        });
     } else {
-        engine.setValue(t.group, t.key, AirPlus.airSaved);
-        if (AirPlus.airOnMaster) { engine.setValue(unit, "group_[Master]_enable", 0); }
-        AirPlus.airOnMaster = false;
+        AirPlus.airSaved.forEach((t) => engine.setValue(t.group, t.key, t.value));
+        AirPlus.airSaved = [];
     }
     AirPlus.air = on;
     AirPlus.light(0x42, on);
 };
-AirPlus.chooseAirUnit = function(n) {
+AirPlus.chooseAir = function(mode, side) {
     const wasOn = AirPlus.air;
     if (wasOn) { AirPlus.setAir(false); }
-    AirPlus.airUnit = n;
+    AirPlus.airMode = mode;
+    AirPlus.airSides = [side];
     if (wasOn) { AirPlus.setAir(true); }
 };
 AirPlus.airMove = function(_channel, _control, value) {
     if (!AirPlus.air) { return; }
-    const t = AirPlus.airTarget();
-    engine.setValue(t.group, t.key, t.rest + (1 - t.rest) * value / 0x7F);
+    AirPlus.airSaved.forEach((t) => engine.setValue(t.group, t.key, t.rest + (1 - t.rest) * value / 0x7F));
 };
 
 // ------------------------------------------------------------- TASTI GENERALI

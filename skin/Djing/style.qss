@@ -41,7 +41,7 @@ WPushButton[pressed="true"] { background: #3a3e47; }
 #Small, #SmallOn { font-size: 11px; background: transparent; color: #a3a9b4; }
 #SmallOn[displayValue="1"] { background: #eef0f3; color: #0b0c0e; }
 #Small:hover { background: #22252b; color: #eef0f3; }
-#Preset, #FxS1, #FxS2 { font-size: 11px; background: #1c1f24; }
+#Preset, #FxS1, #FxS2, #FxS3, #FxS4 { font-size: 11px; background: #1c1f24; }
 #MatchesTitle { font-size: 14px; font-weight: 600; }
 #Lib QTreeWidget { font-size: 13px; color: #eef0f3; background: #14161a; alternate-background-color: #191b20; border: 0; outline: 0; selection-background-color: #274e86; selection-color: #ffffff; }
 #Lib QTreeWidget::item { padding: 2px 0; }
@@ -105,12 +105,14 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 #TagC { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #45d6b5; border-radius: 4px; }
 #LetterD { font-size: 30px; font-weight: bold; color: #a98bff; }
 #TagD { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #a98bff; border-radius: 4px; }
-#Fx1[displayValue="1"], #FxS1[displayValue="1"], #Gear1[displayValue="1"] { background: #ff6250; color: #0b0c0e; }
-#FxTag1 { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #ff6250; border-radius: 4px; }
-#Fx2[displayValue="1"], #FxS2[displayValue="1"], #Gear2[displayValue="1"] { background: #b7d84a; color: #0b0c0e; }
-#FxTag2 { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #b7d84a; border-radius: 4px; }
-#Fx3[displayValue="1"], #FxS3[displayValue="1"], #Gear3[displayValue="1"] { background: #ee7fc0; color: #0b0c0e; }
-#FxTag3 { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #ee7fc0; border-radius: 4px; }
+#Fx1[displayValue="1"], #FxS1[displayValue="1"], #Gear1[displayValue="1"] { background: #ff9f5a; color: #0b0c0e; }
+#Fx1 { font-weight: bold; }
+#Fx2[displayValue="1"], #FxS2[displayValue="1"], #Gear2[displayValue="1"] { background: #3d8bfd; color: #0b0c0e; }
+#Fx2 { font-weight: bold; }
+#Fx3[displayValue="1"], #FxS3[displayValue="1"], #Gear3[displayValue="1"] { background: #45d6b5; color: #0b0c0e; }
+#Fx3 { font-weight: bold; }
+#Fx4[displayValue="1"], #FxS4[displayValue="1"], #Gear4[displayValue="1"] { background: #a98bff; color: #0b0c0e; }
+#Fx4 { font-weight: bold; }
 #Smp0 { background: #1c1f24; border-bottom: 2px solid #ee7fc0; }
 #Smp0[displayValue="1"], #Smp0[pressed="true"] { background: #ee7fc0; color: #0b0c0e; }
 #Pad0 { background: #1c1f24; border-top: 2px solid #ee7fc0; }

@@ -129,6 +129,15 @@ EffectManifestPointer EchoOutEffect::getManifest() {
             0,
             1,
             1);
+    parameter(pManifest,
+            "stop",
+            "Ferma il brano",
+            "Finite le ripetizioni il deck si ferma",
+            Scaler::Toggle,
+            Units::Unknown,
+            0,
+            1,
+            1);
     return pManifest;
 }
 
@@ -294,6 +303,15 @@ EffectManifestPointer TimedFilterEffect::getManifest() {
             "mute",
             "Muto alla fine",
             "Quando il filtro è chiuso il brano tace",
+            Scaler::Toggle,
+            Units::Unknown,
+            0,
+            0,
+            1);
+    parameter(pManifest,
+            "stop",
+            "Ferma il brano",
+            "Quando il filtro è chiuso il deck si ferma",
             Scaler::Toggle,
             Units::Unknown,
             0,

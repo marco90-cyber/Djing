@@ -11,7 +11,7 @@ LET = {1: "A", 2: "B", 3: "C", 4: "D"}
 BG, PANEL, WELL, KEY, LINE = "#090a0c", "#14161a", "#050607", "#22252b", "#3a3e47"
 INK, SOFT = "#eef0f3", "#a3a9b4"
 BLUE, AMBER, LIME, PINK, RED = "#3d8bfd", "#ffab2e", "#a6e34b", "#ee7fc0", "#ff4b3a"
-FXCOL = {1: "#ff6250", 2: "#b7d84a", 3: "#ee7fc0"}
+FXCOL = COL  # un effetto per deck, dello stesso colore
 PADS = ["#ee7fc0", "#ff9f5a", "#ffd75e", "#7ddc7a", "#45d6b5", "#5aa7ff", "#8f86ff", "#d77cff"]
 
 
@@ -137,14 +137,15 @@ def deck(n):
     ], name="Row", size="1me,42f")
     syncs = box([
         button("SYNC", f"{g},beatsync_tempo", "Blue", "54f,23f", display=f"{g},bpm_matched", hint="Copia i BPM dell'altro deck, una volta"),
-        button("ALLINEA", f"{g},beatsync_phase", "Key", "64f,23f", False, hint="Mette a tempo le battute con l'altro deck"),
         button("SLIP", f"{g},slip_enabled", "Blue", "46f,23f", tip="slip_mode"),
-        button("ADATTI", f"{g},find_matching", "Key", "58f,23f", False, hint="Cerca i brani con tonalità e BPM compatibili"),
-        box([f"<SliderComposed><Size>40me,23f</Size><Slider scalemode=\"STRETCH\">img/phase.svg</Slider>"
+        box([f"<SliderComposed><Size>70f,23f</Size><Slider scalemode=\"STRETCH\">img/phase.svg</Slider>"
              f"<Handle scalemode=\"STRETCH_ASPECT\">img/phase_mark.svg</Handle><Horizontal>true</Horizontal>"
-             f"{conn(g + ',beat_offset', '<ConnectValueFromWidget>false</ConnectValueFromWidget>')}</SliderComposed>"], name="Row", size="40me,23f",
+             f"{conn(g + ',beat_offset', '<ConnectValueFromWidget>false</ConnectValueFromWidget>')}</SliderComposed>"], name="Row", size="70f,23f",
             extra=visible(f"{g},beat_offset_state")),
         *([two([box([f"<DjingNextPart><Group>{g}</Group><Size>76f,23f</Size></DjingNextPart>"], size="76f,23f", extra=visible(f"{g},parts_ready"))], view="[Djing],parts", size="76f,23f")] if n < 3 else []),
+        box([button("ALLINEA", f"{g},beatsync_phase", "Key", "64f,23f", False, hint="Mette a tempo le battute con l'altro deck"),
+             button("ADATTI", f"{g},find_matching", "Key", "58f,23f", False, hint="Cerca i brani con tonalità e BPM compatibili")],
+            name="Row", size="0min,23f", extra=visible("[Djing],more_keys")),
         spacer(),
         label("SALTA", "Tiny", "38f,23f"), button("‹", f"{g},beatjump_backward", "Key", "28f,23f", False, "beatjump_backward"),
         f"<BeatSpinBox><TooltipId>beatjump_size</TooltipId><ObjectName>Spin</ObjectName><Size>40f,23f</Size><Value>{g},beatjump_size</Value></BeatSpinBox>",
@@ -183,7 +184,7 @@ def deck(n):
         f"<BeatSpinBox><TooltipId>beatloop_size</TooltipId><ObjectName>Spin</ObjectName><Size>44f,29f</Size><Value>{g},beatloop_size</Value></BeatSpinBox>",
         button("›", f"{g},loop_double", "Key", "28f,29f", False, "loop_double"),
         button("ESCI", f"{g},reloop_toggle", "Key", "44f,29f", False, "reloop_toggle"),
-        *([box([button("CATTURA", f"{g},capture", "Key", "66f,29f", False, hint="Mette il loop, o le ultime battute, nel primo campione vuoto")], size="66f,29f", extra=visible("[Skin],show_4decks", True))] if n < 3 else []),
+        *([box([box([button("CATTURA", f"{g},capture", "Key", "66f,29f", False, hint="Mette il loop, o le ultime battute, nel primo campione vuoto")], size="66f,29f", extra=visible("[Skin],show_4decks", True))], size="0min,29f", extra=visible("[Djing],show_samples"))] if n < 3 else []),
     ], name="Row", size="1me,29f")
     tabs = [("CUE", "cue"), ("LOOP", "loop"), ("ROLL", "roll"), ("SLICER", "slice"), ("STEM", "stem"), ("STEM FX", "stemfx"),
             ("NOTE", "note"), ("SALTA", "jump"), ("EXTRA", "extra"), ("GRIGLIA", "grid")]
@@ -219,9 +220,9 @@ def deck(n):
                     for i, t in enumerate(["−5", "−3", "−2", "0", "+2", "+3", "+5", "+7"])]
         if kind == "stemfx":
             names = ((4, "VOCE"), (3, "STRUM."), (2, "BASSO"), (1, "BATT."))
-            return [box([button(f"FX{u}\n{t}", f"[EffectRack1_EffectUnit{u}],group_[Channel{n}_Stem{i}]_enable", f"FxS{u}", "30me,36f") for u in (1, 2) for i, t in names],
+            return [box([button(f"FX\n{t}", f"[EffectRack1_EffectUnit{n}],group_[Channel{n}_Stem{i}]_enable", f"FxS{n}", "30me,36f") for i, t in names],
                         name="Row", size="1me,36f", extra=when(f"{g},stems_state", 3)),
-                    box([label("Effetti solo su voce, strumenti, basso o batteria. Prima calcola gli stem di questo brano.", "SetHint", "1me,36f")], size="1me,36f",
+                    box([label("Effetto solo su voce, strumenti, basso o batteria. Prima calcola gli stem di questo brano.", "SetHint", "1me,36f")], size="1me,36f",
                         extra=conn(f"{g},stems_state", "<Transform><IsEqual>3</IsEqual><Not/></Transform><BindProperty>visible</BindProperty>"))]
         if kind == "grid":
             return [button(t, f"{g},{k}", f"Pad{i}", "30me,36f", False) for i, (t, k) in enumerate([
@@ -282,7 +283,6 @@ def channel(n):
         side_knob(f"{g},pregain", "GAIN", c, "pregain", left),
         row("ALTI", 3, "filterHigh"), row("MEDI", 2, "filterMid"), row("BASSI", 1, "filterLow"),
         side_knob(f"[QuickEffectRack1_{g}],super1", "FILTRO", c, "QuickEffectRack_super1", left),
-        box([button(f"FX{u}", f"[EffectRack1_EffectUnit{u}],group_{g}_enable", f"Fx{u}", "24me,19f") for u in (1, 2, 3)], name="Seg", size="80me,19f"),
         button("", f"{g},pfl", "Phones", "80me,22f", tip="pfl", icons=["phones0.svg", "phones1.svg"]),
         box(vol if left else vol[::-1], name="Center", size="60me,40me"),
     ], "vertical", "Channel", "84f,1me", visible("[Skin],show_4decks") if n > 2 else "")
@@ -308,9 +308,7 @@ def samples():
             + conn(f"[Djing],sample_{i + 1}_change", "<EmitOnPressAndRelease>true</EmitOnPressAndRelease><ButtonState>RightButton</ButtonState>")
             + conn(f"[Sampler{i + 1}],track_loaded", "<ConnectValueFromWidget>false</ConnectValueFromWidget>")
             + "</PushButton>" for i in range(8)]
-    return box([label("CAMPIONI", "Tiny", "58f,48f"),
-                box([box(pads[:4], name="Tiles", size="130me,23f"), box(pads[4:], name="Tiles", size="130me,23f")], "vertical", "Tiles", "130me,48f")],
-               name="Panel", size="210me,58f", extra=visible("[Djing],samples"))
+    return box([label("CAMPIONI", "Tiny", "66f,23f"), *pads], name="Tiles", size="1me,27f", extra=visible("[Djing],show_samples"))
 
 
 def parallel():
@@ -335,10 +333,10 @@ def settings():
         ("DECK", "SetA", [("4 deck", "apre C e D", "[Skin],show_4decks"), ("Copertine", "immagine del brano", "[Djing],covers"),
                           ("Titoli", "titolo e artista", "[Djing],titles"), ("Riga C e D", "per aprirli dal deck", "[Djing],drop")]),
         ("COMANDI", "SetB", [("Vinyl", "acceso scratch, spento jog", "[Djing],vinyl"), ("Sync e salti", "riga sotto il titolo", "[Djing],sync_row"),
-                             ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads")]),
+                             ("Allinea e Adatti", "tasti in più", "[Djing],more_keys"), ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads")]),
         ("MIXER", "SetD", [None, ("Inverti A e B", "crossfader al contrario", "[Mixer Profile],xFaderReverse"),
                            ("Cuffia divisa", "preascolto | master", "[Master],headSplit"), ("Effetti", "barra in alto", "[Skin],show_effectrack")]),
-        ("VISTA", "SetC", [("Campioni", "8 pad in alto", "[Djing],samples"), ("Panoramica", "brano intero", "[Djing],overview"), ("Parti", "intro, salita, drop, break", "[Djing],parts"),
+        ("VISTA", "SetC", [("Campioni", "8 pad, con CATTURA", "[Djing],show_samples"), ("Panoramica", "brano intero", "[Djing],overview"), ("Parti", "intro, salita, drop, break", "[Djing],parts"),
                            ("Onde affiancate", "A sopra B", "[Djing],parallel"), ("Piatti", "scratch col mouse", "[Djing],platters")])]
     body = box([box([label(t, o, "150me,20f"), *[row(*x) if x else pair("Crossfader", "[Mixer Profile],xFaderCurve") for x in rows], spacer("1me,1me")], "vertical", "SetCol", "220me,1me") for t, o, rows in cols],
                name="Wide", size="1me,1me")
@@ -346,20 +344,20 @@ def settings():
 
 
 def effect(u):
-    g, c = f"[EffectRack1_EffectUnit{u}]", FXCOL[u]
+    """L'effetto del deck u: ogni deck ha il suo."""
+    g, slot, c = f"[EffectRack1_EffectUnit{u}]", f"[EffectRack1_EffectUnit{u}_Effect1]", FXCOL[u]
+    full = f"[Djing],fx_full{u}"
     return box([
-        box([
-            box([button("‹", f"[EffectRack1_EffectUnit{u}_Effect1],prev_effect", "Key", "22f,23f", False),
-                 f"<EffectSelector><EffectRack>1</EffectRack><EffectUnit>{u}</EffectUnit><Effect>1</Effect><Size>84me,23f</Size></EffectSelector>",
-                 button("›", f"[EffectRack1_EffectUnit{u}_Effect1],next_effect", "Key", "22f,23f", False),
-                 button("ON", f"[EffectRack1_EffectUnit{u}_Effect1],enabled", f"Fx{u}", "30f,23f", tip="EffectSlot_enabled"),
-                 button("", f"[Djing],fx_params{u}", f"Gear{u}", "26f,23f", icons=["gear0.svg", "gear1.svg"])], name="Tiles", size="1me,23f"),
-            box([*[button(LET[d], f"{g},group_[Channel{d}]_enable", f"Fx{u}", "24me,21f") for d in range(1, 5)],
-                 button("MST", f"{g},group_[Master]_enable", f"Fx{u}", "36me,21f")], name="Seg", size="1me,21f"),
-        ], "vertical", "Tiles", "1me,48f"),
-        knob(f"{g},mix", "", c, "EffectUnit_mix", False, 44),
-        knob(f"[EffectRack1_EffectUnit{u}_Effect1],meta", "", c, "EffectSlot_metaknob", True, 32),
-    ], name="Panel", size="210me,58f")
+        label(LET[u], f"Tag{LET[u]}", "22f,24f"),
+        button("ON", f"{g},group_[Channel{u}]_enable", f"Fx{u}", "44f,26f", hint=f"Accende l'effetto sul deck {LET[u]}"),
+        button("‹", f"{slot},prev_effect", "Key", "22f,26f", False),
+        f"<EffectSelector><EffectRack>1</EffectRack><EffectUnit>{u}</EffectUnit><Effect>1</Effect><Size>70me,26f</Size></EffectSelector>",
+        button("›", f"{slot},next_effect", "Key", "22f,26f", False),
+        button("", f"[Djing],fx_params{u}", f"Gear{u}", "26f,26f", icons=["gear0.svg", "gear1.svg"]),
+        # una sola manopola: quanto effetto. In Echo e Riverbero va dal brano al solo effetto
+        box([knob(f"{slot},meta", "", c, "EffectSlot_metaknob", True, 38)], size="38f,38f", extra=visible(full)),
+        box([knob(f"{g},mix", "", c, "EffectUnit_mix", False, 38)], size="38f,38f", extra=visible(full, True)),
+    ], name="Panel", size="210me,42f", extra=visible("[Skin],show_4decks") if u > 2 else "")
 
 
 def effect_params(u):
@@ -378,7 +376,7 @@ def effect_params(u):
     switches = [box([f"<EffectPushButton><ObjectName>Switch</ObjectName><Size>36f,20f</Size><NumberStates>2</NumberStates>{where}"
                      f"<EffectButtonParameter>{i}</EffectButtonParameter>{states}{conn(f'{slot},button_parameter{i}', '<ButtonState>LeftButton</ButtonState>')}</EffectPushButton>",
                      name("EffectButtonParameter", i)], name="Row", size="70me,38f", extra=visible(f"{slot},button_parameter{i}_loaded")) for i in range(1, 5)]
-    return box([label(f"FX{u}", f"FxTag{u}", "34f,20f"), *knobs, *switches], name="Params", size="1me,46f", extra=visible(f"[Djing],fx_params{u}"))
+    return box([label(LET[u], f"Tag{LET[u]}", "22f,20f"), *knobs, *switches], name="Params", size="1me,46f", extra=visible(f"[Djing],fx_params{u}"))
 
 
 def main():
@@ -400,8 +398,8 @@ def main():
         label("BPM", "Soft", "34f,34f"),
         "<Time><ObjectName>Big</ObjectName><Size>92f,34f</Size><ShowSeconds>false</ShowSeconds></Time>",
     ], name="Top", size="1me,36f")
-    fx = box([effect(1), effect(2), effect(3), samples()], name="Row", size="1me,58f", extra=visible("[Skin],show_effectrack"))
-    params = box([effect_params(u) for u in (1, 2, 3)], "vertical", "Tight", "1me,min", visible("[Skin],show_effectrack"))
+    fx = box([effect(u) for u in LET], name="Row", size="1me,42f", extra=visible("[Skin],show_effectrack"))
+    params = box([effect_params(u) for u in LET], "vertical", "Tight", "1me,min", visible("[Skin],show_effectrack"))
     mixer = box([channel(3), channel(1), master(), channel(2), channel(4)], name="Mixer", size="-1min,1me")
     decks = box([box([deck(1), deck(3)], "vertical", "Col", "430me,1me"), mixer,
                  box([deck(2), deck(4)], "vertical", "Col", "430me,1me")], name="Row", size="1me,1me")
@@ -421,16 +419,17 @@ def main():
                + "</Children></Splitter>"], "vertical", "", "1me,90me", visible("[Djing],matches", True))
     lib = box([lib, box(["<DjingMatches><SizePolicy>me,me</SizePolicy></DjingMatches>"], "vertical", "", "1me,90me", visible("[Djing],matches"))],
               "vertical", "Lib", "1me,96me", visible("[Skin],show_settings", True))
-    upper = box([fx, params, parallel(), decks, cross], "vertical", "Rows", "1me,455me", visible("[Skin],show_maximized_library", True))
+    upper = box([fx, params, samples(), parallel(), decks, cross], "vertical", "Rows", "1me,455me", visible("[Skin],show_maximized_library", True))
     split = ("<Splitter><ObjectName>MainSplit</ObjectName><Orientation>vertical</Orientation><SizePolicy>me,me</SizePolicy>"
              "<SplitSizesConfigKey>[Djing],main_split</SplitSizesConfigKey><SplitSizes>7,3</SplitSizes><Collapsible>0,0</Collapsible>"
              f"<Children>{upper}{box([lib, settings()], size='1me,128me')}</Children></Splitter>")
     attrs = {"[App],num_decks": 4, "[App],num_samplers": 8, "[App],num_preview_decks": 1,
              "[Skin],show_maximized_library": 0, "[Skin],show_settings": 0, "[Controls],ShowDurationRemaining": 1}
-    keep = {"[Skin],show_4decks": 0, "[Skin],show_effectrack": 1, **{f"[Djing],{k}": 1 for k in ("covers", "titles", "sync_row", "overview", "parts", "pads", "samples")}, "[Djing],vinyl": 1, "[Djing],platters": 0, "[Djing],more_pads": 0, "[Djing],drop": 0, "[Djing],parallel": 0}
+    keep = {"[Skin],show_4decks": 0, "[Skin],show_effectrack": 1, **{f"[Djing],{k}": 1 for k in ("covers", "titles", "sync_row", "overview", "parts", "pads")}, "[Djing],show_samples": 0, "[Djing],more_keys": 0, "[Djing],vinyl": 1, "[Djing],platters": 0, "[Djing],more_pads": 0, "[Djing],drop": 0, "[Djing],parallel": 0}
     attrs |= {f"[EffectRack1_EffectUnit{u}],group_[{t}]_enable": 0 for u in range(1, 5)
               for t in ("Channel1", "Channel2", "Channel3", "Channel4", "Master", "MasterOutput", "BusLeft", "BusCenter", "BusRight", "BusTalkover")}
-    attrs |= {f"[EffectRack1_EffectUnit{u}_Effect1],enabled": 1 for u in (1, 2, 3)}
+    attrs |= {f"[EffectRack1_EffectUnit{u}_Effect1],enabled": 1 for u in LET}
+    attrs |= {f"[EffectRack1_EffectUnit{u}],enabled": 1 for u in LET}
     keep |= {f"[Djing],pad_{k}{n}": int(k == "cue") for n in (1, 2) for k in ("cue", "loop", "roll", "slice", "stem", "stemfx", "note", "jump", "extra", "grid")}
     xml = "<!DOCTYPE skin>\n<skin><manifest><title>Djing</title><author>marco90-cyber</author><version>0.1.0</version>" \
           "<description>Console Djing a 2 o 4 deck</description><language>it</language><license>GPL-2.0-or-later</license><attributes>" \
@@ -532,7 +531,7 @@ WPushButton[pressed="true"] {{ background: {LINE}; }}
 #Small, #SmallOn {{ font-size: 11px; background: transparent; color: {SOFT}; }}
 #SmallOn[displayValue="1"] {{ background: {INK}; color: #0b0c0e; }}
 #Small:hover {{ background: {KEY}; color: {INK}; }}
-#Preset, #FxS1, #FxS2 {{ font-size: 11px; background: #1c1f24; }}
+#Preset, #FxS1, #FxS2, #FxS3, #FxS4 {{ font-size: 11px; background: #1c1f24; }}
 #MatchesTitle {{ font-size: 14px; font-weight: 600; }}
 #Lib QTreeWidget {{ font-size: 13px; color: {INK}; background: {PANEL}; alternate-background-color: #191b20; border: 0; outline: 0; selection-background-color: #274e86; selection-color: #ffffff; }}
 #Lib QTreeWidget::item {{ padding: 2px 0; }}
@@ -594,7 +593,7 @@ QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
               f"#Tag{L} {{ font-size: 13px; font-weight: bold; color: #0b0c0e; background: {COL[n]}; border-radius: 4px; }}\n")
     for u, c in FXCOL.items():
         s += (f"#Fx{u}[displayValue=\"1\"], #FxS{u}[displayValue=\"1\"], #Gear{u}[displayValue=\"1\"] {{ background: {c}; color: #0b0c0e; }}\n"
-              f"#FxTag{u} {{ font-size: 13px; font-weight: bold; color: #0b0c0e; background: {c}; border-radius: 4px; }}\n")
+              f"#Fx{u} {{ font-weight: bold; }}\n")
     for i, c in enumerate(PADS):
         s += f"#Smp{i} {{ background: #1c1f24; border-bottom: 2px solid {c}; }}\n#Smp{i}[displayValue=\"1\"], #Smp{i}[pressed=\"true\"] {{ background: {c}; color: #0b0c0e; }}\n"
         s += (f"#Pad{i} {{ background: #1c1f24; border-top: 2px solid {c}; }}\n"

@@ -15,7 +15,6 @@ using Scaler = Parameter::ValueScaler;
 using Units = Parameter::UnitsHint;
 
 constexpr double kSecondsWithoutTempo = 0.5;
-constexpr int kBufferSeconds = 12;
 
 EffectManifestPointer manifest(const QString& id, const char* name, const char* description) {
     EffectManifestPointer pManifest(new EffectManifest());
@@ -80,9 +79,7 @@ double coefficient(double frequency, double sampleRate) {
 } // namespace
 
 BeatEffectState::BeatEffectState(const mixxx::EngineParameters& engineParameters)
-        : EffectState(engineParameters),
-          m_buffer(kBufferSeconds * engineParameters.sampleRate() *
-                  engineParameters.channelCount()) {
+        : EffectState(engineParameters) {
     restart();
 }
 
@@ -90,8 +87,6 @@ void BeatEffectState::restart() {
     m_beat = 0;
     m_time = 0;
     m_gain = 1;
-    m_read = 0;
-    m_write = 0;
     m_filter = {};
 }
 
@@ -142,7 +137,56 @@ void BeatEffect::processChannel(BeatEffectState* pState,
     }
 }
 
-// --------------------------------------------------------------------- Freno
+// ---------------------------------------------------- Freno e Giro indietro
+
+namespace djing {
+
+bool replacesTrack(const QString& effectId) {
+    return effectId != QLatin1String("org.mixxx.effects.echo") &&
+            effectId != QLatin1String("org.mixxx.effects.reverb");
+}
+
+bool isDeckAction(const QString& effectId) {
+    return effectId == QLatin1String("org.djing.effects.brake") ||
+            effectId == QLatin1String("org.djing.effects.backspin");
+}
+
+float soloGain(const QString& effectId) {
+    return effectId == QLatin1String("org.mixxx.effects.echo") ? 0.7f
+            : effectId == QLatin1String("org.mixxx.effects.reverb") ? 0.8f
+                                                                     : 1.0f;
+}
+
+void tune(const EffectManifestPointer& pManifest) {
+    static const QHash<QString, double> kStart = {
+            {QStringLiteral("flanger"), 0.75},
+            {QStringLiteral("phaser"), 0.6},
+            {QStringLiteral("tremolo"), 0.8},
+            {QStringLiteral("autopan"), 0.6},
+            {QStringLiteral("bitcrusher"), 0.6},
+            {QStringLiteral("distortion"), 0.5},
+            {QStringLiteral("whitenoise"), 0.4},
+            {QStringLiteral("glitch"), 0.25}};
+    const QString prefix = QStringLiteral("org.mixxx.effects.");
+    const QString name = pManifest->id().startsWith(prefix)
+            ? pManifest->id().mid(prefix.size())
+            : QString();
+    if (kStart.contains(name)) {
+        pManifest->setMetaknobDefault(kStart.value(name));
+    }
+    for (const auto& pParameter : pManifest->parameters()) {
+        if (name == QLatin1String("glitch") && pParameter->id() == QLatin1String("delay_time")) {
+            pParameter->setDefaultLinkType(Parameter::LinkType::Linked);
+        } else if (!name.isEmpty() && !replacesTrack(pManifest->id()) &&
+                pParameter->id() == QLatin1String("send_amount")) {
+            // quanto effetto lo decide la manopola del deck
+            pParameter->setDefaultLinkType(Parameter::LinkType::None);
+            pParameter->setRange(pParameter->getMinimum(), pParameter->getMaximum(), pParameter->getMaximum());
+        }
+    }
+}
+
+} // namespace djing
 
 QString BrakeEffect::getId() {
     return QStringLiteral("org.djing.effects.brake");
@@ -151,44 +195,31 @@ QString BrakeEffect::getId() {
 EffectManifestPointer BrakeEffect::getManifest() {
     auto pManifest = manifest(getId(),
             "Freno",
-            "Rallenta fino a fermarsi, come spegnere un giradischi. Spegni l'effetto per ripartire.");
+            "Rallenta fino a fermare il brano, come spegnere un giradischi.");
     add(pManifest, {"p1", "Durata", "In quante battute si ferma", Scaler::Linear, Units::Beats, 0.5, 2, 8});
     add(pManifest, {"p2", "Curva", "Bassa: frena subito. Alta: frena alla fine", Scaler::Linear, Units::Unknown, 0.3, 1, 3});
     return pManifest;
 }
 
-void BrakeEffect::render(BeatEffectState* pState,
-        const CSAMPLE* pInput,
-        CSAMPLE* pOutput,
-        const Block& block) {
-    const double beats = m_pFirst->value();
-    const double curve = m_pSecond->value();
-    const SINT capacity = pState->m_buffer.size() / block.channels;
-    for (SINT i = 0; i < block.frames; ++i) {
-        for (SINT c = 0; c < block.channels; ++c) {
-            pState->m_buffer[(pState->m_write % capacity) * block.channels + c] =
-                    pInput[i * block.channels + c];
-        }
-        ++pState->m_write;
-        const double done = std::min(1.0, (pState->m_time + i * block.beatStep) / beats);
-        const double speed = 1 - std::pow(done, curve);
-        const SINT base = static_cast<SINT>(pState->m_read);
-        const double fraction = pState->m_read - static_cast<double>(base);
-        // con la velocità vicina a zero resterebbe un ronzio: si spegne piano
-        const double gain = smooth(speed * 8);
-        const bool available = pState->m_write - base < capacity;
-        for (SINT c = 0; c < block.channels; ++c) {
-            double value = 0;
-            if (available && gain > 0) {
-                const double a = pState->m_buffer[(base % capacity) * block.channels + c];
-                const SINT next = std::min(base + 1, pState->m_write - 1);
-                const double b = pState->m_buffer[(next % capacity) * block.channels + c];
-                value = (a + (b - a) * fraction) * gain;
-            }
-            pOutput[i * block.channels + c] = static_cast<CSAMPLE>(value);
-        }
-        pState->m_read = std::min(pState->m_read + speed, static_cast<double>(pState->m_write));
-    }
+void BrakeEffect::render(BeatEffectState*, const CSAMPLE* pInput, CSAMPLE* pOutput, const Block& block) {
+    SampleUtil::copy(pOutput, pInput, block.frames * block.channels);
+}
+
+QString BackspinEffect::getId() {
+    return QStringLiteral("org.djing.effects.backspin");
+}
+
+EffectManifestPointer BackspinEffect::getManifest() {
+    auto pManifest = manifest(getId(),
+            "Giro indietro",
+            "Lancia il disco all'indietro e poi ferma il brano.");
+    add(pManifest, {"p1", "Durata", "In quante battute si ferma", Scaler::Linear, Units::Beats, 0.5, 2, 8});
+    add(pManifest, {"p2", "Spinta", "Quanto parte veloce", Scaler::Linear, Units::Unknown, 3, 10, 20});
+    return pManifest;
+}
+
+void BackspinEffect::render(BeatEffectState*, const CSAMPLE* pInput, CSAMPLE* pOutput, const Block& block) {
+    SampleUtil::copy(pOutput, pInput, block.frames * block.channels);
 }
 
 // ------------------------------------------------------------------- Griglia

@@ -1,6 +1,7 @@
 #pragma once
 
-// Altri effetti a tempo di Djing: Freno, Griglia, Pompa, Salita.
+// Altri effetti a tempo di Djing: Griglia, Pompa, Salita. Freno e Giro indietro qui hanno
+// solo le regolazioni: muovono il deck vero (vedi deck/djtools), che alla fine si ferma.
 // Licenza: GPL-2.0-or-later
 
 #include <QMap>
@@ -8,7 +9,6 @@
 #include <cstdint>
 
 #include "effects/backends/effectprocessor.h"
-#include "util/samplebuffer.h"
 
 /// Stato comune: dove siamo nelle battute, e quanto tempo è passato dall'accensione.
 class BeatEffectState final : public EffectState {
@@ -21,14 +21,22 @@ class BeatEffectState final : public EffectState {
     double m_beat = 0; // battute dall'accensione, agganciate alla griglia del brano
     double m_time = 0; // battute dall'accensione, da zero
     double m_gain = 1;
-    double m_read = 0; // posizione di lettura del Freno, in campioni per canale
-    SINT m_write = 0;
-    mixxx::SampleBuffer m_buffer;
     std::array<std::array<double, 2>, 4> m_filter{};
 
   private:
     std::uint32_t m_random = 0x1234567;
 };
+
+namespace djing {
+/// Vero se l'effetto prende il posto del brano: niente suono pulito sotto.
+bool replacesTrack(const QString& effectId);
+/// Vero se l'effetto lo esegue il deck e l'audio passa com'è.
+bool isDeckAction(const QString& effectId);
+/// Volume di Echo e Riverbero da soli, pari a quello del brano.
+float soloGain(const QString& effectId);
+/// Accesi, gli effetti di Mixxx devono sentirsi subito: la manopola non parte da zero.
+void tune(const EffectManifestPointer& pManifest);
+} // namespace djing
 
 class BeatEffect : public EffectProcessorImpl<BeatEffectState> {
   public:
@@ -77,6 +85,7 @@ class BeatEffect : public EffectProcessorImpl<BeatEffectState> {
     }
 
 DJING_BEAT_EFFECT(BrakeEffect);
+DJING_BEAT_EFFECT(BackspinEffect);
 DJING_BEAT_EFFECT(BeatGridEffect);
 DJING_BEAT_EFFECT(PumpEffect);
 DJING_BEAT_EFFECT(RiserEffect);

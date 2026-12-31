@@ -77,22 +77,25 @@ endif()
           ("target_compile_definitions(mixxx-lib PUBLIC __SNDFILE__)\n",
            "target_compile_definitions(mixxx-lib PUBLIC __SNDFILE__)\n" + helper))
     patch(src, "src/effects/backends/builtin/builtinbackend.cpp",
+          ('    pManifest->setBackendType(getType());\n', '    pManifest->setBackendType(getType());\n    djing::tune(pManifest);\n'))
+    patch(src, "src/effects/backends/builtin/builtinbackend.cpp",
           ('#include "effects/backends/builtin/whitenoiseeffect.h"\n',
            '#include "effects/backends/builtin/whitenoiseeffect.h"\n#include "djing/effects/djingbeateffects.h"\n#include "djing/effects/djingeffects.h"\n'),
-          ("    // Fancy effects\n", "    registerEffect<TimedFilterEffect>();\n    // Fancy effects\n    registerEffect<EchoOutEffect>();\n    registerEffect<BrakeEffect>();\n    registerEffect<BeatGridEffect>();\n    registerEffect<PumpEffect>();\n    registerEffect<RiserEffect>();\n"))
+          ("    // Fancy effects\n", "    registerEffect<TimedFilterEffect>();\n    // Fancy effects\n    registerEffect<EchoOutEffect>();\n    registerEffect<BrakeEffect>();\n    registerEffect<BackspinEffect>();\n    registerEffect<BeatGridEffect>();\n    registerEffect<PumpEffect>();\n    registerEffect<RiserEffect>();\n"))
 
     # elenco degli effetti: prima quelli da serata, niente equalizzatori doppi
     patch(src, "src/effects/visibleeffectslist.cpp",
-          ("    // New effects will remain hidden", """    if (doc.documentElement().firstChildElement(QStringLiteral("DjingEffects")).isNull()) {
+          ("    // New effects will remain hidden", """    if (doc.documentElement().firstChildElement(QStringLiteral("DjingEffects")).text() != QStringLiteral("2")) {
         const QStringList order = {QStringLiteral("org.djing.effects.echoout"),
-                QStringLiteral("org.mixxx.effects.echo"),
+                QStringLiteral("org.djing.effects.brake"),
+                QStringLiteral("org.djing.effects.backspin"),
                 QStringLiteral("org.djing.effects.timedfilter"),
                 QStringLiteral("org.mixxx.effects.filter"),
+                QStringLiteral("org.mixxx.effects.echo"),
+                QStringLiteral("org.mixxx.effects.reverb"),
                 QStringLiteral("org.djing.effects.beatgrid"),
                 QStringLiteral("org.djing.effects.pump"),
                 QStringLiteral("org.djing.effects.riser"),
-                QStringLiteral("org.djing.effects.brake"),
-                QStringLiteral("org.mixxx.effects.reverb"),
                 QStringLiteral("org.mixxx.effects.flanger"),
                 QStringLiteral("org.mixxx.effects.phaser"),
                 QStringLiteral("org.mixxx.effects.glitch"),
@@ -117,7 +120,100 @@ endif()
           ("    saveEffectsListXml(pDoc, hiddenEffects, EffectXml::kHiddenEffects);\n",
            "    saveEffectsListXml(pDoc, hiddenEffects, EffectXml::kHiddenEffects);\n"
            "    QDomElement root = pDoc->documentElement();\n"
-           "    XmlParse::addElement(*pDoc, root, QStringLiteral(\"DjingEffects\"), QStringLiteral(\"1\"));\n"))
+           "    XmlParse::addElement(*pDoc, root, QStringLiteral(\"DjingEffects\"), QStringLiteral(\"2\"));\n"))
+
+    # un effetto per deck: chi viene da una versione precedente riparte da quelli nuovi
+    patch(src, "src/effects/effectsmanager.cpp",
+          ("    for (int i = 0; i < data.standardEffectChainPresets.size(); i++) {\n", """    if (doc.documentElement().firstChildElement(QStringLiteral("DjingEffects")).text() != QStringLiteral("2")) {
+        QFile defaults(QDir(m_pConfig->getResourcePath()).filePath(QStringLiteral("effects/djing/effects.xml")));
+        QDomDocument defaultsDoc;
+        if (defaults.open(QIODevice::ReadOnly) && defaultsDoc.setContent(&defaults)) {
+            data.standardEffectChainPresets =
+                    m_pChainPresetManager->readEffectsXml(defaultsDoc, deckStrings).standardEffectChainPresets;
+        }
+    }
+
+    for (int i = 0; i < data.standardEffectChainPresets.size(); i++) {
+"""))
+    # scegliendo un effetto le manopole partono dai suoi valori, non da quelli dell'effetto di prima
+    patch(src, "src/effects/effectslot.cpp",
+          ("            slotEffectMetaParameter(m_pControlMetaParameter->get(), true);", "            m_pControlMetaParameter->set(pEffectPreset->metaParameter());\n            slotEffectMetaParameter(pEffectPreset->metaParameter(), true);"))
+    # l'effetto prende il posto del brano: niente suono pulito sotto. Echo e Riverbero hanno la
+    # manopola: a meta' brano ed effetto insieme, al massimo solo l'effetto
+    patch(src, "src/engine/effects/engineeffect.h",
+          ("    const QString& name() const {\n", """    bool djingReplaces() const {
+        return m_djingReplaces;
+    }
+
+    float djingGain() const {
+        return m_djingGain;
+    }
+
+    const QString& name() const {
+"""),
+          ("    bool m_effectRampsFromDry;\n", "    bool m_effectRampsFromDry;\n    bool m_djingReplaces;\n    bool m_djingAction;\n    float m_djingGain;\n"))
+    patch(src, "src/engine/effects/engineeffect.cpp",
+          ('#include "engine/effects/engineeffect.h"\n', '#include "engine/effects/engineeffect.h"\n\n#include "djing/effects/djingbeateffects.h"\n'),
+          ("          m_parameters(pManifest->parameters().size()) {\n", """          m_djingReplaces(djing::replacesTrack(pManifest->id())),
+          m_djingAction(djing::isDeckAction(pManifest->id())),
+          m_djingGain(djing::soloGain(pManifest->id())),
+          m_parameters(pManifest->parameters().size()) {
+"""),
+          ("    if (effectiveEffectEnableState != EffectEnableState::Disabled) {\n        //TODO", "    if (effectiveEffectEnableState != EffectEnableState::Disabled && !m_djingAction) {\n        //TODO"))
+    patch(src, "src/engine/effects/engineeffectchain.h",
+          ("    EffectChainMixMode::Type m_mixMode;\n", "    EffectChainMixMode::Type m_mixMode;\n    const bool m_djingDeck;\n"))
+    patch(src, "src/engine/effects/engineeffectchain.cpp",
+          ("          m_mixMode(EffectChainMixMode::DrySlashWet),\n", "          m_mixMode(EffectChainMixMode::DrySlashWet),\n          m_djingDeck(group.startsWith(QStringLiteral(\"[EffectRack1_EffectUnit\"))),\n"),
+          ("    bool processingOccured = false;\n    if (effectiveChain", "    bool djingReplaces = false;\n    float djingGain = 1;\n    bool processingOccured = false;\n    if (effectiveChain"),
+          ("                                m_mixMode == EffectChainMixMode::DryPlusWet;\n", "                                (m_djingDeck || m_mixMode == EffectChainMixMode::DryPlusWet);\n"),
+          ("                    processingOccured = true;\n", "                    processingOccured = true;\n                    djingReplaces = djingReplaces || pEffect->djingReplaces();\n                    djingGain = pEffect->djingGain();\n"),
+          ("            if (m_mixMode == EffectChainMixMode::DrySlashWet) {\n", """            if (m_djingDeck) {
+                const auto dry = [djingReplaces](CSAMPLE mix) {
+                    return djingReplaces ? 0.0f : std::min(1.0f, 2.0f - 2.0f * mix);
+                };
+                const auto wet = [djingReplaces, djingGain](CSAMPLE mix) {
+                    return djingReplaces ? 1.0f : djingGain * std::min(1.0f, 2.0f * mix);
+                };
+                // gli effetti che sostituiscono il brano sfumano da soli, Echo e Riverbero no
+                const bool enabling = !djingReplaces &&
+                        effectiveChainEnableState == EffectEnableState::Enabling;
+                const bool disabling = !djingReplaces &&
+                        effectiveChainEnableState == EffectEnableState::Disabling;
+                SampleUtil::copy2WithRampingGain(
+                        pOut,
+                        pIn,
+                        enabling ? 1.0f : dry(lastCallbackMixKnob),
+                        disabling ? 1.0f : dry(currentMixKnob),
+                        pIntermediateInput,
+                        enabling ? 0.0f : wet(lastCallbackMixKnob),
+                        disabling ? 0.0f : wet(currentMixKnob),
+                        static_cast<int>(numSamples));
+            } else if (m_mixMode == EffectChainMixMode::DrySlashWet) {
+"""))
+
+    # lettura anticipata: 6 secondi gia' in memoria, cosi' il disco occupato non zittisce il deck
+    patch(src, "src/engine/cachingreader/cachingreader.h", ("        OutroStart\n    };", "        OutroStart,\n        LookAhead // Djing: scorta, si riempie poco per volta\n    };"))
+    patch(src, "src/engine/readaheadmanager.cpp",
+          ("    pHintList->append(current_position);\n", """    pHintList->append(current_position);
+
+    if (!in_reverse) {
+        Hint ahead;
+        ahead.type = Hint::Type::LookAhead;
+        ahead.frame = current_position.frame + frameCountToCache;
+        ahead.frameCount = 32 * CachingReaderChunk::kFrames;
+        pHintList->append(ahead);
+    }
+"""))
+    patch(src, "src/engine/cachingreader/cachingreader.cpp",
+          ("constexpr SINT kNumberOfCachedChunksInMemory = 80;", "constexpr SINT kNumberOfCachedChunksInMemory = 128;"),
+          ("        SINT hintFrame = hint.frame;\n", "        int newChunks = 0;\n        SINT hintFrame = hint.frame;\n"),
+          ("                shouldWake = true;\n                pChunk = allocate", """                if (hint.type == Hint::Type::LookAhead && ++newChunks > 2) {
+                    break; // un po' per volta: cue e salti hanno la precedenza
+                }
+                shouldWake = true;
+                pChunk = allocate"""))
+    patch(src, "src/analyzer/trackanalysisscheduler.cpp",
+          ("kWorkerThreadPriority = QThread::LowPriority;", "kWorkerThreadPriority = QThread::LowestPriority;"))
 
     # il brano ricorda il file dei suoi stem
     patch(src, "src/track/track.h",
@@ -242,7 +338,7 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
           ("    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n",
            "    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n    m_pDjingStems = std::make_unique<djing::StemManager>(\n"
            "            pConfig, m_pPlayerManager.get());\n"
-           "    m_pDjingTools = std::make_unique<djing::DjTools>(pConfig, m_pPlayerManager.get());\n    m_pDjingParts = std::make_unique<djing::PartsManager>(pConfig, m_pPlayerManager.get());\n"),
+           "    m_pDjingTools = std::make_unique<djing::DjTools>(\n            pConfig, m_pPlayerManager.get(), m_pEffectsManager.get());\n    m_pDjingParts = std::make_unique<djing::PartsManager>(pConfig, m_pPlayerManager.get());\n"),
           ("    // Stop all pending library operations\n", "    m_pDjingParts.reset();\n    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
 
     # pagina delle impostazioni

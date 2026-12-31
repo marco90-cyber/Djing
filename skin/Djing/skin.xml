@@ -57,6 +57,11 @@
    <attribute config_key="[EffectRack1_EffectUnit1_Effect1],enabled">1</attribute>
    <attribute config_key="[EffectRack1_EffectUnit2_Effect1],enabled">1</attribute>
    <attribute config_key="[EffectRack1_EffectUnit3_Effect1],enabled">1</attribute>
+   <attribute config_key="[EffectRack1_EffectUnit4_Effect1],enabled">1</attribute>
+   <attribute config_key="[EffectRack1_EffectUnit1],enabled">1</attribute>
+   <attribute config_key="[EffectRack1_EffectUnit2],enabled">1</attribute>
+   <attribute config_key="[EffectRack1_EffectUnit3],enabled">1</attribute>
+   <attribute config_key="[EffectRack1_EffectUnit4],enabled">1</attribute>
    <attribute persist="true" config_key="[Skin],show_4decks">0</attribute>
    <attribute persist="true" config_key="[Skin],show_effectrack">1</attribute>
    <attribute persist="true" config_key="[Djing],covers">1</attribute>
@@ -65,7 +70,8 @@
    <attribute persist="true" config_key="[Djing],overview">1</attribute>
    <attribute persist="true" config_key="[Djing],parts">1</attribute>
    <attribute persist="true" config_key="[Djing],pads">1</attribute>
-   <attribute persist="true" config_key="[Djing],samples">1</attribute>
+   <attribute persist="true" config_key="[Djing],show_samples">0</attribute>
+   <attribute persist="true" config_key="[Djing],more_keys">0</attribute>
    <attribute persist="true" config_key="[Djing],vinyl">1</attribute>
    <attribute persist="true" config_key="[Djing],platters">0</attribute>
    <attribute persist="true" config_key="[Djing],more_pads">0</attribute>
@@ -317,1005 +323,658 @@
      <Children>
       <WidgetGroup>
        <ObjectName>Row</ObjectName>
-       <Size>1me,58f</Size>
+       <Size>1me,42f</Size>
        <Layout>horizontal</Layout>
        <Children>
         <WidgetGroup>
          <ObjectName>Panel</ObjectName>
-         <Size>210me,58f</Size>
-         <Layout>horizontal</Layout>
-         <Children>
-          <WidgetGroup>
-           <ObjectName>Tiles</ObjectName>
-           <Size>1me,48f</Size>
-           <Layout>vertical</Layout>
-           <Children>
-            <WidgetGroup>
-             <ObjectName>Tiles</ObjectName>
-             <Size>1me,23f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Size>22f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>‹</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1_Effect1],prev_effect</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <EffectSelector>
-               <EffectRack>1</EffectRack>
-               <EffectUnit>1</EffectUnit>
-               <Effect>1</Effect>
-               <Size>84me,23f</Size>
-              </EffectSelector>
-              <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Size>22f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>›</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1_Effect1],next_effect</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <TooltipId>EffectSlot_enabled</TooltipId>
-               <Size>30f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>ON</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>ON</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1_Effect1],enabled</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Gear1</ObjectName>
-               <Size>26f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text/>
-                <Unpressed scalemode="STRETCH_ASPECT">img/gear0.svg</Unpressed>
-                <Pressed scalemode="STRETCH_ASPECT">img/gear0.svg</Pressed>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text/>
-                <Unpressed scalemode="STRETCH_ASPECT">img/gear1.svg</Unpressed>
-                <Pressed scalemode="STRETCH_ASPECT">img/gear1.svg</Pressed>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],fx_params1</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
-            <WidgetGroup>
-             <ObjectName>Seg</ObjectName>
-             <Size>1me,21f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>A</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>A</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel1]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>B</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>B</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel2]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>C</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>C</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel3]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>D</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>D</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel4]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <Size>36me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>MST</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>MST</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],group_[Master]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
-           </Children>
-          </WidgetGroup>
-          <WidgetGroup>
-           <ObjectName>Center</ObjectName>
-           <Size>44f,44f</Size>
-           <Layout>vertical</Layout>
-           <Children>
-            <KnobComposed>
-             <TooltipId>EffectUnit_mix</TooltipId>
-             <Size>44f,44f</Size>
-             <Knob>img/knob.svg</Knob>
-             <BackPath>img/knob_bg.svg</BackPath>
-             <MinAngle>-135</MinAngle>
-             <MaxAngle>135</MaxAngle>
-             <ArcRadius>18</ArcRadius>
-             <ArcThickness>4</ArcThickness>
-             <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
-             <ArcBgColor>#3a3e47</ArcBgColor>
-             <ArcRoundCaps>true</ArcRoundCaps>
-             <ArcUnipolar>true</ArcUnipolar>
-             <Connection>
-              <ConfigKey>[EffectRack1_EffectUnit1],mix</ConfigKey>
-             </Connection>
-            </KnobComposed>
-           </Children>
-          </WidgetGroup>
-          <WidgetGroup>
-           <ObjectName>Center</ObjectName>
-           <Size>32f,32f</Size>
-           <Layout>vertical</Layout>
-           <Children>
-            <KnobComposed>
-             <TooltipId>EffectSlot_metaknob</TooltipId>
-             <Size>32f,32f</Size>
-             <Knob>img/knob.svg</Knob>
-             <BackPath>img/knob_bg.svg</BackPath>
-             <MinAngle>-135</MinAngle>
-             <MaxAngle>135</MaxAngle>
-             <ArcRadius>13</ArcRadius>
-             <ArcThickness>4</ArcThickness>
-             <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
-             <ArcBgColor>#3a3e47</ArcBgColor>
-             <ArcRoundCaps>true</ArcRoundCaps>
-             <ArcUnipolar>false</ArcUnipolar>
-             <Connection>
-              <ConfigKey>[EffectRack1_EffectUnit1_Effect1],meta</ConfigKey>
-             </Connection>
-            </KnobComposed>
-           </Children>
-          </WidgetGroup>
-         </Children>
-        </WidgetGroup>
-        <WidgetGroup>
-         <ObjectName>Panel</ObjectName>
-         <Size>210me,58f</Size>
-         <Layout>horizontal</Layout>
-         <Children>
-          <WidgetGroup>
-           <ObjectName>Tiles</ObjectName>
-           <Size>1me,48f</Size>
-           <Layout>vertical</Layout>
-           <Children>
-            <WidgetGroup>
-             <ObjectName>Tiles</ObjectName>
-             <Size>1me,23f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Size>22f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>‹</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2_Effect1],prev_effect</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <EffectSelector>
-               <EffectRack>1</EffectRack>
-               <EffectUnit>2</EffectUnit>
-               <Effect>1</Effect>
-               <Size>84me,23f</Size>
-              </EffectSelector>
-              <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Size>22f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>›</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2_Effect1],next_effect</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <TooltipId>EffectSlot_enabled</TooltipId>
-               <Size>30f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>ON</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>ON</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2_Effect1],enabled</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Gear2</ObjectName>
-               <Size>26f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text/>
-                <Unpressed scalemode="STRETCH_ASPECT">img/gear0.svg</Unpressed>
-                <Pressed scalemode="STRETCH_ASPECT">img/gear0.svg</Pressed>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text/>
-                <Unpressed scalemode="STRETCH_ASPECT">img/gear1.svg</Unpressed>
-                <Pressed scalemode="STRETCH_ASPECT">img/gear1.svg</Pressed>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],fx_params2</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
-            <WidgetGroup>
-             <ObjectName>Seg</ObjectName>
-             <Size>1me,21f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>A</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>A</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel1]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>B</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>B</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel2]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>C</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>C</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel3]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>D</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>D</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel4]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <Size>36me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>MST</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>MST</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],group_[Master]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
-           </Children>
-          </WidgetGroup>
-          <WidgetGroup>
-           <ObjectName>Center</ObjectName>
-           <Size>44f,44f</Size>
-           <Layout>vertical</Layout>
-           <Children>
-            <KnobComposed>
-             <TooltipId>EffectUnit_mix</TooltipId>
-             <Size>44f,44f</Size>
-             <Knob>img/knob.svg</Knob>
-             <BackPath>img/knob_bg.svg</BackPath>
-             <MinAngle>-135</MinAngle>
-             <MaxAngle>135</MaxAngle>
-             <ArcRadius>18</ArcRadius>
-             <ArcThickness>4</ArcThickness>
-             <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
-             <ArcBgColor>#3a3e47</ArcBgColor>
-             <ArcRoundCaps>true</ArcRoundCaps>
-             <ArcUnipolar>true</ArcUnipolar>
-             <Connection>
-              <ConfigKey>[EffectRack1_EffectUnit2],mix</ConfigKey>
-             </Connection>
-            </KnobComposed>
-           </Children>
-          </WidgetGroup>
-          <WidgetGroup>
-           <ObjectName>Center</ObjectName>
-           <Size>32f,32f</Size>
-           <Layout>vertical</Layout>
-           <Children>
-            <KnobComposed>
-             <TooltipId>EffectSlot_metaknob</TooltipId>
-             <Size>32f,32f</Size>
-             <Knob>img/knob.svg</Knob>
-             <BackPath>img/knob_bg.svg</BackPath>
-             <MinAngle>-135</MinAngle>
-             <MaxAngle>135</MaxAngle>
-             <ArcRadius>13</ArcRadius>
-             <ArcThickness>4</ArcThickness>
-             <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
-             <ArcBgColor>#3a3e47</ArcBgColor>
-             <ArcRoundCaps>true</ArcRoundCaps>
-             <ArcUnipolar>false</ArcUnipolar>
-             <Connection>
-              <ConfigKey>[EffectRack1_EffectUnit2_Effect1],meta</ConfigKey>
-             </Connection>
-            </KnobComposed>
-           </Children>
-          </WidgetGroup>
-         </Children>
-        </WidgetGroup>
-        <WidgetGroup>
-         <ObjectName>Panel</ObjectName>
-         <Size>210me,58f</Size>
-         <Layout>horizontal</Layout>
-         <Children>
-          <WidgetGroup>
-           <ObjectName>Tiles</ObjectName>
-           <Size>1me,48f</Size>
-           <Layout>vertical</Layout>
-           <Children>
-            <WidgetGroup>
-             <ObjectName>Tiles</ObjectName>
-             <Size>1me,23f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Size>22f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>‹</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3_Effect1],prev_effect</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <EffectSelector>
-               <EffectRack>1</EffectRack>
-               <EffectUnit>3</EffectUnit>
-               <Effect>1</Effect>
-               <Size>84me,23f</Size>
-              </EffectSelector>
-              <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Size>22f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>›</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3_Effect1],next_effect</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <TooltipId>EffectSlot_enabled</TooltipId>
-               <Size>30f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>ON</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>ON</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3_Effect1],enabled</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Gear3</ObjectName>
-               <Size>26f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text/>
-                <Unpressed scalemode="STRETCH_ASPECT">img/gear0.svg</Unpressed>
-                <Pressed scalemode="STRETCH_ASPECT">img/gear0.svg</Pressed>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text/>
-                <Unpressed scalemode="STRETCH_ASPECT">img/gear1.svg</Unpressed>
-                <Pressed scalemode="STRETCH_ASPECT">img/gear1.svg</Pressed>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],fx_params3</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
-            <WidgetGroup>
-             <ObjectName>Seg</ObjectName>
-             <Size>1me,21f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>A</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>A</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],group_[Channel1]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>B</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>B</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],group_[Channel2]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>C</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>C</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],group_[Channel3]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <Size>24me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>D</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>D</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],group_[Channel4]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <Size>36me,21f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>MST</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>MST</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],group_[Master]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
-           </Children>
-          </WidgetGroup>
-          <WidgetGroup>
-           <ObjectName>Center</ObjectName>
-           <Size>44f,44f</Size>
-           <Layout>vertical</Layout>
-           <Children>
-            <KnobComposed>
-             <TooltipId>EffectUnit_mix</TooltipId>
-             <Size>44f,44f</Size>
-             <Knob>img/knob.svg</Knob>
-             <BackPath>img/knob_bg.svg</BackPath>
-             <MinAngle>-135</MinAngle>
-             <MaxAngle>135</MaxAngle>
-             <ArcRadius>18</ArcRadius>
-             <ArcThickness>4</ArcThickness>
-             <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
-             <ArcBgColor>#3a3e47</ArcBgColor>
-             <ArcRoundCaps>true</ArcRoundCaps>
-             <ArcUnipolar>true</ArcUnipolar>
-             <Connection>
-              <ConfigKey>[EffectRack1_EffectUnit3],mix</ConfigKey>
-             </Connection>
-            </KnobComposed>
-           </Children>
-          </WidgetGroup>
-          <WidgetGroup>
-           <ObjectName>Center</ObjectName>
-           <Size>32f,32f</Size>
-           <Layout>vertical</Layout>
-           <Children>
-            <KnobComposed>
-             <TooltipId>EffectSlot_metaknob</TooltipId>
-             <Size>32f,32f</Size>
-             <Knob>img/knob.svg</Knob>
-             <BackPath>img/knob_bg.svg</BackPath>
-             <MinAngle>-135</MinAngle>
-             <MaxAngle>135</MaxAngle>
-             <ArcRadius>13</ArcRadius>
-             <ArcThickness>4</ArcThickness>
-             <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
-             <ArcBgColor>#3a3e47</ArcBgColor>
-             <ArcRoundCaps>true</ArcRoundCaps>
-             <ArcUnipolar>false</ArcUnipolar>
-             <Connection>
-              <ConfigKey>[EffectRack1_EffectUnit3_Effect1],meta</ConfigKey>
-             </Connection>
-            </KnobComposed>
-           </Children>
-          </WidgetGroup>
-         </Children>
-        </WidgetGroup>
-        <WidgetGroup>
-         <ObjectName>Panel</ObjectName>
-         <Size>210me,58f</Size>
+         <Size>210me,42f</Size>
          <Layout>horizontal</Layout>
          <Children>
           <Label>
-           <ObjectName>Tiny</ObjectName>
-           <Size>58f,48f</Size>
-           <Text>CAMPIONI</Text>
+           <ObjectName>TagA</ObjectName>
+           <Size>22f,24f</Size>
+           <Text>A</Text>
            <Alignment>center</Alignment>
           </Label>
+          <PushButton>
+           <ObjectName>Fx1</ObjectName>
+           <Tooltip>Accende l'effetto sul deck A</Tooltip>
+           <Size>44f,26f</Size>
+           <NumberStates>2</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>ON</Text>
+           </State>
+           <State>
+            <Number>1</Number>
+            <Text>ON</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel1]_enable</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Size>22f,26f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>‹</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit1_Effect1],prev_effect</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <EffectSelector>
+           <EffectRack>1</EffectRack>
+           <EffectUnit>1</EffectUnit>
+           <Effect>1</Effect>
+           <Size>70me,26f</Size>
+          </EffectSelector>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Size>22f,26f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>›</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit1_Effect1],next_effect</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <PushButton>
+           <ObjectName>Gear1</ObjectName>
+           <Size>26f,26f</Size>
+           <NumberStates>2</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text/>
+            <Unpressed scalemode="STRETCH_ASPECT">img/gear0.svg</Unpressed>
+            <Pressed scalemode="STRETCH_ASPECT">img/gear0.svg</Pressed>
+           </State>
+           <State>
+            <Number>1</Number>
+            <Text/>
+            <Unpressed scalemode="STRETCH_ASPECT">img/gear1.svg</Unpressed>
+            <Pressed scalemode="STRETCH_ASPECT">img/gear1.svg</Pressed>
+           </State>
+           <Connection>
+            <ConfigKey>[Djing],fx_params1</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
           <WidgetGroup>
-           <ObjectName>Tiles</ObjectName>
-           <Size>130me,48f</Size>
-           <Layout>vertical</Layout>
+           <Size>38f,38f</Size>
+           <Layout>horizontal</Layout>
            <Children>
             <WidgetGroup>
-             <ObjectName>Tiles</ObjectName>
-             <Size>130me,23f</Size>
-             <Layout>horizontal</Layout>
+             <ObjectName>Center</ObjectName>
+             <Size>38f,38f</Size>
+             <Layout>vertical</Layout>
              <Children>
-              <PushButton>
-               <ObjectName>Smp0</ObjectName>
-               <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
-               <Size>30me,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>1</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>1</Text>
-               </State>
+              <KnobComposed>
+               <TooltipId>EffectSlot_metaknob</TooltipId>
+               <Size>38f,38f</Size>
+               <Knob>img/knob.svg</Knob>
+               <BackPath>img/knob_bg.svg</BackPath>
+               <MinAngle>-135</MinAngle>
+               <MaxAngle>135</MaxAngle>
+               <ArcRadius>16</ArcRadius>
+               <ArcThickness>4</ArcThickness>
+               <ArcBgThickness>4</ArcBgThickness>
+               <ArcColor>#ff9f5a</ArcColor>
+               <ArcBgColor>#3a3e47</ArcBgColor>
+               <ArcRoundCaps>true</ArcRoundCaps>
+               <ArcUnipolar>false</ArcUnipolar>
                <Connection>
-                <ConfigKey>[Djing],sample_1</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
+                <ConfigKey>[EffectRack1_EffectUnit1_Effect1],meta</ConfigKey>
                </Connection>
-               <Connection>
-                <ConfigKey>[Djing],sample_1_change</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>RightButton</ButtonState>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Sampler1],track_loaded</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Smp1</ObjectName>
-               <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
-               <Size>30me,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>2</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>2</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],sample_2</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Djing],sample_2_change</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>RightButton</ButtonState>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Sampler2],track_loaded</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Smp2</ObjectName>
-               <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
-               <Size>30me,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>3</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>3</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],sample_3</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Djing],sample_3_change</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>RightButton</ButtonState>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Sampler3],track_loaded</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Smp3</ObjectName>
-               <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
-               <Size>30me,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>4</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>4</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],sample_4</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Djing],sample_4_change</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>RightButton</ButtonState>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Sampler4],track_loaded</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
-            <WidgetGroup>
-             <ObjectName>Tiles</ObjectName>
-             <Size>130me,23f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Smp4</ObjectName>
-               <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
-               <Size>30me,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>5</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>5</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],sample_5</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Djing],sample_5_change</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>RightButton</ButtonState>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Sampler5],track_loaded</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Smp5</ObjectName>
-               <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
-               <Size>30me,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>6</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>6</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],sample_6</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Djing],sample_6_change</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>RightButton</ButtonState>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Sampler6],track_loaded</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Smp6</ObjectName>
-               <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
-               <Size>30me,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>7</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>7</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],sample_7</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Djing],sample_7_change</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>RightButton</ButtonState>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Sampler7],track_loaded</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Smp7</ObjectName>
-               <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
-               <Size>30me,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>8</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>8</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Djing],sample_8</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Djing],sample_8_change</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>RightButton</ButtonState>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Sampler8],track_loaded</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
+              </KnobComposed>
              </Children>
             </WidgetGroup>
            </Children>
+           <Connection>
+            <ConfigKey>[Djing],fx_full1</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <Size>38f,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <WidgetGroup>
+             <ObjectName>Center</ObjectName>
+             <Size>38f,38f</Size>
+             <Layout>vertical</Layout>
+             <Children>
+              <KnobComposed>
+               <TooltipId>EffectUnit_mix</TooltipId>
+               <Size>38f,38f</Size>
+               <Knob>img/knob.svg</Knob>
+               <BackPath>img/knob_bg.svg</BackPath>
+               <MinAngle>-135</MinAngle>
+               <MaxAngle>135</MaxAngle>
+               <ArcRadius>16</ArcRadius>
+               <ArcThickness>4</ArcThickness>
+               <ArcBgThickness>4</ArcBgThickness>
+               <ArcColor>#ff9f5a</ArcColor>
+               <ArcBgColor>#3a3e47</ArcBgColor>
+               <ArcRoundCaps>true</ArcRoundCaps>
+               <ArcUnipolar>true</ArcUnipolar>
+               <Connection>
+                <ConfigKey>[EffectRack1_EffectUnit1],mix</ConfigKey>
+               </Connection>
+              </KnobComposed>
+             </Children>
+            </WidgetGroup>
+           </Children>
+           <Connection>
+            <ConfigKey>[Djing],fx_full1</ConfigKey>
+            <Transform>
+             <Not/>
+            </Transform>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+         </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+         <ObjectName>Panel</ObjectName>
+         <Size>210me,42f</Size>
+         <Layout>horizontal</Layout>
+         <Children>
+          <Label>
+           <ObjectName>TagB</ObjectName>
+           <Size>22f,24f</Size>
+           <Text>B</Text>
+           <Alignment>center</Alignment>
+          </Label>
+          <PushButton>
+           <ObjectName>Fx2</ObjectName>
+           <Tooltip>Accende l'effetto sul deck B</Tooltip>
+           <Size>44f,26f</Size>
+           <NumberStates>2</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>ON</Text>
+           </State>
+           <State>
+            <Number>1</Number>
+            <Text>ON</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel2]_enable</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Size>22f,26f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>‹</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit2_Effect1],prev_effect</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <EffectSelector>
+           <EffectRack>1</EffectRack>
+           <EffectUnit>2</EffectUnit>
+           <Effect>1</Effect>
+           <Size>70me,26f</Size>
+          </EffectSelector>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Size>22f,26f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>›</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit2_Effect1],next_effect</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <PushButton>
+           <ObjectName>Gear2</ObjectName>
+           <Size>26f,26f</Size>
+           <NumberStates>2</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text/>
+            <Unpressed scalemode="STRETCH_ASPECT">img/gear0.svg</Unpressed>
+            <Pressed scalemode="STRETCH_ASPECT">img/gear0.svg</Pressed>
+           </State>
+           <State>
+            <Number>1</Number>
+            <Text/>
+            <Unpressed scalemode="STRETCH_ASPECT">img/gear1.svg</Unpressed>
+            <Pressed scalemode="STRETCH_ASPECT">img/gear1.svg</Pressed>
+           </State>
+           <Connection>
+            <ConfigKey>[Djing],fx_params2</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <WidgetGroup>
+           <Size>38f,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <WidgetGroup>
+             <ObjectName>Center</ObjectName>
+             <Size>38f,38f</Size>
+             <Layout>vertical</Layout>
+             <Children>
+              <KnobComposed>
+               <TooltipId>EffectSlot_metaknob</TooltipId>
+               <Size>38f,38f</Size>
+               <Knob>img/knob.svg</Knob>
+               <BackPath>img/knob_bg.svg</BackPath>
+               <MinAngle>-135</MinAngle>
+               <MaxAngle>135</MaxAngle>
+               <ArcRadius>16</ArcRadius>
+               <ArcThickness>4</ArcThickness>
+               <ArcBgThickness>4</ArcBgThickness>
+               <ArcColor>#3d8bfd</ArcColor>
+               <ArcBgColor>#3a3e47</ArcBgColor>
+               <ArcRoundCaps>true</ArcRoundCaps>
+               <ArcUnipolar>false</ArcUnipolar>
+               <Connection>
+                <ConfigKey>[EffectRack1_EffectUnit2_Effect1],meta</ConfigKey>
+               </Connection>
+              </KnobComposed>
+             </Children>
+            </WidgetGroup>
+           </Children>
+           <Connection>
+            <ConfigKey>[Djing],fx_full2</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <Size>38f,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <WidgetGroup>
+             <ObjectName>Center</ObjectName>
+             <Size>38f,38f</Size>
+             <Layout>vertical</Layout>
+             <Children>
+              <KnobComposed>
+               <TooltipId>EffectUnit_mix</TooltipId>
+               <Size>38f,38f</Size>
+               <Knob>img/knob.svg</Knob>
+               <BackPath>img/knob_bg.svg</BackPath>
+               <MinAngle>-135</MinAngle>
+               <MaxAngle>135</MaxAngle>
+               <ArcRadius>16</ArcRadius>
+               <ArcThickness>4</ArcThickness>
+               <ArcBgThickness>4</ArcBgThickness>
+               <ArcColor>#3d8bfd</ArcColor>
+               <ArcBgColor>#3a3e47</ArcBgColor>
+               <ArcRoundCaps>true</ArcRoundCaps>
+               <ArcUnipolar>true</ArcUnipolar>
+               <Connection>
+                <ConfigKey>[EffectRack1_EffectUnit2],mix</ConfigKey>
+               </Connection>
+              </KnobComposed>
+             </Children>
+            </WidgetGroup>
+           </Children>
+           <Connection>
+            <ConfigKey>[Djing],fx_full2</ConfigKey>
+            <Transform>
+             <Not/>
+            </Transform>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+         </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+         <ObjectName>Panel</ObjectName>
+         <Size>210me,42f</Size>
+         <Layout>horizontal</Layout>
+         <Children>
+          <Label>
+           <ObjectName>TagC</ObjectName>
+           <Size>22f,24f</Size>
+           <Text>C</Text>
+           <Alignment>center</Alignment>
+          </Label>
+          <PushButton>
+           <ObjectName>Fx3</ObjectName>
+           <Tooltip>Accende l'effetto sul deck C</Tooltip>
+           <Size>44f,26f</Size>
+           <NumberStates>2</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>ON</Text>
+           </State>
+           <State>
+            <Number>1</Number>
+            <Text>ON</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit3],group_[Channel3]_enable</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Size>22f,26f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>‹</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit3_Effect1],prev_effect</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <EffectSelector>
+           <EffectRack>1</EffectRack>
+           <EffectUnit>3</EffectUnit>
+           <Effect>1</Effect>
+           <Size>70me,26f</Size>
+          </EffectSelector>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Size>22f,26f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>›</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit3_Effect1],next_effect</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <PushButton>
+           <ObjectName>Gear3</ObjectName>
+           <Size>26f,26f</Size>
+           <NumberStates>2</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text/>
+            <Unpressed scalemode="STRETCH_ASPECT">img/gear0.svg</Unpressed>
+            <Pressed scalemode="STRETCH_ASPECT">img/gear0.svg</Pressed>
+           </State>
+           <State>
+            <Number>1</Number>
+            <Text/>
+            <Unpressed scalemode="STRETCH_ASPECT">img/gear1.svg</Unpressed>
+            <Pressed scalemode="STRETCH_ASPECT">img/gear1.svg</Pressed>
+           </State>
+           <Connection>
+            <ConfigKey>[Djing],fx_params3</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <WidgetGroup>
+           <Size>38f,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <WidgetGroup>
+             <ObjectName>Center</ObjectName>
+             <Size>38f,38f</Size>
+             <Layout>vertical</Layout>
+             <Children>
+              <KnobComposed>
+               <TooltipId>EffectSlot_metaknob</TooltipId>
+               <Size>38f,38f</Size>
+               <Knob>img/knob.svg</Knob>
+               <BackPath>img/knob_bg.svg</BackPath>
+               <MinAngle>-135</MinAngle>
+               <MaxAngle>135</MaxAngle>
+               <ArcRadius>16</ArcRadius>
+               <ArcThickness>4</ArcThickness>
+               <ArcBgThickness>4</ArcBgThickness>
+               <ArcColor>#45d6b5</ArcColor>
+               <ArcBgColor>#3a3e47</ArcBgColor>
+               <ArcRoundCaps>true</ArcRoundCaps>
+               <ArcUnipolar>false</ArcUnipolar>
+               <Connection>
+                <ConfigKey>[EffectRack1_EffectUnit3_Effect1],meta</ConfigKey>
+               </Connection>
+              </KnobComposed>
+             </Children>
+            </WidgetGroup>
+           </Children>
+           <Connection>
+            <ConfigKey>[Djing],fx_full3</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <Size>38f,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <WidgetGroup>
+             <ObjectName>Center</ObjectName>
+             <Size>38f,38f</Size>
+             <Layout>vertical</Layout>
+             <Children>
+              <KnobComposed>
+               <TooltipId>EffectUnit_mix</TooltipId>
+               <Size>38f,38f</Size>
+               <Knob>img/knob.svg</Knob>
+               <BackPath>img/knob_bg.svg</BackPath>
+               <MinAngle>-135</MinAngle>
+               <MaxAngle>135</MaxAngle>
+               <ArcRadius>16</ArcRadius>
+               <ArcThickness>4</ArcThickness>
+               <ArcBgThickness>4</ArcBgThickness>
+               <ArcColor>#45d6b5</ArcColor>
+               <ArcBgColor>#3a3e47</ArcBgColor>
+               <ArcRoundCaps>true</ArcRoundCaps>
+               <ArcUnipolar>true</ArcUnipolar>
+               <Connection>
+                <ConfigKey>[EffectRack1_EffectUnit3],mix</ConfigKey>
+               </Connection>
+              </KnobComposed>
+             </Children>
+            </WidgetGroup>
+           </Children>
+           <Connection>
+            <ConfigKey>[Djing],fx_full3</ConfigKey>
+            <Transform>
+             <Not/>
+            </Transform>
+            <BindProperty>visible</BindProperty>
+           </Connection>
           </WidgetGroup>
          </Children>
          <Connection>
-          <ConfigKey>[Djing],samples</ConfigKey>
+          <ConfigKey>[Skin],show_4decks</ConfigKey>
+          <BindProperty>visible</BindProperty>
+         </Connection>
+        </WidgetGroup>
+        <WidgetGroup>
+         <ObjectName>Panel</ObjectName>
+         <Size>210me,42f</Size>
+         <Layout>horizontal</Layout>
+         <Children>
+          <Label>
+           <ObjectName>TagD</ObjectName>
+           <Size>22f,24f</Size>
+           <Text>D</Text>
+           <Alignment>center</Alignment>
+          </Label>
+          <PushButton>
+           <ObjectName>Fx4</ObjectName>
+           <Tooltip>Accende l'effetto sul deck D</Tooltip>
+           <Size>44f,26f</Size>
+           <NumberStates>2</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>ON</Text>
+           </State>
+           <State>
+            <Number>1</Number>
+            <Text>ON</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4],group_[Channel4]_enable</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Size>22f,26f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>‹</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],prev_effect</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <EffectSelector>
+           <EffectRack>1</EffectRack>
+           <EffectUnit>4</EffectUnit>
+           <Effect>1</Effect>
+           <Size>70me,26f</Size>
+          </EffectSelector>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Size>22f,26f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>›</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],next_effect</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <PushButton>
+           <ObjectName>Gear4</ObjectName>
+           <Size>26f,26f</Size>
+           <NumberStates>2</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text/>
+            <Unpressed scalemode="STRETCH_ASPECT">img/gear0.svg</Unpressed>
+            <Pressed scalemode="STRETCH_ASPECT">img/gear0.svg</Pressed>
+           </State>
+           <State>
+            <Number>1</Number>
+            <Text/>
+            <Unpressed scalemode="STRETCH_ASPECT">img/gear1.svg</Unpressed>
+            <Pressed scalemode="STRETCH_ASPECT">img/gear1.svg</Pressed>
+           </State>
+           <Connection>
+            <ConfigKey>[Djing],fx_params4</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <WidgetGroup>
+           <Size>38f,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <WidgetGroup>
+             <ObjectName>Center</ObjectName>
+             <Size>38f,38f</Size>
+             <Layout>vertical</Layout>
+             <Children>
+              <KnobComposed>
+               <TooltipId>EffectSlot_metaknob</TooltipId>
+               <Size>38f,38f</Size>
+               <Knob>img/knob.svg</Knob>
+               <BackPath>img/knob_bg.svg</BackPath>
+               <MinAngle>-135</MinAngle>
+               <MaxAngle>135</MaxAngle>
+               <ArcRadius>16</ArcRadius>
+               <ArcThickness>4</ArcThickness>
+               <ArcBgThickness>4</ArcBgThickness>
+               <ArcColor>#a98bff</ArcColor>
+               <ArcBgColor>#3a3e47</ArcBgColor>
+               <ArcRoundCaps>true</ArcRoundCaps>
+               <ArcUnipolar>false</ArcUnipolar>
+               <Connection>
+                <ConfigKey>[EffectRack1_EffectUnit4_Effect1],meta</ConfigKey>
+               </Connection>
+              </KnobComposed>
+             </Children>
+            </WidgetGroup>
+           </Children>
+           <Connection>
+            <ConfigKey>[Djing],fx_full4</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <Size>38f,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <WidgetGroup>
+             <ObjectName>Center</ObjectName>
+             <Size>38f,38f</Size>
+             <Layout>vertical</Layout>
+             <Children>
+              <KnobComposed>
+               <TooltipId>EffectUnit_mix</TooltipId>
+               <Size>38f,38f</Size>
+               <Knob>img/knob.svg</Knob>
+               <BackPath>img/knob_bg.svg</BackPath>
+               <MinAngle>-135</MinAngle>
+               <MaxAngle>135</MaxAngle>
+               <ArcRadius>16</ArcRadius>
+               <ArcThickness>4</ArcThickness>
+               <ArcBgThickness>4</ArcBgThickness>
+               <ArcColor>#a98bff</ArcColor>
+               <ArcBgColor>#3a3e47</ArcBgColor>
+               <ArcRoundCaps>true</ArcRoundCaps>
+               <ArcUnipolar>true</ArcUnipolar>
+               <Connection>
+                <ConfigKey>[EffectRack1_EffectUnit4],mix</ConfigKey>
+               </Connection>
+              </KnobComposed>
+             </Children>
+            </WidgetGroup>
+           </Children>
+           <Connection>
+            <ConfigKey>[Djing],fx_full4</ConfigKey>
+            <Transform>
+             <Not/>
+            </Transform>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+         </Children>
+         <Connection>
+          <ConfigKey>[Skin],show_4decks</ConfigKey>
           <BindProperty>visible</BindProperty>
          </Connection>
         </WidgetGroup>
@@ -1336,9 +995,9 @@
          <Layout>horizontal</Layout>
          <Children>
           <Label>
-           <ObjectName>FxTag1</ObjectName>
-           <Size>34f,20f</Size>
-           <Text>FX1</Text>
+           <ObjectName>TagA</ObjectName>
+           <Size>22f,20f</Size>
+           <Text>A</Text>
            <Alignment>center</Alignment>
           </Label>
           <WidgetGroup>
@@ -1360,7 +1019,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
+             <ArcColor>#ff9f5a</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -1406,7 +1065,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
+             <ArcColor>#ff9f5a</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -1452,7 +1111,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
+             <ArcColor>#ff9f5a</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -1498,7 +1157,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
+             <ArcColor>#ff9f5a</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -1544,7 +1203,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
+             <ArcColor>#ff9f5a</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -1590,7 +1249,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
+             <ArcColor>#ff9f5a</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -1636,7 +1295,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
+             <ArcColor>#ff9f5a</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -1682,7 +1341,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ff6250</ArcColor>
+             <ArcColor>#ff9f5a</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -1921,9 +1580,9 @@
          <Layout>horizontal</Layout>
          <Children>
           <Label>
-           <ObjectName>FxTag2</ObjectName>
-           <Size>34f,20f</Size>
-           <Text>FX2</Text>
+           <ObjectName>TagB</ObjectName>
+           <Size>22f,20f</Size>
+           <Text>B</Text>
            <Alignment>center</Alignment>
           </Label>
           <WidgetGroup>
@@ -1945,7 +1604,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
+             <ArcColor>#3d8bfd</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -1991,7 +1650,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
+             <ArcColor>#3d8bfd</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2037,7 +1696,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
+             <ArcColor>#3d8bfd</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2083,7 +1742,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
+             <ArcColor>#3d8bfd</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2129,7 +1788,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
+             <ArcColor>#3d8bfd</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2175,7 +1834,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
+             <ArcColor>#3d8bfd</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2221,7 +1880,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
+             <ArcColor>#3d8bfd</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2267,7 +1926,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#b7d84a</ArcColor>
+             <ArcColor>#3d8bfd</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2506,9 +2165,9 @@
          <Layout>horizontal</Layout>
          <Children>
           <Label>
-           <ObjectName>FxTag3</ObjectName>
-           <Size>34f,20f</Size>
-           <Text>FX3</Text>
+           <ObjectName>TagC</ObjectName>
+           <Size>22f,20f</Size>
+           <Text>C</Text>
            <Alignment>center</Alignment>
           </Label>
           <WidgetGroup>
@@ -2530,7 +2189,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
+             <ArcColor>#45d6b5</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2576,7 +2235,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
+             <ArcColor>#45d6b5</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2622,7 +2281,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
+             <ArcColor>#45d6b5</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2668,7 +2327,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
+             <ArcColor>#45d6b5</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2714,7 +2373,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
+             <ArcColor>#45d6b5</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2760,7 +2419,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
+             <ArcColor>#45d6b5</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2806,7 +2465,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
+             <ArcColor>#45d6b5</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -2852,7 +2511,7 @@
              <ArcRadius>15</ArcRadius>
              <ArcThickness>4</ArcThickness>
              <ArcBgThickness>4</ArcBgThickness>
-             <ArcColor>#ee7fc0</ArcColor>
+             <ArcColor>#45d6b5</ArcColor>
              <ArcBgColor>#3a3e47</ArcBgColor>
              <ArcRoundCaps>true</ArcRoundCaps>
              <ArcUnipolar>true</ArcUnipolar>
@@ -3085,9 +2744,843 @@
           <BindProperty>visible</BindProperty>
          </Connection>
         </WidgetGroup>
+        <WidgetGroup>
+         <ObjectName>Params</ObjectName>
+         <Size>1me,46f</Size>
+         <Layout>horizontal</Layout>
+         <Children>
+          <Label>
+           <ObjectName>TagD</ObjectName>
+           <Size>22f,20f</Size>
+           <Text>D</Text>
+           <Alignment>center</Alignment>
+          </Label>
+          <WidgetGroup>
+           <ObjectName>Tiles</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectParameterKnobComposed>
+             <Size>36f,36f</Size>
+             <Knob>img/knob.svg</Knob>
+             <BackPath>img/knob_bg.svg</BackPath>
+             <MinAngle>-135</MinAngle>
+             <MaxAngle>135</MaxAngle>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>1</EffectParameter>
+             <ArcRadius>15</ArcRadius>
+             <ArcThickness>4</ArcThickness>
+             <ArcBgThickness>4</ArcBgThickness>
+             <ArcColor>#a98bff</ArcColor>
+             <ArcBgColor>#3a3e47</ArcBgColor>
+             <ArcRoundCaps>true</ArcRoundCaps>
+             <ArcUnipolar>true</ArcUnipolar>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter1</ConfigKey>
+             </Connection>
+            </EffectParameterKnobComposed>
+            <EffectParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>1</EffectParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter1_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Tiles</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectParameterKnobComposed>
+             <Size>36f,36f</Size>
+             <Knob>img/knob.svg</Knob>
+             <BackPath>img/knob_bg.svg</BackPath>
+             <MinAngle>-135</MinAngle>
+             <MaxAngle>135</MaxAngle>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>2</EffectParameter>
+             <ArcRadius>15</ArcRadius>
+             <ArcThickness>4</ArcThickness>
+             <ArcBgThickness>4</ArcBgThickness>
+             <ArcColor>#a98bff</ArcColor>
+             <ArcBgColor>#3a3e47</ArcBgColor>
+             <ArcRoundCaps>true</ArcRoundCaps>
+             <ArcUnipolar>true</ArcUnipolar>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter2</ConfigKey>
+             </Connection>
+            </EffectParameterKnobComposed>
+            <EffectParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>2</EffectParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter2_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Tiles</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectParameterKnobComposed>
+             <Size>36f,36f</Size>
+             <Knob>img/knob.svg</Knob>
+             <BackPath>img/knob_bg.svg</BackPath>
+             <MinAngle>-135</MinAngle>
+             <MaxAngle>135</MaxAngle>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>3</EffectParameter>
+             <ArcRadius>15</ArcRadius>
+             <ArcThickness>4</ArcThickness>
+             <ArcBgThickness>4</ArcBgThickness>
+             <ArcColor>#a98bff</ArcColor>
+             <ArcBgColor>#3a3e47</ArcBgColor>
+             <ArcRoundCaps>true</ArcRoundCaps>
+             <ArcUnipolar>true</ArcUnipolar>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter3</ConfigKey>
+             </Connection>
+            </EffectParameterKnobComposed>
+            <EffectParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>3</EffectParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter3_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Tiles</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectParameterKnobComposed>
+             <Size>36f,36f</Size>
+             <Knob>img/knob.svg</Knob>
+             <BackPath>img/knob_bg.svg</BackPath>
+             <MinAngle>-135</MinAngle>
+             <MaxAngle>135</MaxAngle>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>4</EffectParameter>
+             <ArcRadius>15</ArcRadius>
+             <ArcThickness>4</ArcThickness>
+             <ArcBgThickness>4</ArcBgThickness>
+             <ArcColor>#a98bff</ArcColor>
+             <ArcBgColor>#3a3e47</ArcBgColor>
+             <ArcRoundCaps>true</ArcRoundCaps>
+             <ArcUnipolar>true</ArcUnipolar>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter4</ConfigKey>
+             </Connection>
+            </EffectParameterKnobComposed>
+            <EffectParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>4</EffectParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter4_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Tiles</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectParameterKnobComposed>
+             <Size>36f,36f</Size>
+             <Knob>img/knob.svg</Knob>
+             <BackPath>img/knob_bg.svg</BackPath>
+             <MinAngle>-135</MinAngle>
+             <MaxAngle>135</MaxAngle>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>5</EffectParameter>
+             <ArcRadius>15</ArcRadius>
+             <ArcThickness>4</ArcThickness>
+             <ArcBgThickness>4</ArcBgThickness>
+             <ArcColor>#a98bff</ArcColor>
+             <ArcBgColor>#3a3e47</ArcBgColor>
+             <ArcRoundCaps>true</ArcRoundCaps>
+             <ArcUnipolar>true</ArcUnipolar>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter5</ConfigKey>
+             </Connection>
+            </EffectParameterKnobComposed>
+            <EffectParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>5</EffectParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter5_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Tiles</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectParameterKnobComposed>
+             <Size>36f,36f</Size>
+             <Knob>img/knob.svg</Knob>
+             <BackPath>img/knob_bg.svg</BackPath>
+             <MinAngle>-135</MinAngle>
+             <MaxAngle>135</MaxAngle>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>6</EffectParameter>
+             <ArcRadius>15</ArcRadius>
+             <ArcThickness>4</ArcThickness>
+             <ArcBgThickness>4</ArcBgThickness>
+             <ArcColor>#a98bff</ArcColor>
+             <ArcBgColor>#3a3e47</ArcBgColor>
+             <ArcRoundCaps>true</ArcRoundCaps>
+             <ArcUnipolar>true</ArcUnipolar>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter6</ConfigKey>
+             </Connection>
+            </EffectParameterKnobComposed>
+            <EffectParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>6</EffectParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter6_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Tiles</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectParameterKnobComposed>
+             <Size>36f,36f</Size>
+             <Knob>img/knob.svg</Knob>
+             <BackPath>img/knob_bg.svg</BackPath>
+             <MinAngle>-135</MinAngle>
+             <MaxAngle>135</MaxAngle>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>7</EffectParameter>
+             <ArcRadius>15</ArcRadius>
+             <ArcThickness>4</ArcThickness>
+             <ArcBgThickness>4</ArcBgThickness>
+             <ArcColor>#a98bff</ArcColor>
+             <ArcBgColor>#3a3e47</ArcBgColor>
+             <ArcRoundCaps>true</ArcRoundCaps>
+             <ArcUnipolar>true</ArcUnipolar>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter7</ConfigKey>
+             </Connection>
+            </EffectParameterKnobComposed>
+            <EffectParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>7</EffectParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter7_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Tiles</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectParameterKnobComposed>
+             <Size>36f,36f</Size>
+             <Knob>img/knob.svg</Knob>
+             <BackPath>img/knob_bg.svg</BackPath>
+             <MinAngle>-135</MinAngle>
+             <MaxAngle>135</MaxAngle>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>8</EffectParameter>
+             <ArcRadius>15</ArcRadius>
+             <ArcThickness>4</ArcThickness>
+             <ArcBgThickness>4</ArcBgThickness>
+             <ArcColor>#a98bff</ArcColor>
+             <ArcBgColor>#3a3e47</ArcBgColor>
+             <ArcRoundCaps>true</ArcRoundCaps>
+             <ArcUnipolar>true</ArcUnipolar>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter8</ConfigKey>
+             </Connection>
+            </EffectParameterKnobComposed>
+            <EffectParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectParameter>8</EffectParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],parameter8_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Row</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectPushButton>
+             <ObjectName>Switch</ObjectName>
+             <Size>36f,20f</Size>
+             <NumberStates>2</NumberStates>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectButtonParameter>1</EffectButtonParameter>
+             <State>
+              <Number>0</Number>
+              <Text/>
+              <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+              <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+             </State>
+             <State>
+              <Number>1</Number>
+              <Text/>
+              <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+              <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+             </State>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],button_parameter1</ConfigKey>
+              <ButtonState>LeftButton</ButtonState>
+             </Connection>
+            </EffectPushButton>
+            <EffectButtonParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectButtonParameter>1</EffectButtonParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectButtonParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],button_parameter1_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Row</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectPushButton>
+             <ObjectName>Switch</ObjectName>
+             <Size>36f,20f</Size>
+             <NumberStates>2</NumberStates>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectButtonParameter>2</EffectButtonParameter>
+             <State>
+              <Number>0</Number>
+              <Text/>
+              <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+              <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+             </State>
+             <State>
+              <Number>1</Number>
+              <Text/>
+              <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+              <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+             </State>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],button_parameter2</ConfigKey>
+              <ButtonState>LeftButton</ButtonState>
+             </Connection>
+            </EffectPushButton>
+            <EffectButtonParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectButtonParameter>2</EffectButtonParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectButtonParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],button_parameter2_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Row</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectPushButton>
+             <ObjectName>Switch</ObjectName>
+             <Size>36f,20f</Size>
+             <NumberStates>2</NumberStates>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectButtonParameter>3</EffectButtonParameter>
+             <State>
+              <Number>0</Number>
+              <Text/>
+              <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+              <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+             </State>
+             <State>
+              <Number>1</Number>
+              <Text/>
+              <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+              <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+             </State>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],button_parameter3</ConfigKey>
+              <ButtonState>LeftButton</ButtonState>
+             </Connection>
+            </EffectPushButton>
+            <EffectButtonParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectButtonParameter>3</EffectButtonParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectButtonParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],button_parameter3_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+          <WidgetGroup>
+           <ObjectName>Row</ObjectName>
+           <Size>70me,38f</Size>
+           <Layout>horizontal</Layout>
+           <Children>
+            <EffectPushButton>
+             <ObjectName>Switch</ObjectName>
+             <Size>36f,20f</Size>
+             <NumberStates>2</NumberStates>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectButtonParameter>4</EffectButtonParameter>
+             <State>
+              <Number>0</Number>
+              <Text/>
+              <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+              <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+             </State>
+             <State>
+              <Number>1</Number>
+              <Text/>
+              <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+              <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+             </State>
+             <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit4_Effect1],button_parameter4</ConfigKey>
+              <ButtonState>LeftButton</ButtonState>
+             </Connection>
+            </EffectPushButton>
+            <EffectButtonParameterName>
+             <ObjectName>ParName</ObjectName>
+             <SizePolicy>me,f</SizePolicy>
+             <MinimumSize>30,20</MinimumSize>
+             <MaximumSize>120,20</MaximumSize>
+             <EffectRack>1</EffectRack>
+             <EffectUnit>4</EffectUnit>
+             <EffectUnitGroup>[EffectRack1_EffectUnit4]</EffectUnitGroup>
+             <Effect>1</Effect>
+             <EffectButtonParameter>4</EffectButtonParameter>
+             <Alignment>left</Alignment>
+             <Elide>right</Elide>
+            </EffectButtonParameterName>
+           </Children>
+           <Connection>
+            <ConfigKey>[EffectRack1_EffectUnit4_Effect1],button_parameter4_loaded</ConfigKey>
+            <BindProperty>visible</BindProperty>
+           </Connection>
+          </WidgetGroup>
+         </Children>
+         <Connection>
+          <ConfigKey>[Djing],fx_params4</ConfigKey>
+          <BindProperty>visible</BindProperty>
+         </Connection>
+        </WidgetGroup>
        </Children>
        <Connection>
         <ConfigKey>[Skin],show_effectrack</ConfigKey>
+        <BindProperty>visible</BindProperty>
+       </Connection>
+      </WidgetGroup>
+      <WidgetGroup>
+       <ObjectName>Tiles</ObjectName>
+       <Size>1me,27f</Size>
+       <Layout>horizontal</Layout>
+       <Children>
+        <Label>
+         <ObjectName>Tiny</ObjectName>
+         <Size>66f,23f</Size>
+         <Text>CAMPIONI</Text>
+         <Alignment>center</Alignment>
+        </Label>
+        <PushButton>
+         <ObjectName>Smp0</ObjectName>
+         <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
+         <Size>30me,23f</Size>
+         <NumberStates>2</NumberStates>
+         <State>
+          <Number>0</Number>
+          <Text>1</Text>
+         </State>
+         <State>
+          <Number>1</Number>
+          <Text>1</Text>
+         </State>
+         <Connection>
+          <ConfigKey>[Djing],sample_1</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>LeftButton</ButtonState>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Djing],sample_1_change</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>RightButton</ButtonState>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Sampler1],track_loaded</ConfigKey>
+          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+         </Connection>
+        </PushButton>
+        <PushButton>
+         <ObjectName>Smp1</ObjectName>
+         <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
+         <Size>30me,23f</Size>
+         <NumberStates>2</NumberStates>
+         <State>
+          <Number>0</Number>
+          <Text>2</Text>
+         </State>
+         <State>
+          <Number>1</Number>
+          <Text>2</Text>
+         </State>
+         <Connection>
+          <ConfigKey>[Djing],sample_2</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>LeftButton</ButtonState>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Djing],sample_2_change</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>RightButton</ButtonState>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Sampler2],track_loaded</ConfigKey>
+          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+         </Connection>
+        </PushButton>
+        <PushButton>
+         <ObjectName>Smp2</ObjectName>
+         <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
+         <Size>30me,23f</Size>
+         <NumberStates>2</NumberStates>
+         <State>
+          <Number>0</Number>
+          <Text>3</Text>
+         </State>
+         <State>
+          <Number>1</Number>
+          <Text>3</Text>
+         </State>
+         <Connection>
+          <ConfigKey>[Djing],sample_3</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>LeftButton</ButtonState>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Djing],sample_3_change</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>RightButton</ButtonState>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Sampler3],track_loaded</ConfigKey>
+          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+         </Connection>
+        </PushButton>
+        <PushButton>
+         <ObjectName>Smp3</ObjectName>
+         <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
+         <Size>30me,23f</Size>
+         <NumberStates>2</NumberStates>
+         <State>
+          <Number>0</Number>
+          <Text>4</Text>
+         </State>
+         <State>
+          <Number>1</Number>
+          <Text>4</Text>
+         </State>
+         <Connection>
+          <ConfigKey>[Djing],sample_4</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>LeftButton</ButtonState>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Djing],sample_4_change</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>RightButton</ButtonState>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Sampler4],track_loaded</ConfigKey>
+          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+         </Connection>
+        </PushButton>
+        <PushButton>
+         <ObjectName>Smp4</ObjectName>
+         <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
+         <Size>30me,23f</Size>
+         <NumberStates>2</NumberStates>
+         <State>
+          <Number>0</Number>
+          <Text>5</Text>
+         </State>
+         <State>
+          <Number>1</Number>
+          <Text>5</Text>
+         </State>
+         <Connection>
+          <ConfigKey>[Djing],sample_5</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>LeftButton</ButtonState>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Djing],sample_5_change</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>RightButton</ButtonState>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Sampler5],track_loaded</ConfigKey>
+          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+         </Connection>
+        </PushButton>
+        <PushButton>
+         <ObjectName>Smp5</ObjectName>
+         <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
+         <Size>30me,23f</Size>
+         <NumberStates>2</NumberStates>
+         <State>
+          <Number>0</Number>
+          <Text>6</Text>
+         </State>
+         <State>
+          <Number>1</Number>
+          <Text>6</Text>
+         </State>
+         <Connection>
+          <ConfigKey>[Djing],sample_6</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>LeftButton</ButtonState>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Djing],sample_6_change</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>RightButton</ButtonState>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Sampler6],track_loaded</ConfigKey>
+          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+         </Connection>
+        </PushButton>
+        <PushButton>
+         <ObjectName>Smp6</ObjectName>
+         <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
+         <Size>30me,23f</Size>
+         <NumberStates>2</NumberStates>
+         <State>
+          <Number>0</Number>
+          <Text>7</Text>
+         </State>
+         <State>
+          <Number>1</Number>
+          <Text>7</Text>
+         </State>
+         <Connection>
+          <ConfigKey>[Djing],sample_7</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>LeftButton</ButtonState>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Djing],sample_7_change</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>RightButton</ButtonState>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Sampler7],track_loaded</ConfigKey>
+          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+         </Connection>
+        </PushButton>
+        <PushButton>
+         <ObjectName>Smp7</ObjectName>
+         <Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>
+         <Size>30me,23f</Size>
+         <NumberStates>2</NumberStates>
+         <State>
+          <Number>0</Number>
+          <Text>8</Text>
+         </State>
+         <State>
+          <Number>1</Number>
+          <Text>8</Text>
+         </State>
+         <Connection>
+          <ConfigKey>[Djing],sample_8</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>LeftButton</ButtonState>
+          <ConnectValueToWidget>false</ConnectValueToWidget>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Djing],sample_8_change</ConfigKey>
+          <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+          <ButtonState>RightButton</ButtonState>
+         </Connection>
+         <Connection>
+          <ConfigKey>[Sampler8],track_loaded</ConfigKey>
+          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+         </Connection>
+        </PushButton>
+       </Children>
+       <Connection>
+        <ConfigKey>[Djing],show_samples</ConfigKey>
         <BindProperty>visible</BindProperty>
        </Connection>
       </WidgetGroup>
@@ -3366,21 +3859,6 @@
                </Connection>
               </PushButton>
               <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
-               <Size>64f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>ALLINEA</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Channel1],beatsync_phase</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
                <ObjectName>Blue</ObjectName>
                <TooltipId>slip_mode</TooltipId>
                <Size>46f,23f</Size>
@@ -3399,28 +3877,13 @@
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>
-              <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
-               <Size>58f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>ADATTI</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Channel1],find_matching</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
-               <Size>40me,23f</Size>
+               <Size>70f,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
                 <SliderComposed>
-                 <Size>40me,23f</Size>
+                 <Size>70f,23f</Size>
                  <Slider scalemode="STRETCH">img/phase.svg</Slider>
                  <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
                  <Horizontal>true</Horizontal>
@@ -3469,6 +3932,47 @@
                 <Transform>
                  <Not/>
                 </Transform>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+              <WidgetGroup>
+               <ObjectName>Row</ObjectName>
+               <Size>0min,23f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
+                 <Size>64f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>ALLINEA</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel1],beatsync_phase</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
+                 <Size>58f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>ADATTI</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel1],find_matching</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+               </Children>
+               <Connection>
+                <ConfigKey>[Djing],more_keys</ConfigKey>
                 <BindProperty>visible</BindProperty>
                </Connection>
               </WidgetGroup>
@@ -3988,30 +4492,40 @@
                </Connection>
               </PushButton>
               <WidgetGroup>
-               <Size>66f,29f</Size>
+               <Size>0min,29f</Size>
                <Layout>horizontal</Layout>
                <Children>
-                <PushButton>
-                 <ObjectName>Key</ObjectName>
-                 <Tooltip>Mette il loop, o le ultime battute, nel primo campione vuoto</Tooltip>
+                <WidgetGroup>
                  <Size>66f,29f</Size>
-                 <NumberStates>1</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>CATTURA</Text>
-                 </State>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <PushButton>
+                   <ObjectName>Key</ObjectName>
+                   <Tooltip>Mette il loop, o le ultime battute, nel primo campione vuoto</Tooltip>
+                   <Size>66f,29f</Size>
+                   <NumberStates>1</NumberStates>
+                   <State>
+                    <Number>0</Number>
+                    <Text>CATTURA</Text>
+                   </State>
+                   <Connection>
+                    <ConfigKey>[Channel1],capture</ConfigKey>
+                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                    <ButtonState>LeftButton</ButtonState>
+                   </Connection>
+                  </PushButton>
+                 </Children>
                  <Connection>
-                  <ConfigKey>[Channel1],capture</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
+                  <ConfigKey>[Skin],show_4decks</ConfigKey>
+                  <Transform>
+                   <Not/>
+                  </Transform>
+                  <BindProperty>visible</BindProperty>
                  </Connection>
-                </PushButton>
+                </WidgetGroup>
                </Children>
                <Connection>
-                <ConfigKey>[Skin],show_4decks</ConfigKey>
-                <Transform>
-                 <Not/>
-                </Transform>
+                <ConfigKey>[Djing],show_samples</ConfigKey>
                 <BindProperty>visible</BindProperty>
                </Connection>
               </WidgetGroup>
@@ -5382,12 +5896,12 @@ BATT.</Text>
                        <NumberStates>2</NumberStates>
                        <State>
                         <Number>0</Number>
-                        <Text>FX1
+                        <Text>FX
 VOCE</Text>
                        </State>
                        <State>
                         <Number>1</Number>
-                        <Text>FX1
+                        <Text>FX
 VOCE</Text>
                        </State>
                        <Connection>
@@ -5402,12 +5916,12 @@ VOCE</Text>
                        <NumberStates>2</NumberStates>
                        <State>
                         <Number>0</Number>
-                        <Text>FX1
+                        <Text>FX
 STRUM.</Text>
                        </State>
                        <State>
                         <Number>1</Number>
-                        <Text>FX1
+                        <Text>FX
 STRUM.</Text>
                        </State>
                        <Connection>
@@ -5422,12 +5936,12 @@ STRUM.</Text>
                        <NumberStates>2</NumberStates>
                        <State>
                         <Number>0</Number>
-                        <Text>FX1
+                        <Text>FX
 BASSO</Text>
                        </State>
                        <State>
                         <Number>1</Number>
-                        <Text>FX1
+                        <Text>FX
 BASSO</Text>
                        </State>
                        <Connection>
@@ -5442,96 +5956,16 @@ BASSO</Text>
                        <NumberStates>2</NumberStates>
                        <State>
                         <Number>0</Number>
-                        <Text>FX1
+                        <Text>FX
 BATT.</Text>
                        </State>
                        <State>
                         <Number>1</Number>
-                        <Text>FX1
+                        <Text>FX
 BATT.</Text>
                        </State>
                        <Connection>
                         <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel1_Stem1]_enable</ConfigKey>
-                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                        <ButtonState>LeftButton</ButtonState>
-                       </Connection>
-                      </PushButton>
-                      <PushButton>
-                       <ObjectName>FxS2</ObjectName>
-                       <Size>30me,36f</Size>
-                       <NumberStates>2</NumberStates>
-                       <State>
-                        <Number>0</Number>
-                        <Text>FX2
-VOCE</Text>
-                       </State>
-                       <State>
-                        <Number>1</Number>
-                        <Text>FX2
-VOCE</Text>
-                       </State>
-                       <Connection>
-                        <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel1_Stem4]_enable</ConfigKey>
-                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                        <ButtonState>LeftButton</ButtonState>
-                       </Connection>
-                      </PushButton>
-                      <PushButton>
-                       <ObjectName>FxS2</ObjectName>
-                       <Size>30me,36f</Size>
-                       <NumberStates>2</NumberStates>
-                       <State>
-                        <Number>0</Number>
-                        <Text>FX2
-STRUM.</Text>
-                       </State>
-                       <State>
-                        <Number>1</Number>
-                        <Text>FX2
-STRUM.</Text>
-                       </State>
-                       <Connection>
-                        <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel1_Stem3]_enable</ConfigKey>
-                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                        <ButtonState>LeftButton</ButtonState>
-                       </Connection>
-                      </PushButton>
-                      <PushButton>
-                       <ObjectName>FxS2</ObjectName>
-                       <Size>30me,36f</Size>
-                       <NumberStates>2</NumberStates>
-                       <State>
-                        <Number>0</Number>
-                        <Text>FX2
-BASSO</Text>
-                       </State>
-                       <State>
-                        <Number>1</Number>
-                        <Text>FX2
-BASSO</Text>
-                       </State>
-                       <Connection>
-                        <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel1_Stem2]_enable</ConfigKey>
-                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                        <ButtonState>LeftButton</ButtonState>
-                       </Connection>
-                      </PushButton>
-                      <PushButton>
-                       <ObjectName>FxS2</ObjectName>
-                       <Size>30me,36f</Size>
-                       <NumberStates>2</NumberStates>
-                       <State>
-                        <Number>0</Number>
-                        <Text>FX2
-BATT.</Text>
-                       </State>
-                       <State>
-                        <Number>1</Number>
-                        <Text>FX2
-BATT.</Text>
-                       </State>
-                       <Connection>
-                        <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel1_Stem1]_enable</ConfigKey>
                         <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
                         <ButtonState>LeftButton</ButtonState>
                        </Connection>
@@ -5552,7 +5986,7 @@ BATT.</Text>
                       <Label>
                        <ObjectName>SetHint</ObjectName>
                        <Size>1me,36f</Size>
-                       <Text>Effetti solo su voce, strumenti, basso o batteria. Prima calcola gli stem di questo brano.</Text>
+                       <Text>Effetto solo su voce, strumenti, basso o batteria. Prima calcola gli stem di questo brano.</Text>
                        <Alignment>left</Alignment>
                       </Label>
                      </Children>
@@ -6309,21 +6743,6 @@ BATT.</Text>
                  </Connection>
                 </PushButton>
                 <PushButton>
-                 <ObjectName>Key</ObjectName>
-                 <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
-                 <Size>64f,23f</Size>
-                 <NumberStates>1</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>ALLINEA</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel3],beatsync_phase</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                 </Connection>
-                </PushButton>
-                <PushButton>
                  <ObjectName>Blue</ObjectName>
                  <TooltipId>slip_mode</TooltipId>
                  <Size>46f,23f</Size>
@@ -6342,28 +6761,13 @@ BATT.</Text>
                   <ButtonState>LeftButton</ButtonState>
                  </Connection>
                 </PushButton>
-                <PushButton>
-                 <ObjectName>Key</ObjectName>
-                 <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
-                 <Size>58f,23f</Size>
-                 <NumberStates>1</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>ADATTI</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel3],find_matching</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                 </Connection>
-                </PushButton>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
-                 <Size>40me,23f</Size>
+                 <Size>70f,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <SliderComposed>
-                   <Size>40me,23f</Size>
+                   <Size>70f,23f</Size>
                    <Slider scalemode="STRETCH">img/phase.svg</Slider>
                    <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
                    <Horizontal>true</Horizontal>
@@ -6375,6 +6779,47 @@ BATT.</Text>
                  </Children>
                  <Connection>
                   <ConfigKey>[Channel3],beat_offset_state</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
+                <WidgetGroup>
+                 <ObjectName>Row</ObjectName>
+                 <Size>0min,23f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <PushButton>
+                   <ObjectName>Key</ObjectName>
+                   <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
+                   <Size>64f,23f</Size>
+                   <NumberStates>1</NumberStates>
+                   <State>
+                    <Number>0</Number>
+                    <Text>ALLINEA</Text>
+                   </State>
+                   <Connection>
+                    <ConfigKey>[Channel3],beatsync_phase</ConfigKey>
+                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                    <ButtonState>LeftButton</ButtonState>
+                   </Connection>
+                  </PushButton>
+                  <PushButton>
+                   <ObjectName>Key</ObjectName>
+                   <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
+                   <Size>58f,23f</Size>
+                   <NumberStates>1</NumberStates>
+                   <State>
+                    <Number>0</Number>
+                    <Text>ADATTI</Text>
+                   </State>
+                   <Connection>
+                    <ConfigKey>[Channel3],find_matching</ConfigKey>
+                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                    <ButtonState>LeftButton</ButtonState>
+                   </Connection>
+                  </PushButton>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Djing],more_keys</ConfigKey>
                   <BindProperty>visible</BindProperty>
                  </Connection>
                 </WidgetGroup>
@@ -7251,67 +7696,6 @@ BATT.</Text>
               </WidgetGroup>
              </Children>
             </WidgetGroup>
-            <WidgetGroup>
-             <ObjectName>Seg</ObjectName>
-             <Size>80me,19f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX1</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX1</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel3]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX2</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX2</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel3]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX3</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX3</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],group_[Channel3]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
             <PushButton>
              <ObjectName>Phones</ObjectName>
              <TooltipId>pfl</TooltipId>
@@ -7860,67 +8244,6 @@ BATT.</Text>
                 </KnobComposed>
                </Children>
               </WidgetGroup>
-             </Children>
-            </WidgetGroup>
-            <WidgetGroup>
-             <ObjectName>Seg</ObjectName>
-             <Size>80me,19f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX1</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX1</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel1]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX2</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX2</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel1]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX3</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX3</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],group_[Channel1]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
              </Children>
             </WidgetGroup>
             <PushButton>
@@ -8540,67 +8863,6 @@ BATT.</Text>
               </Label>
              </Children>
             </WidgetGroup>
-            <WidgetGroup>
-             <ObjectName>Seg</ObjectName>
-             <Size>80me,19f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX1</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX1</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel2]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX2</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX2</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel2]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX3</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX3</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],group_[Channel2]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
             <PushButton>
              <ObjectName>Phones</ObjectName>
              <TooltipId>pfl</TooltipId>
@@ -9147,67 +9409,6 @@ BATT.</Text>
               </Label>
              </Children>
             </WidgetGroup>
-            <WidgetGroup>
-             <ObjectName>Seg</ObjectName>
-             <Size>80me,19f</Size>
-             <Layout>horizontal</Layout>
-             <Children>
-              <PushButton>
-               <ObjectName>Fx1</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX1</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX1</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel4]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx2</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX2</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX2</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],group_[Channel4]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Fx3</ObjectName>
-               <Size>24me,19f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>FX3</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>FX3</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],group_[Channel4]_enable</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-             </Children>
-            </WidgetGroup>
             <PushButton>
              <ObjectName>Phones</ObjectName>
              <TooltipId>pfl</TooltipId>
@@ -9451,21 +9652,6 @@ BATT.</Text>
                </Connection>
               </PushButton>
               <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
-               <Size>64f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>ALLINEA</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Channel2],beatsync_phase</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
-              <PushButton>
                <ObjectName>Blue</ObjectName>
                <TooltipId>slip_mode</TooltipId>
                <Size>46f,23f</Size>
@@ -9484,28 +9670,13 @@ BATT.</Text>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>
-              <PushButton>
-               <ObjectName>Key</ObjectName>
-               <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
-               <Size>58f,23f</Size>
-               <NumberStates>1</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>ADATTI</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Channel2],find_matching</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
-               <Size>40me,23f</Size>
+               <Size>70f,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
                 <SliderComposed>
-                 <Size>40me,23f</Size>
+                 <Size>70f,23f</Size>
                  <Slider scalemode="STRETCH">img/phase.svg</Slider>
                  <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
                  <Horizontal>true</Horizontal>
@@ -9554,6 +9725,47 @@ BATT.</Text>
                 <Transform>
                  <Not/>
                 </Transform>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+              <WidgetGroup>
+               <ObjectName>Row</ObjectName>
+               <Size>0min,23f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
+                 <Size>64f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>ALLINEA</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel2],beatsync_phase</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
+                 <Size>58f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>ADATTI</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel2],find_matching</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+               </Children>
+               <Connection>
+                <ConfigKey>[Djing],more_keys</ConfigKey>
                 <BindProperty>visible</BindProperty>
                </Connection>
               </WidgetGroup>
@@ -10073,30 +10285,40 @@ BATT.</Text>
                </Connection>
               </PushButton>
               <WidgetGroup>
-               <Size>66f,29f</Size>
+               <Size>0min,29f</Size>
                <Layout>horizontal</Layout>
                <Children>
-                <PushButton>
-                 <ObjectName>Key</ObjectName>
-                 <Tooltip>Mette il loop, o le ultime battute, nel primo campione vuoto</Tooltip>
+                <WidgetGroup>
                  <Size>66f,29f</Size>
-                 <NumberStates>1</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>CATTURA</Text>
-                 </State>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <PushButton>
+                   <ObjectName>Key</ObjectName>
+                   <Tooltip>Mette il loop, o le ultime battute, nel primo campione vuoto</Tooltip>
+                   <Size>66f,29f</Size>
+                   <NumberStates>1</NumberStates>
+                   <State>
+                    <Number>0</Number>
+                    <Text>CATTURA</Text>
+                   </State>
+                   <Connection>
+                    <ConfigKey>[Channel2],capture</ConfigKey>
+                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                    <ButtonState>LeftButton</ButtonState>
+                   </Connection>
+                  </PushButton>
+                 </Children>
                  <Connection>
-                  <ConfigKey>[Channel2],capture</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
+                  <ConfigKey>[Skin],show_4decks</ConfigKey>
+                  <Transform>
+                   <Not/>
+                  </Transform>
+                  <BindProperty>visible</BindProperty>
                  </Connection>
-                </PushButton>
+                </WidgetGroup>
                </Children>
                <Connection>
-                <ConfigKey>[Skin],show_4decks</ConfigKey>
-                <Transform>
-                 <Not/>
-                </Transform>
+                <ConfigKey>[Djing],show_samples</ConfigKey>
                 <BindProperty>visible</BindProperty>
                </Connection>
               </WidgetGroup>
@@ -11462,97 +11684,17 @@ BATT.</Text>
                      <Layout>horizontal</Layout>
                      <Children>
                       <PushButton>
-                       <ObjectName>FxS1</ObjectName>
-                       <Size>30me,36f</Size>
-                       <NumberStates>2</NumberStates>
-                       <State>
-                        <Number>0</Number>
-                        <Text>FX1
-VOCE</Text>
-                       </State>
-                       <State>
-                        <Number>1</Number>
-                        <Text>FX1
-VOCE</Text>
-                       </State>
-                       <Connection>
-                        <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel2_Stem4]_enable</ConfigKey>
-                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                        <ButtonState>LeftButton</ButtonState>
-                       </Connection>
-                      </PushButton>
-                      <PushButton>
-                       <ObjectName>FxS1</ObjectName>
-                       <Size>30me,36f</Size>
-                       <NumberStates>2</NumberStates>
-                       <State>
-                        <Number>0</Number>
-                        <Text>FX1
-STRUM.</Text>
-                       </State>
-                       <State>
-                        <Number>1</Number>
-                        <Text>FX1
-STRUM.</Text>
-                       </State>
-                       <Connection>
-                        <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel2_Stem3]_enable</ConfigKey>
-                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                        <ButtonState>LeftButton</ButtonState>
-                       </Connection>
-                      </PushButton>
-                      <PushButton>
-                       <ObjectName>FxS1</ObjectName>
-                       <Size>30me,36f</Size>
-                       <NumberStates>2</NumberStates>
-                       <State>
-                        <Number>0</Number>
-                        <Text>FX1
-BASSO</Text>
-                       </State>
-                       <State>
-                        <Number>1</Number>
-                        <Text>FX1
-BASSO</Text>
-                       </State>
-                       <Connection>
-                        <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel2_Stem2]_enable</ConfigKey>
-                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                        <ButtonState>LeftButton</ButtonState>
-                       </Connection>
-                      </PushButton>
-                      <PushButton>
-                       <ObjectName>FxS1</ObjectName>
-                       <Size>30me,36f</Size>
-                       <NumberStates>2</NumberStates>
-                       <State>
-                        <Number>0</Number>
-                        <Text>FX1
-BATT.</Text>
-                       </State>
-                       <State>
-                        <Number>1</Number>
-                        <Text>FX1
-BATT.</Text>
-                       </State>
-                       <Connection>
-                        <ConfigKey>[EffectRack1_EffectUnit1],group_[Channel2_Stem1]_enable</ConfigKey>
-                        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                        <ButtonState>LeftButton</ButtonState>
-                       </Connection>
-                      </PushButton>
-                      <PushButton>
                        <ObjectName>FxS2</ObjectName>
                        <Size>30me,36f</Size>
                        <NumberStates>2</NumberStates>
                        <State>
                         <Number>0</Number>
-                        <Text>FX2
+                        <Text>FX
 VOCE</Text>
                        </State>
                        <State>
                         <Number>1</Number>
-                        <Text>FX2
+                        <Text>FX
 VOCE</Text>
                        </State>
                        <Connection>
@@ -11567,12 +11709,12 @@ VOCE</Text>
                        <NumberStates>2</NumberStates>
                        <State>
                         <Number>0</Number>
-                        <Text>FX2
+                        <Text>FX
 STRUM.</Text>
                        </State>
                        <State>
                         <Number>1</Number>
-                        <Text>FX2
+                        <Text>FX
 STRUM.</Text>
                        </State>
                        <Connection>
@@ -11587,12 +11729,12 @@ STRUM.</Text>
                        <NumberStates>2</NumberStates>
                        <State>
                         <Number>0</Number>
-                        <Text>FX2
+                        <Text>FX
 BASSO</Text>
                        </State>
                        <State>
                         <Number>1</Number>
-                        <Text>FX2
+                        <Text>FX
 BASSO</Text>
                        </State>
                        <Connection>
@@ -11607,12 +11749,12 @@ BASSO</Text>
                        <NumberStates>2</NumberStates>
                        <State>
                         <Number>0</Number>
-                        <Text>FX2
+                        <Text>FX
 BATT.</Text>
                        </State>
                        <State>
                         <Number>1</Number>
-                        <Text>FX2
+                        <Text>FX
 BATT.</Text>
                        </State>
                        <Connection>
@@ -11637,7 +11779,7 @@ BATT.</Text>
                       <Label>
                        <ObjectName>SetHint</ObjectName>
                        <Size>1me,36f</Size>
-                       <Text>Effetti solo su voce, strumenti, basso o batteria. Prima calcola gli stem di questo brano.</Text>
+                       <Text>Effetto solo su voce, strumenti, basso o batteria. Prima calcola gli stem di questo brano.</Text>
                        <Alignment>left</Alignment>
                       </Label>
                      </Children>
@@ -12394,21 +12536,6 @@ BATT.</Text>
                  </Connection>
                 </PushButton>
                 <PushButton>
-                 <ObjectName>Key</ObjectName>
-                 <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
-                 <Size>64f,23f</Size>
-                 <NumberStates>1</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>ALLINEA</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel4],beatsync_phase</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                 </Connection>
-                </PushButton>
-                <PushButton>
                  <ObjectName>Blue</ObjectName>
                  <TooltipId>slip_mode</TooltipId>
                  <Size>46f,23f</Size>
@@ -12427,28 +12554,13 @@ BATT.</Text>
                   <ButtonState>LeftButton</ButtonState>
                  </Connection>
                 </PushButton>
-                <PushButton>
-                 <ObjectName>Key</ObjectName>
-                 <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
-                 <Size>58f,23f</Size>
-                 <NumberStates>1</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>ADATTI</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel4],find_matching</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                 </Connection>
-                </PushButton>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
-                 <Size>40me,23f</Size>
+                 <Size>70f,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <SliderComposed>
-                   <Size>40me,23f</Size>
+                   <Size>70f,23f</Size>
                    <Slider scalemode="STRETCH">img/phase.svg</Slider>
                    <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
                    <Horizontal>true</Horizontal>
@@ -12460,6 +12572,47 @@ BATT.</Text>
                  </Children>
                  <Connection>
                   <ConfigKey>[Channel4],beat_offset_state</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
+                <WidgetGroup>
+                 <ObjectName>Row</ObjectName>
+                 <Size>0min,23f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <PushButton>
+                   <ObjectName>Key</ObjectName>
+                   <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
+                   <Size>64f,23f</Size>
+                   <NumberStates>1</NumberStates>
+                   <State>
+                    <Number>0</Number>
+                    <Text>ALLINEA</Text>
+                   </State>
+                   <Connection>
+                    <ConfigKey>[Channel4],beatsync_phase</ConfigKey>
+                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                    <ButtonState>LeftButton</ButtonState>
+                   </Connection>
+                  </PushButton>
+                  <PushButton>
+                   <ObjectName>Key</ObjectName>
+                   <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
+                   <Size>58f,23f</Size>
+                   <NumberStates>1</NumberStates>
+                   <State>
+                    <Number>0</Number>
+                    <Text>ADATTI</Text>
+                   </State>
+                   <Connection>
+                    <ConfigKey>[Channel4],find_matching</ConfigKey>
+                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                    <ButtonState>LeftButton</ButtonState>
+                   </Connection>
+                  </PushButton>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Djing],more_keys</ConfigKey>
                   <BindProperty>visible</BindProperty>
                  </Connection>
                 </WidgetGroup>
@@ -13355,6 +13508,46 @@ BATT.</Text>
               <Label>
                <ObjectName>SetName</ObjectName>
                <Size>112f,23f</Size>
+               <Text>Allinea e Adatti</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>tasti in più</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],more_keys</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
                <Text>Pad</Text>
                <Alignment>left</Alignment>
               </Label>
@@ -13664,7 +13857,7 @@ BATT.</Text>
               <Label>
                <ObjectName>SetHint</ObjectName>
                <Size>40me,23f</Size>
-               <Text>8 pad in alto</Text>
+               <Text>8 pad, con CATTURA</Text>
                <Alignment>left</Alignment>
               </Label>
               <PushButton>
@@ -13684,7 +13877,7 @@ BATT.</Text>
                 <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
                </State>
                <Connection>
-                <ConfigKey>[Djing],samples</ConfigKey>
+                <ConfigKey>[Djing],show_samples</ConfigKey>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>

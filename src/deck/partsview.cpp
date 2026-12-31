@@ -11,6 +11,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QSaveFile>
+#include <QScopeGuard>
 #include <QToolTip>
 #include <QtConcurrentRun>
 #include <algorithm>
@@ -27,6 +28,10 @@
 #include "track/beats.h"
 #include "track/cue.h"
 #include "track/track.h"
+
+#ifdef __WINDOWS__
+#include <Windows.h>
+#endif
 
 namespace {
 
@@ -76,7 +81,15 @@ double fromByte(unsigned char value) {
 
 /// Legge tutto il brano e ne tiene solo i livelli: bassi, tutto, acuti.
 QByteArray measureLevels(TrackPointer pTrack) {
+    // il disco e il processore servono prima ai brani che suonano
+#ifdef __WINDOWS__
+    SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
+    const auto restore = qScopeGuard([] {
+        SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_END);
+    });
+#else
     QThread::currentThread()->setPriority(QThread::LowPriority);
+#endif
     mixxx::AudioSource::OpenParams params;
     params.setChannelCount(mixxx::audio::ChannelCount::stereo());
     auto pSource = SoundSourceProxy(pTrack).openAudioSource(params);
@@ -271,7 +284,16 @@ void PartsManager::trackChanged(int deck) {
                     }
                 }
             });
-            pWatcher->setFuture(QtConcurrent::run(&m_pool, measureLevels, pTrack));
+            // con un altro deck che suona si aspetta: prima si carica e si analizza il brano
+            bool playing = false;
+            for (int i = 1; i <= kDecks; ++i) {
+                playing = playing ||
+                        ControlObject::toBool(ConfigKey(
+                                QStringLiteral("[Channel%1]").arg(i), QStringLiteral("play")));
+            }
+            QTimer::singleShot(playing ? 5000 : 0, pWatcher, [this, pWatcher, pTrack] {
+                pWatcher->setFuture(QtConcurrent::run(&m_pool, measureLevels, pTrack));
+            });
         }
     }
     update(deck);

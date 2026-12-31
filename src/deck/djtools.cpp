@@ -1,6 +1,8 @@
 #include "djing/deck/djtools.h"
 
 #include "djing/deck/stemstore.h"
+#include "djing/effects/djingbeateffects.h"
+#include "djing/effects/djingeffects.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -15,6 +17,10 @@
 #include "control/controlpotmeter.h"
 #include "control/controlproxy.h"
 #include "control/controlpushbutton.h"
+#include "effects/backends/effectmanifest.h"
+#include "effects/effectchain.h"
+#include "effects/effectslot.h"
+#include "effects/effectsmanager.h"
 #include "mixer/basetrackplayer.h"
 #include "mixer/deck.h"
 #include "mixer/playermanager.h"
@@ -54,16 +60,20 @@ const std::vector<DjTools::Option>& DjTools::options() {
             {"auto_bpm", "Quando carico un brano, copia i BPM dell'altro deck se sono vicini"},
             {"auto_key", "Quando carico un brano, accordalo se basta un semitono"},
             {"auto_cue", "Quando carico un brano, passa la cuffia su quel deck"},
-            {"auto_fx", "Quando carico un brano, togli gli effetti da quel deck"},
+            {"auto_fx", "Quando carico un brano, spegni l'effetto di quel deck"},
             {"smart_play", "Quando premo Play, parti a tempo con l'altro deck se i BPM sono uguali"},
             {"fader_start", "Fai partire il deck quando alzo il volume da zero"}};
     return kOptions;
 }
 
-DjTools::DjTools(UserSettingsPointer pConfig, PlayerManager* pPlayerManager, QObject* pParent)
+DjTools::DjTools(UserSettingsPointer pConfig,
+        PlayerManager* pPlayerManager,
+        EffectsManager* pEffectsManager,
+        QObject* pParent)
         : QObject(pParent),
           m_pConfig(pConfig),
-          m_pPlayerManager(pPlayerManager) {
+          m_pPlayerManager(pPlayerManager),
+          m_pEffectsManager(pEffectsManager) {
     for (int i = 0; i < kDecks; ++i) {
         auto pDeck = std::make_unique<Deck>();
         Deck& deck = *pDeck;
@@ -84,12 +94,12 @@ DjTools::DjTools(UserSettingsPointer pConfig, PlayerManager* pPlayerManager, QOb
         }
         button(deck, QStringLiteral("spinback"), [this, &deck](bool pressed) {
             if (pressed) {
-                startSpin(deck, Spin::Back);
+                startSpin(deck, Spin::Back, kSpinBackSeconds, 10);
             }
         });
         button(deck, QStringLiteral("brake"), [this, &deck](bool pressed) {
             if (pressed) {
-                startSpin(deck, Spin::Brake);
+                startSpin(deck, Spin::Brake, kBrakeSeconds, 1);
             }
         });
         button(deck, QStringLiteral("capture"), [this, &deck](bool pressed) {
@@ -105,6 +115,10 @@ DjTools::DjTools(UserSettingsPointer pConfig, PlayerManager* pPlayerManager, QOb
                 deck.pPhrase->set(deck.pPhrase->toBool() ? 0 : 1);
             }
         });
+
+        deck.pEffectFull = std::make_unique<ControlObject>(
+                ConfigKey(kGroup, QStringLiteral("fx_full%1").arg(i + 1)));
+        deck.pEffectFull->setReadOnly();
 
         // 3 manopole dell'equalizzatore: voce, strumenti, ritmo. Al centro = originale
         deck.pStemEq = std::make_unique<ControlPushButton>(
@@ -155,6 +169,7 @@ DjTools::DjTools(UserSettingsPointer pConfig, PlayerManager* pPlayerManager, QOb
         for (const auto& pDeck : m_decks) {
             if (pDeck->pPlayer) {
                 updateSpin(*pDeck);
+                updateEffect(*pDeck);
                 updatePhrase(*pDeck);
                 updateSlice(*pDeck);
                 if (pDeck->pStemEq->toBool() && value(*pDeck, "stems_state") != 3) {
@@ -317,32 +332,123 @@ void DjTools::playNote(Deck& deck, int semitones) {
     trigger(deck, value(deck, "hotcue_1_status") > 0 ? "hotcue_1_gotoandplay" : "cue_gotoandplay");
 }
 
-void DjTools::startSpin(Deck& deck, Spin spin) {
+void DjTools::startSpin(Deck& deck, Spin spin, double seconds, double strength) {
     if (!deck.pPlayer || !deck.pPlay->toBool() || deck.spin != Spin::None) {
         return;
     }
     deck.spin = spin;
-    deck.spinFrom = value(deck, "rate_ratio");
+    deck.spinSeconds = std::max(0.1, seconds);
+    deck.spinCurve = spin == Spin::Brake ? strength : 1.7;
+    deck.spinFrom = spin == Spin::Back ? -strength : value(deck, "rate_ratio");
     deck.spinTime.start();
-    set(deck, "scratch2", spin == Spin::Back ? -10 : deck.spinFrom);
+    set(deck, "scratch2", deck.spinFrom);
     set(deck, "scratch2_enable", 1);
+}
+
+void DjTools::stopSpin(Deck& deck, bool stopTrack) {
+    deck.spin = Spin::None;
+    if (stopTrack) {
+        set(deck, "scratch2", 0);
+        deck.pPlay->set(0);
+    }
+    set(deck, "scratch2_enable", 0);
 }
 
 void DjTools::updateSpin(Deck& deck) {
     if (deck.spin == Spin::None) {
         return;
     }
-    const double seconds = deck.spinTime.nsecsElapsed() / 1e9;
-    const bool back = deck.spin == Spin::Back;
-    const double done = seconds / (back ? kSpinBackSeconds : kBrakeSeconds);
-    if (done < 1 && deck.pPlay->toBool()) {
-        set(deck, "scratch2", back ? -10 * std::pow(1 - done, 1.7) : deck.spinFrom * (1 - done));
+    const double done = deck.spinTime.nsecsElapsed() / 1e9 / deck.spinSeconds;
+    if (!deck.pPlay->toBool()) {
+        stopSpin(deck, true);
+    } else if (done >= 1) {
+        stopSpin(deck, true);
+    } else if (deck.spin == Spin::Back) {
+        set(deck, "scratch2", deck.spinFrom * std::pow(1 - done, deck.spinCurve));
+    } else {
+        set(deck, "scratch2", deck.spinFrom * (1 - std::pow(done, deck.spinCurve)));
+    }
+}
+
+// ------------------------------------------------------- effetto di ogni deck
+
+double DjTools::effectValue(const Deck& deck, const char* name) const {
+    return ControlObject::get(ConfigKey(
+            QStringLiteral("[EffectRack1_EffectUnit%1_Effect1]").arg(deck.number), QString::fromLatin1(name)));
+}
+
+void DjTools::setEffect(Deck& deck, bool on) {
+    ControlObject::set(ConfigKey(QStringLiteral("[EffectRack1_EffectUnit%1]").arg(deck.number),
+                               QStringLiteral("group_%1_enable").arg(deck.group)),
+            on ? 1 : 0);
+    deck.effectOn = on;
+}
+
+void DjTools::updateEffect(Deck& deck) {
+    const auto pChain = m_pEffectsManager->getStandardEffectChain(deck.number - 1);
+    const auto pSlot = pChain ? pChain->getEffectSlot(0) : nullptr;
+    const auto pManifest = pSlot ? pSlot->getManifest() : nullptr;
+    const QString id = pManifest ? pManifest->id() : QString();
+    if (id != deck.effectId) {
+        deck.effectId = id;
+        deck.pEffectFull->forceSet(!id.isEmpty() && replacesTrack(id) ? 1 : 0);
+        if (deck.effectOn && isDeckAction(id)) {
+            setEffect(deck, false); // scorrendo l'elenco non deve partire un freno da solo
+        }
+        if (deck.spin != Spin::None) {
+            stopSpin(deck, false);
+        }
+        deck.effectBeats = 0;
+    }
+    const bool on = ControlObject::toBool(
+            ConfigKey(QStringLiteral("[EffectRack1_EffectUnit%1]").arg(deck.number),
+                    QStringLiteral("group_%1_enable").arg(deck.group)));
+    const bool started = on && !deck.effectOn;
+    const bool ended = !on && deck.effectOn;
+    deck.effectOn = on;
+    const double bpm = value(deck, "bpm");
+    const double beatSeconds = bpm > 0 ? 60 / bpm : 0.5;
+    const double passed = deck.effectTime.isValid() ? deck.effectTime.restart() / 1000.0 : 0;
+    if (!deck.effectTime.isValid()) {
+        deck.effectTime.start();
+    }
+
+    if (isDeckAction(id)) {
+        if (started) {
+            startSpin(deck,
+                    id == BrakeEffect::getId() ? Spin::Brake : Spin::Back,
+                    effectValue(deck, "parameter1") * beatSeconds,
+                    effectValue(deck, "parameter2"));
+        } else if (ended && deck.spin != Spin::None) {
+            stopSpin(deck, false); // spento a metà: il brano riprende
+        }
+        if (on && deck.spin == Spin::None) {
+            setEffect(deck, false);
+        }
         return;
     }
-    deck.spin = Spin::None;
-    set(deck, "scratch2", 0);
-    deck.pPlay->set(0);
-    set(deck, "scratch2_enable", 0);
+
+    if (!on || !deck.pPlay->toBool()) {
+        if (on && deck.effectBeats < 0) {
+            setEffect(deck, false); // il brano si è fermato alla fine dell'effetto
+        }
+        deck.effectBeats = 0;
+        return;
+    }
+    deck.effectBeats = started ? 0 : deck.effectBeats + passed / beatSeconds;
+    double length = 0;
+    if (id == EchoOutEffect::getId()) {
+        if (effectValue(deck, "button_parameter1") > 0 && effectValue(deck, "button_parameter2") > 0) {
+            const double beats = std::max(0.25, std::round(effectValue(deck, "parameter1") * 4) / 4);
+            length = beats * (std::round(effectValue(deck, "parameter2")) + 1);
+        }
+    } else if (id == TimedFilterEffect::getId() && effectValue(deck, "button_parameter3") > 0) {
+        length = std::round(effectValue(deck, "parameter1"));
+    }
+    if (length > 0 && deck.effectBeats >= length + 0.1) {
+        deck.effectBeats = -1;
+        deck.pPlay->set(0);
+    }
 }
 
 // -------------------------------------------------------- partenza sulla frase
@@ -511,18 +617,16 @@ void DjTools::capture(Deck& deck) {
 // --------------------------------------------------------------- automatismi
 
 void DjTools::trackLoaded(Deck& deck) {
-    deck.spin = Spin::None;
+    if (deck.spin != Spin::None) {
+        stopSpin(deck, false);
+    }
     deck.slicePad = -1;
     applyStemEq(deck);
     if (deck.pPlay->toBool()) {
         return; // stesso brano ricaricato con gli stem, o brano già partito
     }
     if (option("auto_fx")) {
-        for (int unit = 1; unit <= 3; ++unit) {
-            ControlObject::set(ConfigKey(QStringLiteral("[EffectRack1_EffectUnit%1]").arg(unit),
-                                       QStringLiteral("group_%1_enable").arg(deck.group)),
-                    0);
-        }
+        setEffect(deck, false);
     }
     if (option("auto_cue")) {
         for (const auto& pOther : m_decks) {

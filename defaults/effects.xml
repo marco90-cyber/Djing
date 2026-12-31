@@ -47,6 +47,13 @@
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>
        </Parameter>
+       <Parameter>
+        <Id>stop</Id>
+        <Value>1</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
       </Parameters>
      </Effect>
      <Effect />
@@ -60,48 +67,48 @@
     <SuperParameterValue>0.5</SuperParameterValue>
     <Effects>
      <Effect>
-      <MetaParameterValue>0.5</MetaParameterValue>
-      <Id>org.mixxx.effects.flanger</Id>
+      <MetaParameterValue>0.2</MetaParameterValue>
+      <Id>org.djing.effects.echoout</Id>
       <BackendType>Built-In</BackendType>
       <Parameters>
        <Parameter>
-        <Id>speed</Id>
+        <Id>beats</Id>
+        <Value>1</Value>
+        <LinkType>LINKED</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>repeats</Id>
         <Value>8</Value>
         <LinkType>NONE</LinkType>
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>
        </Parameter>
        <Parameter>
-        <Id>width</Id>
-        <Value>6.39</Value>
-        <LinkType>NONE</LinkType>
-        <LinkInversion>0</LinkInversion>
-        <Hidden>0</Hidden>
-       </Parameter>
-       <Parameter>
-        <Id>manual</Id>
-        <Value>6.61</Value>
-        <LinkType>NONE</LinkType>
-        <LinkInversion>0</LinkInversion>
-        <Hidden>0</Hidden>
-       </Parameter>
-       <Parameter>
-        <Id>regen</Id>
-        <Value>0.25</Value>
-        <LinkType>NONE</LinkType>
-        <LinkInversion>0</LinkInversion>
-        <Hidden>0</Hidden>
-       </Parameter>
-       <Parameter>
-        <Id>mix</Id>
+        <Id>filter</Id>
         <Value>0.5</Value>
-        <LinkType>LINKED</LinkType>
+        <LinkType>NONE</LinkType>
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>
        </Parameter>
        <Parameter>
-        <Id>triplet</Id>
-        <Value>0</Value>
+        <Id>volume</Id>
+        <Value>1</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>mute</Id>
+        <Value>1</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>stop</Id>
+        <Value>1</Value>
         <LinkType>NONE</LinkType>
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>
@@ -119,28 +126,49 @@
     <SuperParameterValue>0.5</SuperParameterValue>
     <Effects>
      <Effect>
-      <MetaParameterValue>0.5</MetaParameterValue>
-      <Id>org.mixxx.effects.filter</Id>
+      <MetaParameterValue>0.2</MetaParameterValue>
+      <Id>org.djing.effects.echoout</Id>
       <BackendType>Built-In</BackendType>
       <Parameters>
        <Parameter>
-        <Id>lpf</Id>
-        <Value>13</Value>
-        <LinkType>LINKED_LEFT</LinkType>
+        <Id>beats</Id>
+        <Value>1</Value>
+        <LinkType>LINKED</LinkType>
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>
        </Parameter>
        <Parameter>
-        <Id>q</Id>
-        <Value>0.707107</Value>
+        <Id>repeats</Id>
+        <Value>8</Value>
         <LinkType>NONE</LinkType>
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>
        </Parameter>
        <Parameter>
-        <Id>hpf</Id>
-        <Value>13</Value>
-        <LinkType>LINKED_RIGHT</LinkType>
+        <Id>filter</Id>
+        <Value>0.5</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>volume</Id>
+        <Value>1</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>mute</Id>
+        <Value>1</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>stop</Id>
+        <Value>1</Value>
+        <LinkType>NONE</LinkType>
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>
        </Parameter>
@@ -156,7 +184,55 @@
     <MixMode>DRY/WET</MixMode>
     <SuperParameterValue>0.5</SuperParameterValue>
     <Effects>
-     <Effect />
+     <Effect>
+      <MetaParameterValue>0.2</MetaParameterValue>
+      <Id>org.djing.effects.echoout</Id>
+      <BackendType>Built-In</BackendType>
+      <Parameters>
+       <Parameter>
+        <Id>beats</Id>
+        <Value>1</Value>
+        <LinkType>LINKED</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>repeats</Id>
+        <Value>8</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>filter</Id>
+        <Value>0.5</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>volume</Id>
+        <Value>1</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>mute</Id>
+        <Value>1</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>stop</Id>
+        <Value>1</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+      </Parameters>
+     </Effect>
      <Effect />
      <Effect />
      <Effect />

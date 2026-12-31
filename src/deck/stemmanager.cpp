@@ -218,12 +218,12 @@ StemManager::StemManager(UserSettingsPointer pConfig,
         m_decks.push_back(std::move(pDeck));
     }
     // parametri degli effetti: una riga sola, dell'effetto scelto per ultimo
-    for (int unit = 0; unit < 3; ++unit) {
+    for (int unit = 0; unit < 4; ++unit) {
         auto pPanel = std::make_unique<ControlPushButton>(ConfigKey(QStringLiteral("[Djing]"),
                 QStringLiteral("fx_params%1").arg(unit + 1)));
         pPanel->setButtonMode(mixxx::control::ButtonMode::Toggle);
         connect(pPanel.get(), &ControlObject::valueChanged, this, [this, unit](double value) {
-            for (int other = 0; value > 0 && other < 3; ++other) {
+            for (int other = 0; value > 0 && other < 4; ++other) {
                 if (other != unit) {
                     m_effectPanels[other]->set(0);
                 }
