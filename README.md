@@ -19,9 +19,11 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - Muti, solo voce, senza voce, solo batteria, effetti su un solo stem, equalizzatore che regola voce, strumenti e ritmo
 
 **Effetti e campioni**
-- 3 effetti assegnabili a ogni deck, a uno stem o al master, scelti dal menu o con le frecce, con tutte le regolazioni a vista
-- Effetti a tempo di Djing: Echo Out, Filtro a tempo, Griglia, Pompa, Salita, Freno
-- 8 campioni; CATTURA ci mette il loop o le ultime battute del deck
+- Un effetto per ogni deck (A, B, C, D), anche su un solo stem, scelto dal menu o con le frecce, con tutte le regolazioni a vista
+- L'effetto prende il posto del brano: sotto non resta il suono pulito
+- Freno e Giro indietro fermano davvero il deck; Echo Out e Filtro a tempo possono farlo alla fine
+- Effetti a tempo di Djing: Echo Out, Freno, Giro indietro, Filtro a tempo, Griglia, Pompa, Salita
+- 8 campioni, da accendere in IMPOSTAZIONI; CATTURA ci mette il loop o le ultime battute del deck
 
 **Libreria e aiuti**
 - ADATTI: i brani della libreria con un punteggio da 0 a 100 e il motivo, in base a tonalità, BPM e brani già suonati
@@ -52,7 +54,7 @@ Le scelte che si fanno una volta sola sono nel pannello **Impostazioni** della c
 
 1. Copia `skin/Djing` in `%LOCALAPPDATA%\Mixxx\skins` e i file di `controllers` in `%LOCALAPPDATA%\Mixxx\controllers`.
 2. In Mixxx apri Preferenze > Interfaccia e scegli la skin Djing.
-3. Nei tre riquadri in alto scegli gli effetti: Echo, Flanger e Filter. In Djing sono già pronti.
+3. Nei riquadri in alto scegli l'effetto di ogni deck. In Djing sono già pronti.
 
 ## Nuova versione
 

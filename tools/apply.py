@@ -297,6 +297,8 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
 
     // Start buffer processing after all EngineContols are up to date
 """),
+          # uscendo da un roll proprio a fine giro la lettura e' gia' tornata indietro: il salto serve comunque
+          ("    if (position != m_playPos) {\n        if (kLogger", "    if (position != m_playPos || (!paused && (seekType & SEEK_EXACT))) {\n        if (kLogger"),
           ("    m_iTrackLoading = 0;\n    m_pChannelToCloneFrom = nullptr;\n\n    // Loading of a new track failed.",
            "    m_iTrackLoading = 0;\n    m_djingResume = 0;\n    m_pChannelToCloneFrom = nullptr;\n\n    // Loading of a new track failed."),
           ("        m_bPlayAfterLoading = play;\n", """        m_bPlayAfterLoading = play;
