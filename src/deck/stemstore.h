@@ -18,6 +18,9 @@ enum Quality { None = 0,
 void setFolder(const QString& folder);
 QString folder();
 
+/// Riconosce il brano dal contenuto: non cambia se lo sposti o lo rinomini.
+QString trackKey(const QString& trackFile);
+
 /// Se spento, gli stem salvati si usano solo quando li chiede il DJ.
 void setUseOnLoad(bool enabled);
 

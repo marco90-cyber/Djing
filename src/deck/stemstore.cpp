@@ -92,6 +92,10 @@ void setUseOnLoad(bool enabled) {
     s_useOnLoad = enabled;
 }
 
+QString trackKey(const QString& trackFile) {
+    return contentKey(trackFile);
+}
+
 QString targetFile(const QString& trackFile, Quality quality) {
     const QString key = contentKey(trackFile);
     if (key.isEmpty()) {

@@ -144,6 +144,7 @@ def deck(n):
              f"<Handle scalemode=\"STRETCH_ASPECT\">img/phase_mark.svg</Handle><Horizontal>true</Horizontal>"
              f"{conn(g + ',beat_offset', '<ConnectValueFromWidget>false</ConnectValueFromWidget>')}</SliderComposed>"], name="Row", size="40me,23f",
             extra=visible(f"{g},beat_offset_state")),
+        *([two([box([f"<DjingNextPart><Group>{g}</Group><Size>76f,23f</Size></DjingNextPart>"], size="76f,23f", extra=visible(f"{g},parts_ready"))], view="[Djing],parts", size="76f,23f")] if n < 3 else []),
         spacer(),
         label("SALTA", "Tiny", "38f,23f"), button("‹", f"{g},beatjump_backward", "Key", "28f,23f", False, "beatjump_backward"),
         f"<BeatSpinBox><TooltipId>beatjump_size</TooltipId><ObjectName>Spin</ObjectName><Size>40f,23f</Size><Value>{g},beatjump_size</Value></BeatSpinBox>",
@@ -166,6 +167,9 @@ def deck(n):
                 f"<PlayedOverlayColor>#99050607</PlayedOverlayColor>{signal(c)}<PlayPosColor>#ffffff</PlayPosColor>{marks(c, False)}"
                 f"{conn(g + ',playposition', '<EmitOnDownPress>false</EmitOnDownPress>')}</Overview>",
                 button("KEY", f"{g},keylock", "Pink", "42f,23f", tip="keylock")], name="Row", size="1me,23f", view="[Djing],overview")
+    # le parti del brano, sotto l'onda intera e larghe uguale
+    parts = two([box([f"<DjingParts><Group>{g}</Group><Size>1me,14f</Size></DjingParts>", spacer("42f,14f")], name="Row", size="1me,14f",
+                     extra=visible("[Djing],parts"))], size="1me,14f", view="[Djing],overview")
     trans = box([
         box([button("", f"{g},play", "Play", "58f,29f", hint="Play e pausa. Tasto destro: parte sulla prossima frase dell'altro deck",
                     display=f"{g},play_indicator", icons=["play.svg", "pause.svg"],
@@ -254,13 +258,13 @@ def deck(n):
     other = n + 2
     drop = two([label(LET[other] if n < 3 else "", f"Tag{LET[other] if n < 3 else L}", "20f,18f"), label("vuoto, apri per usare 4 deck", "Soft", "190f,20f"),
                 button(f"Apri {LET[other] if n < 3 else ''}", "[Skin],show_4decks", "Key", "64f,19f")], name="Drop", size="1me,26f", view="[Djing],drop")
-    body = [head, syncs, wave, over, trans, tab_row, stack, drop]
+    body = [head, syncs, wave, over, parts, trans, tab_row, stack, drop]
     inner = "".join(body)
     vis = visible("[Skin],show_4decks") if n > 2 else ""
-    return (f"<TrackWidgetGroup><ObjectName>Deck</ObjectName><Group>{g}</Group><Size>430me,120me</Size><Layout>vertical</Layout>"
+    return (f"<TrackWidgetGroup><ObjectName>Deck</ObjectName><Group>{g}</Group><Size>430i,120me</Size><Layout>vertical</Layout>"
             f"<Children>{inner}</Children></TrackWidgetGroup>") if n < 3 else box([
         f"<TrackWidgetGroup><ObjectName>DeckIn</ObjectName><Group>{g}</Group><Size>420me,110me</Size><Layout>vertical</Layout>"
-        f"<Children>{inner}</Children></TrackWidgetGroup>"], "vertical", "Deck", "430me,120me", vis)
+        f"<Children>{inner}</Children></TrackWidgetGroup>"], "vertical", "Deck", "430i,120me", vis)
 
 
 def channel(n):
@@ -334,7 +338,7 @@ def settings():
                              ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads")]),
         ("MIXER", "SetD", [None, ("Inverti A e B", "crossfader al contrario", "[Mixer Profile],xFaderReverse"),
                            ("Cuffia divisa", "preascolto | master", "[Master],headSplit"), ("Effetti", "barra in alto", "[Skin],show_effectrack")]),
-        ("VISTA", "SetC", [("Campioni", "8 pad in alto", "[Djing],samples"), ("Panoramica", "brano intero", "[Djing],overview"),
+        ("VISTA", "SetC", [("Campioni", "8 pad in alto", "[Djing],samples"), ("Panoramica", "brano intero", "[Djing],overview"), ("Parti", "intro, salita, drop, break", "[Djing],parts"),
                            ("Onde affiancate", "A sopra B", "[Djing],parallel"), ("Piatti", "scratch col mouse", "[Djing],platters")])]
     body = box([box([label(t, o, "150me,20f"), *[row(*x) if x else pair("Crossfader", "[Mixer Profile],xFaderCurve") for x in rows], spacer("1me,1me")], "vertical", "SetCol", "220me,1me") for t, o, rows in cols],
                name="Wide", size="1me,1me")
@@ -423,7 +427,7 @@ def main():
              f"<Children>{upper}{box([lib, settings()], size='1me,128me')}</Children></Splitter>")
     attrs = {"[App],num_decks": 4, "[App],num_samplers": 8, "[App],num_preview_decks": 1,
              "[Skin],show_maximized_library": 0, "[Skin],show_settings": 0, "[Controls],ShowDurationRemaining": 1}
-    keep = {"[Skin],show_4decks": 0, "[Skin],show_effectrack": 1, **{f"[Djing],{k}": 1 for k in ("covers", "titles", "sync_row", "overview", "pads", "samples")}, "[Djing],vinyl": 1, "[Djing],platters": 0, "[Djing],more_pads": 0, "[Djing],drop": 0, "[Djing],parallel": 0}
+    keep = {"[Skin],show_4decks": 0, "[Skin],show_effectrack": 1, **{f"[Djing],{k}": 1 for k in ("covers", "titles", "sync_row", "overview", "parts", "pads", "samples")}, "[Djing],vinyl": 1, "[Djing],platters": 0, "[Djing],more_pads": 0, "[Djing],drop": 0, "[Djing],parallel": 0}
     attrs |= {f"[EffectRack1_EffectUnit{u}],group_[{t}]_enable": 0 for u in range(1, 5)
               for t in ("Channel1", "Channel2", "Channel3", "Channel4", "Master", "MasterOutput", "BusLeft", "BusCenter", "BusRight", "BusTalkover")}
     attrs |= {f"[EffectRack1_EffectUnit{u}_Effect1],enabled": 1 for u in (1, 2, 3)}

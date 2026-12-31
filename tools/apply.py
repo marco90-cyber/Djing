@@ -49,7 +49,7 @@ def deck_features(src):
     for name in ("effects", "stems", "deck"):
         shutil.copytree(ROOT / "src" / name, src / "src/djing" / name, dirs_exist_ok=True)
     sources = "".join(f"  src/djing/{f}.cpp\n" for f in (
-        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview"))
+        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview"))
     helper = """
 # Separatore di stem: programma a parte, cosi' un problema della GPU non ferma la musica
 set(DJING_ORT_DIR "" CACHE PATH "Cartella di ONNX Runtime (include e lib)")
@@ -235,15 +235,15 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
     # gestore: vive quanto i deck
     patch(src, "src/coreservices.h",
           ("    std::shared_ptr<PlayerManager> m_pPlayerManager;\n",
-           "    std::shared_ptr<PlayerManager> m_pPlayerManager;\n    std::unique_ptr<djing::StemManager> m_pDjingStems;\n    std::unique_ptr<djing::DjTools> m_pDjingTools;\n"),
-          ("class PlayerManager;\n", "class PlayerManager;\nnamespace djing {\nclass DjTools;\nclass StemManager;\n}\n"))
+           "    std::shared_ptr<PlayerManager> m_pPlayerManager;\n    std::unique_ptr<djing::StemManager> m_pDjingStems;\n    std::unique_ptr<djing::DjTools> m_pDjingTools;\n    std::unique_ptr<djing::PartsManager> m_pDjingParts;\n"),
+          ("class PlayerManager;\n", "class PlayerManager;\nnamespace djing {\nclass DjTools;\nclass PartsManager;\nclass StemManager;\n}\n"))
     patch(src, "src/coreservices.cpp",
-          ('#include "coreservices.h"\n', '#include "coreservices.h"\n\n#include "djing/deck/djtools.h"\n#include "djing/deck/stemmanager.h"\n'),
+          ('#include "coreservices.h"\n', '#include "coreservices.h"\n\n#include "djing/deck/djtools.h"\n#include "djing/deck/partsview.h"\n#include "djing/deck/stemmanager.h"\n'),
           ("    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n",
            "    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n    m_pDjingStems = std::make_unique<djing::StemManager>(\n"
            "            pConfig, m_pPlayerManager.get());\n"
-           "    m_pDjingTools = std::make_unique<djing::DjTools>(pConfig, m_pPlayerManager.get());\n"),
-          ("    // Stop all pending library operations\n", "    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
+           "    m_pDjingTools = std::make_unique<djing::DjTools>(pConfig, m_pPlayerManager.get());\n    m_pDjingParts = std::make_unique<djing::PartsManager>(pConfig, m_pPlayerManager.get());\n"),
+          ("    // Stop all pending library operations\n", "    m_pDjingParts.reset();\n    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
 
     # pagina delle impostazioni
     for theme in ("light", "dark"):
@@ -253,11 +253,19 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
               (f"        <file>images/preferences/{theme}/ic_preferences_effects.svg</file>\n",
                "".join(f"        <file>images/preferences/{theme}/ic_preferences_{k}.svg</file>\n" for k in ("effects", "stems", "helpers"))))
     patch(src, "src/skin/legacy/legacyskinparser.cpp",
-          ('#include "skin/legacy/legacyskinparser.h"\n', '#include "skin/legacy/legacyskinparser.h"\n\n#include "djing/deck/matchesview.h"\n'),
+          ('#include "skin/legacy/legacyskinparser.h"\n', '#include "skin/legacy/legacyskinparser.h"\n\n#include "djing/deck/matchesview.h"\n#include "djing/deck/partsview.h"\n'),
           ('    } else if (nodeName == "Key") {\n', """    } else if (nodeName == "DjingMatches") {
         auto* pMatches = new djing::MatchesView(m_pParent, m_pLibrary, m_pPlayerManager);
         commonWidgetSetup(node, pMatches);
         result = wrapWidget(pMatches);
+    } else if (nodeName == "DjingParts") {
+        auto* pParts = new djing::PartsView(m_pParent, m_pContext->selectString(node, "Group"));
+        commonWidgetSetup(node, pParts);
+        result = wrapWidget(pParts);
+    } else if (nodeName == "DjingNextPart") {
+        auto* pNext = new djing::NextPartView(m_pParent, m_pContext->selectString(node, "Group"));
+        commonWidgetSetup(node, pNext);
+        result = wrapWidget(pNext);
     } else if (nodeName == "Key") {
 """))
     patch(src, "src/preferences/dialog/dlgpreferences.cpp",

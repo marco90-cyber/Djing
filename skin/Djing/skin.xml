@@ -63,6 +63,7 @@
    <attribute persist="true" config_key="[Djing],titles">1</attribute>
    <attribute persist="true" config_key="[Djing],sync_row">1</attribute>
    <attribute persist="true" config_key="[Djing],overview">1</attribute>
+   <attribute persist="true" config_key="[Djing],parts">1</attribute>
    <attribute persist="true" config_key="[Djing],pads">1</attribute>
    <attribute persist="true" config_key="[Djing],samples">1</attribute>
    <attribute persist="true" config_key="[Djing],vinyl">1</attribute>
@@ -3192,7 +3193,7 @@
           <TrackWidgetGroup>
            <ObjectName>Deck</ObjectName>
            <Group>[Channel1]</Group>
-           <Size>430me,120me</Size>
+           <Size>430i,120me</Size>
            <Layout>vertical</Layout>
            <Children>
             <WidgetGroup>
@@ -3431,6 +3432,43 @@
                </Children>
                <Connection>
                 <ConfigKey>[Channel1],beat_offset_state</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+              <WidgetGroup>
+               <SizePolicy>me,min</SizePolicy>
+               <Layout>horizontal</Layout>
+               <Children>
+                <WidgetGroup>
+                 <Size>76f,23f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <WidgetGroup>
+                   <Size>76f,23f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <DjingNextPart>
+                     <Group>[Channel1]</Group>
+                     <Size>76f,23f</Size>
+                    </DjingNextPart>
+                   </Children>
+                   <Connection>
+                    <ConfigKey>[Channel1],parts_ready</ConfigKey>
+                    <BindProperty>visible</BindProperty>
+                   </Connection>
+                  </WidgetGroup>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Djing],parts</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
+               </Children>
+               <Connection>
+                <ConfigKey>[Skin],show_4decks</ConfigKey>
+                <Transform>
+                 <Not/>
+                </Transform>
                 <BindProperty>visible</BindProperty>
                </Connection>
               </WidgetGroup>
@@ -3692,6 +3730,49 @@
                   <ButtonState>LeftButton</ButtonState>
                  </Connection>
                 </PushButton>
+               </Children>
+               <Connection>
+                <ConfigKey>[Djing],overview</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+             </Children>
+             <Connection>
+              <ConfigKey>[Skin],show_4decks</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
+             <SizePolicy>me,min</SizePolicy>
+             <Layout>horizontal</Layout>
+             <Children>
+              <WidgetGroup>
+               <Size>1me,14f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <WidgetGroup>
+                 <ObjectName>Row</ObjectName>
+                 <Size>1me,14f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <DjingParts>
+                   <Group>[Channel1]</Group>
+                   <Size>1me,14f</Size>
+                  </DjingParts>
+                  <WidgetGroup>
+                   <Size>42f,14f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children/>
+                  </WidgetGroup>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Djing],parts</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
                </Children>
                <Connection>
                 <ConfigKey>[Djing],overview</ConfigKey>
@@ -6049,7 +6130,7 @@ BATT.</Text>
           </TrackWidgetGroup>
           <WidgetGroup>
            <ObjectName>Deck</ObjectName>
-           <Size>430me,120me</Size>
+           <Size>430i,120me</Size>
            <Layout>vertical</Layout>
            <Children>
             <TrackWidgetGroup>
@@ -9197,7 +9278,7 @@ BATT.</Text>
           <TrackWidgetGroup>
            <ObjectName>Deck</ObjectName>
            <Group>[Channel2]</Group>
-           <Size>430me,120me</Size>
+           <Size>430i,120me</Size>
            <Layout>vertical</Layout>
            <Children>
             <WidgetGroup>
@@ -9436,6 +9517,43 @@ BATT.</Text>
                </Children>
                <Connection>
                 <ConfigKey>[Channel2],beat_offset_state</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+              <WidgetGroup>
+               <SizePolicy>me,min</SizePolicy>
+               <Layout>horizontal</Layout>
+               <Children>
+                <WidgetGroup>
+                 <Size>76f,23f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <WidgetGroup>
+                   <Size>76f,23f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <DjingNextPart>
+                     <Group>[Channel2]</Group>
+                     <Size>76f,23f</Size>
+                    </DjingNextPart>
+                   </Children>
+                   <Connection>
+                    <ConfigKey>[Channel2],parts_ready</ConfigKey>
+                    <BindProperty>visible</BindProperty>
+                   </Connection>
+                  </WidgetGroup>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Djing],parts</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
+               </Children>
+               <Connection>
+                <ConfigKey>[Skin],show_4decks</ConfigKey>
+                <Transform>
+                 <Not/>
+                </Transform>
                 <BindProperty>visible</BindProperty>
                </Connection>
               </WidgetGroup>
@@ -9697,6 +9815,49 @@ BATT.</Text>
                   <ButtonState>LeftButton</ButtonState>
                  </Connection>
                 </PushButton>
+               </Children>
+               <Connection>
+                <ConfigKey>[Djing],overview</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+             </Children>
+             <Connection>
+              <ConfigKey>[Skin],show_4decks</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
+             <SizePolicy>me,min</SizePolicy>
+             <Layout>horizontal</Layout>
+             <Children>
+              <WidgetGroup>
+               <Size>1me,14f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <WidgetGroup>
+                 <ObjectName>Row</ObjectName>
+                 <Size>1me,14f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <DjingParts>
+                   <Group>[Channel2]</Group>
+                   <Size>1me,14f</Size>
+                  </DjingParts>
+                  <WidgetGroup>
+                   <Size>42f,14f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children/>
+                  </WidgetGroup>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Djing],parts</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
                </Children>
                <Connection>
                 <ConfigKey>[Djing],overview</ConfigKey>
@@ -12054,7 +12215,7 @@ BATT.</Text>
           </TrackWidgetGroup>
           <WidgetGroup>
            <ObjectName>Deck</ObjectName>
-           <Size>430me,120me</Size>
+           <Size>430i,120me</Size>
            <Layout>vertical</Layout>
            <Children>
             <TrackWidgetGroup>
@@ -13564,6 +13725,46 @@ BATT.</Text>
                </State>
                <Connection>
                 <ConfigKey>[Djing],overview</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Parti</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>intro, salita, drop, break</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],parts</ConfigKey>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>

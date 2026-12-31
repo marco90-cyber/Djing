@@ -134,12 +134,12 @@ StemManager::StemManager(UserSettingsPointer pConfig,
     // pannello dei brani adatti: 0 chiuso, altrimenti il numero del deck
     m_pMatches = std::make_unique<ControlObject>(ConfigKey(QStringLiteral("[Djing]"), QStringLiteral("matches")));
     connect(m_pMatches.get(), &ControlObject::valueChanged, this, [this] { showMatches(); });
-    if (m_pConfig->getValue(key("defaults"), 0) < 1) {
+    if (m_pConfig->getValue(key("defaults"), 0) < 2) {
         // battute che mancano al prossimo cue, scritte sulla forma d'onda
-        m_pConfig->setValue(key("defaults"), 1);
+        m_pConfig->setValue(key("defaults"), 2);
         const QString waveform = QStringLiteral("[Waveform]");
         m_pConfig->setValue(ConfigKey(waveform, QStringLiteral("UntilMarkShowBeats")), true);
-        m_pConfig->setValue(ConfigKey(waveform, QStringLiteral("UntilMarkAlign")), 0);
+        m_pConfig->setValue(ConfigKey(waveform, QStringLiteral("UntilMarkAlign")), 2); // in basso: in alto ci sono i nomi dei cue
         m_pConfig->setValue(ConfigKey(waveform, QStringLiteral("UntilMarkTextPointSize")), 14);
     }
     for (int i = 0; i < kDecks; ++i) {

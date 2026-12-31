@@ -11,6 +11,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - Hot cue, loop, loop roll, slicer, salti, slip, censura, reverse, giro indietro, freno, cambio e accordo del tono, cue 1 suonato in 8 note
 - Partenza automatica sulla prossima frase dell'altro deck (tasto destro su Play)
 - Conto alla rovescia in battute verso il prossimo cue
+- Intro, groove, salita, drop, break e finale riconosciuti da soli e colorati sotto l'onda intera, con le battute che mancano alla parte successiva
 
 **Stem**
 - Voce, batteria, basso e strumenti separati dal deck, con la scheda video (DirectML) o con il processore
@@ -34,13 +35,14 @@ Le scelte che si fanno una volta sola sono nel pannello **Impostazioni** della c
 - Clic su ALTI, MEDI o BASSI: toglie quella banda, un altro clic la rimette
 - Clic destro su una manopola o un fader: torna al valore di partenza
 - Clic destro su un campione: carica il brano selezionato, o lo svuota se è pieno
+- Clic su una parte del brano: salta lì. Clic destro: cambia nome, unisci, o metti un cue colorato su ogni parte
 - Doppio clic su un brano di ADATTI: lo carica nel deck libero
 - Il tempo rimanente diventa rosso quando il brano sta per finire
 
 ## Cosa contiene il progetto
 
 - `skin/Djing`: la console, generata da `tools/gen_skin.py`
-- `src`: tema e impostazioni, `effects` (effetti a tempo), `stems` (il programma `djing-stems`, con ONNX Runtime), `deck` (stem, slicer, brani adatti, automatismi)
+- `src`: tema e impostazioni, `effects` (effetti a tempo), `stems` (il programma `djing-stems`, con ONNX Runtime), `deck` (stem, slicer, parti del brano, brani adatti, automatismi)
 - `defaults`: effetti caricati al primo avvio
 - `controllers`: mappatura per Hercules DJControl AIR+
 - `tools/apply.py`: applica Djing al sorgente ufficiale di Mixxx indicato in `MIXXX_VERSION`
