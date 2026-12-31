@@ -7718,12 +7718,37 @@ BATT.</Text>
              <Size>76me,34f</Size>
              <Layout>horizontal</Layout>
              <Children>
-              <Label>
-               <ObjectName>Tiny</ObjectName>
-               <Size>40me,34f</Size>
-               <Text>FILTRO</Text>
-               <Alignment>center</Alignment>
-              </Label>
+              <PushButton>
+               <ObjectName>FilterFx</ObjectName>
+               <Tooltip>Effetto della manopola. Tocca per cambiarlo: filtro da solo, oppure con eco, riverbero, flanger o crush</Tooltip>
+               <Size>40me,20f</Size>
+               <NumberStates>5</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>FILTRO</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>ECO</Text>
+               </State>
+               <State>
+                <Number>2</Number>
+                <Text>RIVERB.</Text>
+               </State>
+               <State>
+                <Number>3</Number>
+                <Text>FLANGER</Text>
+               </State>
+               <State>
+                <Number>4</Number>
+                <Text>CRUSH</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel3],filter_fx</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
               <WidgetGroup>
                <ObjectName>Center</ObjectName>
                <Size>34f,34f</Size>
@@ -8268,12 +8293,37 @@ BATT.</Text>
              <Size>76me,34f</Size>
              <Layout>horizontal</Layout>
              <Children>
-              <Label>
-               <ObjectName>Tiny</ObjectName>
-               <Size>40me,34f</Size>
-               <Text>FILTRO</Text>
-               <Alignment>center</Alignment>
-              </Label>
+              <PushButton>
+               <ObjectName>FilterFx</ObjectName>
+               <Tooltip>Effetto della manopola. Tocca per cambiarlo: filtro da solo, oppure con eco, riverbero, flanger o crush</Tooltip>
+               <Size>40me,20f</Size>
+               <NumberStates>5</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>FILTRO</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>ECO</Text>
+               </State>
+               <State>
+                <Number>2</Number>
+                <Text>RIVERB.</Text>
+               </State>
+               <State>
+                <Number>3</Number>
+                <Text>FLANGER</Text>
+               </State>
+               <State>
+                <Number>4</Number>
+                <Text>CRUSH</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],filter_fx</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
               <WidgetGroup>
                <ObjectName>Center</ObjectName>
                <Size>34f,34f</Size>
@@ -8910,12 +8960,37 @@ BATT.</Text>
                 </KnobComposed>
                </Children>
               </WidgetGroup>
-              <Label>
-               <ObjectName>Tiny</ObjectName>
-               <Size>40me,34f</Size>
-               <Text>FILTRO</Text>
-               <Alignment>center</Alignment>
-              </Label>
+              <PushButton>
+               <ObjectName>FilterFx</ObjectName>
+               <Tooltip>Effetto della manopola. Tocca per cambiarlo: filtro da solo, oppure con eco, riverbero, flanger o crush</Tooltip>
+               <Size>40me,20f</Size>
+               <NumberStates>5</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>FILTRO</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>ECO</Text>
+               </State>
+               <State>
+                <Number>2</Number>
+                <Text>RIVERB.</Text>
+               </State>
+               <State>
+                <Number>3</Number>
+                <Text>FLANGER</Text>
+               </State>
+               <State>
+                <Number>4</Number>
+                <Text>CRUSH</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],filter_fx</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
              </Children>
             </WidgetGroup>
             <PushButton>
@@ -9456,12 +9531,37 @@ BATT.</Text>
                 </KnobComposed>
                </Children>
               </WidgetGroup>
-              <Label>
-               <ObjectName>Tiny</ObjectName>
-               <Size>40me,34f</Size>
-               <Text>FILTRO</Text>
-               <Alignment>center</Alignment>
-              </Label>
+              <PushButton>
+               <ObjectName>FilterFx</ObjectName>
+               <Tooltip>Effetto della manopola. Tocca per cambiarlo: filtro da solo, oppure con eco, riverbero, flanger o crush</Tooltip>
+               <Size>40me,20f</Size>
+               <NumberStates>5</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>FILTRO</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>ECO</Text>
+               </State>
+               <State>
+                <Number>2</Number>
+                <Text>RIVERB.</Text>
+               </State>
+               <State>
+                <Number>3</Number>
+                <Text>FLANGER</Text>
+               </State>
+               <State>
+                <Number>4</Number>
+                <Text>CRUSH</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel4],filter_fx</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
              </Children>
             </WidgetGroup>
             <PushButton>

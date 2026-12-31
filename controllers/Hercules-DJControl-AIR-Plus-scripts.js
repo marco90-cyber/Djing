@@ -90,6 +90,13 @@ AirPlus.init = function() {
     AirPlus.updateHeadLeds();
     AirPlus.connectSide(0);
     AirPlus.connectSide(1);
+    if (AirPlus.vinylLinked) { // funzioni di questo script che in Djing si danno a qualunque tasto
+        for (const side of [0, 1]) {
+            engine.makeConnection("[Djing]", `controller_switch${side + 1}`, (v) => { if (v > 0) { AirPlus.switchDeck(side); } });
+            engine.makeConnection("[Djing]", `controller_filter${side + 1}`, (v) => { if (v > 0) { AirPlus.switchFilter(side); } });
+        }
+        engine.makeConnection("[Djing]", "controller_air", (v) => { if (v > 0) { AirPlus.setAir(!AirPlus.air); } });
+    }
     engine.makeConnection("[Recording]", "status", (v) => AirPlus.light(0x41, v > 0));
     for (const cc of [0x04, 0x0A, 0x08, 0x0E]) { AirPlus.catchUp(cc); } // pitch e gain
     midi.sendShortMsg(0xB0, 0x7F, 0x7F); // chiede la posizione di fader e manopole
@@ -248,7 +255,11 @@ AirPlus.filterKey = function(side, value) {
         AirPlus.toggle(AirPlus.group[side], "keylock");
         return;
     }
+    AirPlus.switchFilter(side);
+};
+AirPlus.switchFilter = function(side) { // la manopola Gain diventa Filtro e viceversa
     AirPlus.knobFilter[side] = !AirPlus.knobFilter[side];
+    if (AirPlus.vinylLinked) { engine.setValue("[Djing]", `controller_filter_on${side + 1}`, AirPlus.knobFilter[side] ? 1 : 0); }
     AirPlus.light(AirPlus.led.filter[side], AirPlus.knobFilter[side]);
     AirPlus.catchUp(AirPlus.gainCc[side]);
 };
@@ -355,6 +366,7 @@ AirPlus.setAir = function(on) {
         AirPlus.airSaved = [];
     }
     AirPlus.air = on;
+    if (AirPlus.vinylLinked) { engine.setValue("[Djing]", "controller_air_on", on ? 1 : 0); }
     AirPlus.light(0x42, on);
 };
 AirPlus.chooseAir = function(mode, side) {

@@ -44,12 +44,36 @@ def rename_translations(path):
     path.write_bytes(bytes(out))
 
 
+def filter_presets(src):
+    """Effetti della manopola Filtro: al centro niente, girando filtro ed effetto insieme."""
+    folder = src / "res/effects/chains"
+    text = (folder / "Filter Echo.xml").read_text(encoding="utf-8")
+    head, rest = text.split("  <Effect>\n   <MetaParameterValue>0.5</MetaParameterValue>\n   <Id>org.mixxx.effects.echo</Id>", 1)
+    tail = rest.split("  </Effect>\n", 1)[1]
+    both = "LINKED_LEFT_RIGHT"
+    chains = {
+        "Filtro Eco": ("echo", [("delay_time", 0.5, "NONE", 0), ("feedback_amount", 0.6, "NONE", 0), ("pingpong_amount", 0, "NONE", 0),
+                                ("send_amount", 0, both, 0), ("quantize", 1, "NONE", 0), ("triplet", 0, "NONE", 0)]),
+        "Filtro Riverbero": ("reverb", [("decay", 0.6, "NONE", 0), ("bandwidth", 1, "NONE", 0), ("damping", 0, "NONE", 0), ("send_amount", 0, both, 0)]),
+        "Filtro Flanger": ("flanger", [("speed", 8, "NONE", 0), ("width", 5, "NONE", 0), ("manual", 6, "NONE", 0), ("regen", 0.4, "NONE", 0),
+                                       ("mix", 0, both, 0), ("triplet", 0, "NONE", 0)]),
+        "Filtro Crush": ("bitcrusher", [("bit_depth", 16, both, 1), ("downsample", 1, both, 1)]),
+    }
+    for name, (effect, parameters) in chains.items():
+        body = "".join(f"    <Parameter>\n     <Id>{k}</Id>\n     <Value>{v}</Value>\n     <LinkType>{link}</LinkType>\n"
+                       f"     <LinkInversion>{inverted}</LinkInversion>\n     <Hidden>0</Hidden>\n    </Parameter>\n" for k, v, link, inverted in parameters)
+        chain = (f"{head}  <Effect>\n   <MetaParameterValue>0.5</MetaParameterValue>\n   <Id>org.mixxx.effects.{effect}</Id>\n"
+                 f"   <BackendType>Built-In</BackendType>\n   <Parameters>\n{body}   </Parameters>\n  </Effect>\n{tail}")
+        (folder / f"{name}.xml").write_text(chain.replace("<Name>Filter Echo</Name>", f"<Name>{name}</Name>"), encoding="utf-8", newline="\n")
+
+
 def deck_features(src):
     """Effetti di Djing, stem calcolati dal deck, escursione della velocita', brani compatibili."""
+    filter_presets(src)
     for name in ("effects", "stems", "deck", "library", "controller"):
         shutil.copytree(ROOT / "src" / name, src / "src/djing" / name, dirs_exist_ok=True)
     sources = "".join(f"  src/djing/{f}.cpp\n" for f in (
-        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview", "library/foldersfeature", "controller/controllerwatch", "controller/keyassign", "controller/assignwindow"))
+        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview", "library/foldersfeature", "controller/controllerwatch", "controller/keyassign", "controller/assignwindow", "controller/catalog", "deck/deckextras"))
     helper = """
 # Separatore di stem: programma a parte, cosi' un problema della GPU non ferma la musica
 set(DJING_ORT_DIR "" CACHE PATH "Cartella di ONNX Runtime (include e lib)")
@@ -122,6 +146,16 @@ endif()
            "    QDomElement root = pDoc->documentElement();\n"
            "    XmlParse::addElement(*pDoc, root, QStringLiteral(\"DjingEffects\"), QStringLiteral(\"2\"));\n"))
 
+    # gli effetti della manopola Filtro arrivano anche a chi aggiorna
+    patch(src, "src/effects/presets/effectchainpresetmanager.cpp",
+          ("    savedPresetsDir.setFilter(QDir::Files | QDir::Readable);\n", """    for (const QString& name : {QStringLiteral("Filtro Eco"), QStringLiteral("Filtro Riverbero"), QStringLiteral("Filtro Flanger"), QStringLiteral("Filtro Crush")}) {
+        const QString file = kFolderDelimiter + name + kXmlFileExtension;
+        if (!QFile::exists(savedPresetsPath + file)) {
+            QFile::copy(m_pConfig->getResourcePath() + kEffectChainPresetDirectory + file, savedPresetsPath + file);
+        }
+    }
+    savedPresetsDir.setFilter(QDir::Files | QDir::Readable);
+"""))
     # un effetto per deck: chi viene da una versione precedente riparte da quelli nuovi
     patch(src, "src/effects/effectsmanager.cpp",
           ("    for (int i = 0; i < data.standardEffectChainPresets.size(); i++) {\n", """    if (doc.documentElement().firstChildElement(QStringLiteral("DjingEffects")).text() != QStringLiteral("2")) {
@@ -333,15 +367,15 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
     # gestore: vive quanto i deck
     patch(src, "src/coreservices.h",
           ("    std::shared_ptr<PlayerManager> m_pPlayerManager;\n",
-           "    std::shared_ptr<PlayerManager> m_pPlayerManager;\n    std::unique_ptr<djing::StemManager> m_pDjingStems;\n    std::unique_ptr<djing::DjTools> m_pDjingTools;\n    std::unique_ptr<djing::PartsManager> m_pDjingParts;\n    std::unique_ptr<djing::ControllerWatch> m_pDjingController;\n"),
-          ("class PlayerManager;\n", "class PlayerManager;\nnamespace djing {\nclass ControllerWatch;\nclass DjTools;\nclass PartsManager;\nclass StemManager;\n}\n"))
+           "    std::shared_ptr<PlayerManager> m_pPlayerManager;\n    std::unique_ptr<djing::StemManager> m_pDjingStems;\n    std::unique_ptr<djing::DjTools> m_pDjingTools;\n    std::unique_ptr<djing::DeckExtras> m_pDjingExtras;\n    std::unique_ptr<djing::PartsManager> m_pDjingParts;\n    std::unique_ptr<djing::ControllerWatch> m_pDjingController;\n"),
+          ("class PlayerManager;\n", "class PlayerManager;\nnamespace djing {\nclass ControllerWatch;\nclass DeckExtras;\nclass DjTools;\nclass PartsManager;\nclass StemManager;\n}\n"))
     patch(src, "src/coreservices.cpp",
-          ('#include "coreservices.h"\n', '#include "coreservices.h"\n\n#include "djing/controller/controllerwatch.h"\n#include "djing/deck/djtools.h"\n#include "djing/deck/partsview.h"\n#include "djing/deck/stemmanager.h"\n'),
+          ('#include "coreservices.h"\n', '#include "coreservices.h"\n\n#include "djing/controller/controllerwatch.h"\n#include "djing/deck/deckextras.h"\n#include "djing/deck/djtools.h"\n#include "djing/deck/partsview.h"\n#include "djing/deck/stemmanager.h"\n'),
           ("    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n",
            "    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n    m_pDjingStems = std::make_unique<djing::StemManager>(\n"
            "            pConfig, m_pPlayerManager.get());\n"
-           "    m_pDjingTools = std::make_unique<djing::DjTools>(\n            pConfig, m_pPlayerManager.get(), m_pEffectsManager.get());\n    m_pDjingParts = std::make_unique<djing::PartsManager>(pConfig, m_pPlayerManager.get());\n"),
-          ("    // Stop all pending library operations\n", "    m_pDjingController.reset();\n    m_pDjingParts.reset();\n    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
+           "    m_pDjingTools = std::make_unique<djing::DjTools>(\n            pConfig, m_pPlayerManager.get(), m_pEffectsManager.get());\n    m_pDjingExtras = std::make_unique<djing::DeckExtras>();\n    m_pDjingParts = std::make_unique<djing::PartsManager>(pConfig, m_pPlayerManager.get());\n"),
+          ("    // Stop all pending library operations\n", "    m_pDjingController.reset();\n    m_pDjingParts.reset();\n    m_pDjingExtras.reset();\n    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
 
     # pagina delle impostazioni
     for theme in ("light", "dark"):
@@ -495,7 +529,7 @@ int MidiController::close() {
 
     // Handles the engine
     bool result = Controller::applyMapping"""),
-          ("                processInputMapping(it.value(), status, control, value, timestamp);\n            }\n            return;\n        }\n    }\n", "                processInputMapping(it.value(), status, control, value, timestamp);\n            }\n            return;\n        }\n    } else if (m_pDjingKeys && m_pDjingKeys->receive(status, control, value)) {\n        return;\n    }\n"))
+          ("    MidiKey mappingKey(status, control);\n    triggerActivity();\n", "    if (!isLearning() && m_pDjingKeys && m_pDjingKeys->receive(status, control, value)) {\n        triggerActivity();\n        return;\n    }\n    MidiKey mappingKey(status, control);\n    triggerActivity();\n"))
     patch(src, "src/controllers/controllerlearningeventfilter.h",
           ("  public slots:\n", """    /// Djing: il comando mosso da un tasto dello schermo, per il contagocce
     ConfigKey djingControl(QWidget* pWidget, Qt::MouseButton button) const {

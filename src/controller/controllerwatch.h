@@ -8,6 +8,7 @@
 #include <QPointer>
 #include <QTimer>
 #include <memory>
+#include <vector>
 
 #include "preferences/usersettings.h"
 
@@ -58,6 +59,7 @@ class ControllerWatch : public QObject {
     std::unique_ptr<ControlPushButton> m_pKeys;
     std::unique_ptr<ControlPushButton> m_pVinyl; // jog: scratch o spinta. Serve prima della grafica
     std::unique_ptr<ControlObject> m_decks[2]; // deck comandato da ogni lato
+    std::vector<std::unique_ptr<ControlObject>> m_extra; // le funzioni dello script, da dare ai tasti
     std::unique_ptr<KeyAssignments> m_pAssignments;
     QPointer<AssignWindow> m_pWindow;
     QTimer m_timer;

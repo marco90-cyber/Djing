@@ -1,19 +1,24 @@
 #pragma once
 
-// "Tasti del controller": premi un tasto, prendi il contagocce e tocchi un comando sullo schermo.
+// "Tasti del controller": a sinistra tutti i tasti e le luci con quello che fanno, a destra le
+// azioni da scegliere. Premendo un tasto sul controller si seleziona da solo.
 // Licenza: GPL-2.0-or-later
 
 #include <QDialog>
 #include <QPointer>
 
+#include "djing/controller/catalog.h"
 #include "djing/controller/keyassign.h"
 
-class ControlPickerMenu;
 class ControllerLearningEventFilter;
+class QButtonGroup;
 class QCheckBox;
+class QComboBox;
 class QLabel;
-class QListWidget;
+class QLineEdit;
 class QPushButton;
+class QTreeWidget;
+class QTreeWidgetItem;
 
 namespace djing {
 
@@ -26,9 +31,6 @@ class ScreenPicker : public QObject {
 
     void start();
     void stop();
-    bool isActive() const {
-        return m_active;
-    }
 
     bool eventFilter(QObject* pObject, QEvent* pEvent) override;
 
@@ -59,35 +61,58 @@ class AssignWindow : public QDialog {
     void hideEvent(QHideEvent* pEvent) override;
 
   private:
-    void choose(const PhysicalKey& key, const QString& name, bool assignable);
-    void assign(ConfigKey control, const QString& text);
+    enum Variant { Plain, Shift, Hold };
+    enum Side { Both, Left, Right };
+
+    Variant variant() const;
+    const ControlRow* row() const;
+    PhysicalKey keyOf(const ControlRow& row, int side, Variant variant) const;
+    /// Cosa fa adesso un tasto, con parole.
+    QString describe(const ControlRow& row, Variant variant, const KeyMap& keys, bool* pChanged = nullptr) const;
+
+    void buildRows();
+    void updateRows();
+    void updateMappings();
+    void updateDetails();
+    void fillActions();
+    void filterRows();
+    void selectPressed(const PhysicalKey& key, const QString& name);
+    void assign(ConfigKey control, const QString& text, double equals);
     void restore();
-    void updateKey();
-    void updateList();
-    QString nameOf(const ConfigKey& control, const QString& text);
+    void setLight(bool blink);
+    void pickFromScreen();
 
     ScreenPicker* m_pPicker;
-    ControlPickerMenu* m_pMenu;
     QString m_device;
-    PhysicalKey m_key;
-    QString m_keyName;
+    std::vector<ControlRow> m_rows;
     QString m_message;
-    bool m_assignable = false;
     bool m_picking = false; // nascosta mentre si usa il contagocce
+    int m_listed = -1;      // quali azioni ci sono nell'elenco
 
     QPointer<QLabel> m_pBanner; // cosa fare, scritto sulla finestra principale
-    QLabel* m_pTitle;
+    QLabel* m_pDeviceName;
+    QComboBox* m_pMapping;
+    QPushButton* m_pSaveAs;
+    QPushButton* m_pDelete;
+    QComboBox* m_pKind; // tasti, manopole o luci
+    QLineEdit* m_pKeySearch;
+    QTreeWidget* m_pKeys;
+    QLabel* m_pName;
+    QComboBox* m_pSide;
+    QButtonGroup* m_pVariants;
     QLabel* m_pNow;
-    QLabel* m_pMessage;
+    QLineEdit* m_pSearch;
+    QTreeWidget* m_pActions;
     QPushButton* m_pPick;
-    QPushButton* m_pFromList;
     QPushButton* m_pRestore;
-    QPushButton* m_pRestoreAll;
-    QCheckBox* m_pBothSides;
-    QListWidget* m_pList;
+    QPushButton* m_pNothing;
+    QCheckBox* m_pBlink;
+    QLabel* m_pActivity;
+    QCheckBox* m_pSilent;
+    QCheckBox* m_pAir;
 };
 
 /// Nome leggibile di un comando; text è la scritta che ha sullo schermo.
-QString controlName(const ConfigKey& control, const QString& text, const QString& fallback);
+QString controlName(const ConfigKey& control, const QString& text);
 
 } // namespace djing

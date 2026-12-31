@@ -21,6 +21,9 @@
 #include "effects/chains/quickeffectchain.h"
 #include "effects/effectchain.h"
 #include "effects/effectslot.h"
+#include "effects/presets/effectchainpreset.h"
+#include "effects/presets/effectchainpresetmanager.h"
+#include "effects/presets/effectpreset.h"
 #include "effects/effectsmanager.h"
 #include "mixer/basetrackplayer.h"
 #include "mixer/deck.h"
@@ -35,6 +38,8 @@ constexpr int kDecks = 4;
 constexpr int kSlices = 8;
 constexpr int kSamplers = 8;
 constexpr int kPhraseBeats = 16;
+// il primo è il filtro da solo; gli altri li crea tools/apply.py
+constexpr const char* kFilterEffects[] = {"", "Filtro Eco", "Filtro Riverbero", "Filtro Flanger", "Filtro Crush"};
 constexpr int kTickMillis = 10;
 constexpr double kPhraseAhead = 0.08;
 constexpr double kMaxClipSeconds = 60;
@@ -132,6 +137,14 @@ DjTools::DjTools(UserSettingsPointer pConfig,
         deck.pEffectFull = std::make_unique<ControlObject>(
                 ConfigKey(kGroup, QStringLiteral("fx_full%1").arg(i + 1)));
         deck.pEffectFull->setReadOnly();
+
+        // la manopola Filtro cambia effetto a ogni tocco: filtro da solo, o insieme a un altro
+        deck.pFilterEffect = std::make_unique<ControlPushButton>(
+                ConfigKey(deck.group, QStringLiteral("filter_fx")));
+        deck.pFilterEffect->setBehavior(mixxx::control::ButtonMode::Toggle, static_cast<int>(std::size(kFilterEffects)));
+        connect(deck.pFilterEffect.get(), &ControlObject::valueChanged, this, [this, &deck](double index) {
+            loadFilterEffect(deck, static_cast<int>(index));
+        });
 
         // 3 manopole dell'equalizzatore: voce, strumenti, ritmo. Al centro = originale
         deck.pStemEq = std::make_unique<ControlPushButton>(
@@ -397,6 +410,31 @@ void DjTools::setEffect(Deck& deck, bool on) {
     deck.effectOn = on;
 }
 
+void DjTools::loadFilterEffect(Deck& deck, int index) {
+    const auto pChain = m_pEffectsManager->getQuickEffectChain(deck.group);
+    if (!pChain || index < 0 || index >= static_cast<int>(std::size(kFilterEffects))) {
+        return;
+    }
+    const QString name = QString::fromLatin1(kFilterEffects[index]);
+    const auto presets = m_pEffectsManager->getChainPresetManager()->getQuickEffectPresetsSorted();
+    for (const auto& pPreset : presets) {
+        const auto effects = pPreset->effectPresets();
+        const bool plainFilter = index == 0 && effects.size() > 0 && effects.first() &&
+                effects.first()->id() == QLatin1String("org.mixxx.effects.filter") &&
+                std::none_of(effects.begin() + 1, effects.end(), [](const auto& pEffect) {
+                    return pEffect && !pEffect->isEmpty();
+                });
+        if (plainFilter || pPreset->name() == name) {
+            // il giro della manopola resta dov'è
+            const ConfigKey super(QStringLiteral("[QuickEffectRack1_%1]").arg(deck.group), QStringLiteral("super1"));
+            const double position = ControlObject::get(super);
+            pChain->loadChainPreset(pPreset);
+            ControlObject::set(super, position);
+            return;
+        }
+    }
+}
+
 void DjTools::applyResonance(Deck& deck) {
     const ConfigKey key(QStringLiteral("[QuickEffectRack1_%1_Effect1]").arg(deck.group),
             QStringLiteral("parameter2"));
@@ -422,6 +460,16 @@ void DjTools::updateEffect(Deck& deck) {
     const auto pFilter = pFilterSlot ? pFilterSlot->getManifest() : nullptr;
     // all'avvio Mixxx rimette i valori salvati dopo aver caricato l'effetto: si controlla sempre
     deck.filterId = pFilter ? pFilter->id() : QString();
+    if (pFilterChain) {
+        const QString preset = pFilterChain->presetName();
+        const auto* const pFound = std::find_if(std::begin(kFilterEffects) + 1, std::end(kFilterEffects), [&preset](const char* name) {
+            return preset == QLatin1String(name);
+        });
+        const int index = pFound == std::end(kFilterEffects) ? 0 : static_cast<int>(pFound - std::begin(kFilterEffects));
+        if (static_cast<int>(deck.pFilterEffect->get()) != index) {
+            deck.pFilterEffect->set(index);
+        }
+    }
     applyResonance(deck);
 
     const auto pChain = m_pEffectsManager->getStandardEffectChain(deck.number - 1);

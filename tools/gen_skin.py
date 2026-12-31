@@ -282,7 +282,9 @@ def channel(n):
         box([spacer(), label(L, f"Tag{L}", "20f,18f"), stem_eq, spacer()], name="Row", size="80me,18f"),
         side_knob(f"{g},pregain", "GAIN", c, "pregain", left),
         row("ALTI", 3, "filterHigh"), row("MEDI", 2, "filterMid"), row("BASSI", 1, "filterLow"),
-        side_knob(f"[QuickEffectRack1_{g}],super1", "FILTRO", c, "QuickEffectRack_super1", left),
+        box((lambda row: row if left else row[::-1])([
+            button(["FILTRO", "ECO", "RIVERB.", "FLANGER", "CRUSH"], f"{g},filter_fx", "FilterFx", "40me,20f", hint="Effetto della manopola. Tocca per cambiarlo: filtro da solo, oppure con eco, riverbero, flanger o crush"),
+            knob(f"[QuickEffectRack1_{g}],super1", "", c, "QuickEffectRack_super1", True, 34)]), name="Center", size="76me,34f"),
         button("", f"{g},pfl", "Phones", "80me,22f", tip="pfl", icons=["phones0.svg", "phones1.svg"]),
         box(vol if left else vol[::-1], name="Center", size="60me,40me"),
     ], "vertical", "Channel", "84f,1me", visible("[Skin],show_4decks") if n > 2 else "")
@@ -543,6 +545,9 @@ WPushButton[pressed="true"] {{ background: {LINE}; }}
 #Params {{ background: {PANEL}; border: 1px solid #25282e; border-radius: 7px; padding: 3px 8px; qproperty-layoutSpacing: 8; }}
 #ParName {{ font-size: 13px; color: {INK}; }}
 #SetHint {{ font-size: 12px; color: {SOFT}; }}
+#FilterFx {{ font-size: 11px; background: transparent; color: {SOFT}; }}
+#FilterFx:hover {{ background: {KEY}; }}
+#FilterFx[displayValue="1"], #FilterFx[displayValue="2"], #FilterFx[displayValue="3"], #FilterFx[displayValue="4"] {{ color: {AMBER}; font-weight: bold; }}
 #Kill {{ font-size: 11px; background: transparent; color: {SOFT}; }}
 #Kill:hover {{ background: {KEY}; }}
 #Kill[displayValue="1"] {{ background: {RED}; color: #0b0c0e; }}

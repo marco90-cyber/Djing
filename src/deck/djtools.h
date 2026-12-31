@@ -61,6 +61,7 @@ class DjTools : public QObject {
         double spinFrom = 1; // velocità di partenza
         double spinSeconds = 1;
         double spinCurve = 1;
+        std::unique_ptr<ControlPushButton> pFilterEffect; // quale effetto ha la manopola Filtro
         QString filterId; // effetto della manopola Filtro
         // effetto del deck: ogni deck ha la sua unità
         std::unique_ptr<ControlObject> pEffectFull;
@@ -85,6 +86,7 @@ class DjTools : public QObject {
     void stopSpin(Deck& deck, bool stopTrack);
     void updateEffect(Deck& deck);
     void applyResonance(Deck& deck);
+    void loadFilterEffect(Deck& deck, int index);
     void setEffect(Deck& deck, bool on);
     double effectValue(const Deck& deck, const char* name) const;
     void updateSpin(Deck& deck);

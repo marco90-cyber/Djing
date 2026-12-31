@@ -1,14 +1,18 @@
 #pragma once
 
-// I tasti del controller riassegnati dal DJ. Stanno sopra la mappatura: un tasto cambiato fa
+// I tasti e le luci del controller scelti dal DJ. Stanno sopra lo script: un tasto cambiato fa
 // quello che ha scelto lui, tutti gli altri restano come sono.
 // Licenza: GPL-2.0-or-later
 
 #include <QHash>
+#include <QMap>
 #include <QMutex>
 #include <QObject>
 #include <QSet>
+#include <QStringList>
+#include <QTimer>
 #include <atomic>
+#include <map>
 #include <memory>
 #include <vector>
 
@@ -20,23 +24,27 @@ class MidiController;
 
 namespace djing {
 
-/// Un tasto o una manopola del controller. I tasti con Shift sono tasti a sé.
+/// Un tasto, una manopola o una luce del controller. Con Shift, o tenuto premuto, è un tasto a sé.
 struct PhysicalKey {
-    int status = 0; // 0x90 tasto, 0xB0 manopola o cursore (con il canale)
+    static constexpr int kLight = 0x190; // fuori dai codici MIDI
+
+    int status = 0; // 0x90 tasto, 0xB0 manopola (con il canale), kLight luce
     int number = 0;
     bool shift = false;
+    bool hold = false;
 
     bool isKnob() const {
-        return (status & 0xF0) == 0xB0;
+        return (status & 0x1F0) == 0xB0;
+    }
+    bool isLight() const {
+        return status == kLight;
     }
     bool isValid() const {
         return status != 0;
     }
     QString toString() const;
     static PhysicalKey fromString(const QString& text);
-    bool operator==(const PhysicalKey& other) const {
-        return status == other.status && number == other.number && shift == other.shift;
-    }
+    bool operator==(const PhysicalKey& other) const = default;
 };
 
 struct KeyAction {
@@ -44,7 +52,12 @@ struct KeyAction {
     QString name;            // come si chiama sullo schermo
     QString physical;        // come si chiama il tasto sul controller
     bool followDeck = false; // vale per il deck comandato da quel lato, anche C o D
+    double equals = 0;       // luci: accesa solo a questo valore, 0 = quando il comando è acceso
+    bool blink = false;      // luci: lampeggia invece di restare fissa
+    int holdMillis = 500;    // tenuto premuto: dopo quanto scatta
 };
+
+using KeyMap = QHash<QString, KeyAction>;
 
 /// Il lato del controller a cui appartiene il tasto: 0 = A, 1 = B, -1 = nessuno.
 int keySide(const PhysicalKey& key);
@@ -55,7 +68,7 @@ int deckOf(const ConfigKey& control);
 /// Lo stesso comando su un altro deck.
 ConfigKey onDeck(const ConfigKey& control, int from, int to);
 
-/// Tutte le assegnazioni, per controller, salvate in tasti.json. Si può usare da ogni thread.
+/// Le mappature, salvate in tasti.json. Si può usare da ogni thread.
 class KeyAssignments : public QObject {
     Q_OBJECT
   public:
@@ -63,42 +76,73 @@ class KeyAssignments : public QObject {
     explicit KeyAssignments(const QString& file, QObject* pParent = nullptr);
     ~KeyAssignments() override;
 
-    QHash<QString, KeyAction> all(const QString& device) const;
-    void set(const QString& device, const PhysicalKey& key, const KeyAction& action);
-    void remove(const QString& device, const PhysicalKey& key);
-    void clear(const QString& device);
+    /// I tasti della mappatura attiva.
+    KeyMap all(const QString& device) const;
+    /// I tasti della mappatura pronta da cui è nata quella attiva.
+    KeyMap base(const QString& device) const;
+    void set(const QString& device, const QHash<PhysicalKey, KeyAction>& keys);
+    void remove(const QString& device, const QList<PhysicalKey>& keys);
 
-    /// Con la finestra aperta i tasti si scelgono e non suonano.
-    void setLearning(bool learning);
-    bool isLearning() const {
-        return m_learning;
+    QString active() const;
+    void setActive(const QString& name);
+    QStringList mappings() const; // prima quelle pronte, poi le sue
+    /// Una mappatura pronta non si modifica: al primo cambio se ne fa una copia.
+    bool isReady(const QString& name) const;
+    void saveAs(const QString& name);
+    void removeMapping(const QString& name);
+
+    /// Con la finestra aperta, premere un tasto lo sceglie nell'elenco.
+    void setListening(bool listening) {
+        m_listening = listening;
+    }
+    bool isListening() const {
+        return m_listening;
+    }
+    /// Vero se intanto i tasti non devono suonare.
+    void setSilent(bool silent) {
+        m_silent = silent;
+    }
+    bool isSilent() const {
+        return m_silent;
     }
 
     static QString deviceKey(const QString& controllerName);
 
   signals:
     void changed();
-    void pressed(const QString& device, const QString& key, const QString& name, bool assignable);
+    void pressed(const QString& device, const QString& key, const QString& name);
 
   private:
+    using Devices = QHash<QString, KeyMap>;
+
+    KeyMap current(const QString& device) const;
+    Devices& editable(const QString& device);
     void save();
 
     const QString m_file;
     mutable QMutex m_mutex;
-    QHash<QString, QHash<QString, KeyAction>> m_devices;
-    std::atomic<bool> m_learning{false};
+    QMap<QString, Devices> m_mappings; // le sue
+    QMap<QString, QString> m_bases; // da quale mappatura pronta è partita ognuna
+    QString m_active;
+    std::atomic<bool> m_listening{false};
+    std::atomic<bool> m_silent{false};
 };
 
-/// Vive dentro il controller aperto, nel suo thread, fra i tasti e la mappatura.
+inline size_t qHash(const PhysicalKey& key, size_t seed = 0) {
+    return ::qHash(key.status << 10 | key.number << 2 | (key.shift ? 2 : 0) | (key.hold ? 1 : 0), seed);
+}
+
+/// Vive dentro il controller aperto, nel suo thread, fra i tasti e lo script.
 class KeyLayer : public QObject {
     Q_OBJECT
   public:
     KeyLayer(MidiController* pController, const QHash<int, QString>& names);
     ~KeyLayer() override;
 
-    /// Vero se il messaggio è stato usato qui e la mappatura non lo deve vedere.
-    bool receive(unsigned char status, unsigned char number, unsigned char value);
-    /// Vero se la luce appartiene a un tasto riassegnato: la mappatura non la tocca.
+    /// Vero se il messaggio è stato usato qui e lo script non lo deve vedere.
+    /// Con Shift bloccato può cambiare il numero del tasto in quello della versione Shift.
+    bool receive(unsigned char status, unsigned char& number, unsigned char value);
+    /// Vero se la luce è stata scelta dal DJ: lo script non la tocca.
     bool holdsLight(unsigned char status, unsigned char number, unsigned char value);
 
   private:
@@ -109,11 +153,26 @@ class KeyLayer : public QObject {
         double last = -1;
         double sent = -1;
     };
+    struct Light {
+        std::unique_ptr<ControlProxy> pControl;
+        double equals = 0;
+        bool blink = false;
+        int state = 0; // 0 spenta, 1 accesa, 2 lampeggia
+    };
+    struct Held {
+        ConfigKey control;             // comando premuto adesso
+        ConfigKey tap;                 // da premere se si lascia prima del tempo
+        std::unique_ptr<QTimer> pWait; // aspetta che il tasto sia tenuto premuto
+    };
 
     void reload();
     void lights();
+    void updateLight(int number);
+    bool shiftKey(int side, bool down);
     bool press(const PhysicalKey& key, bool down);
-    bool turn(const PhysicalKey& key, int number, double position);
+    bool turn(const PhysicalKey& key, double position);
+    bool wheel(const PhysicalKey& key, int value);
+    void send(const ConfigKey& control, bool down);
     ConfigKey target(const KeyAction& action, int side) const;
     void light(int number, bool on);
 
@@ -121,15 +180,19 @@ class KeyLayer : public QObject {
     const QString m_device;
     const QHash<int, QString> m_names; // stato << 8 | numero -> nome dalla mappatura
     const bool m_airPlus;
-    QHash<QString, KeyAction> m_actions;
-    QHash<int, ConfigKey> m_held;    // tasti premuti e consumati qui
+    KeyMap m_actions;
+    std::map<int, Held> m_held; // tasti premuti e usati qui
     QHash<QString, Knob> m_knobs;
-    QHash<int, unsigned char> m_scriptLights; // cosa voleva accendere la mappatura
-    std::vector<std::unique_ptr<ControlProxy>> m_lights;
+    QHash<int, unsigned char> m_scriptLights; // cosa voleva accendere lo script
+    std::map<int, Light> m_lights;
     std::vector<std::unique_ptr<ControlProxy>> m_decks;
-    QSet<int> m_lit;
-    QSet<int> m_ownedLights; // luci dei tasti riassegnati
-    int m_shift = 0; // un bit per lato
+    std::unique_ptr<ControlProxy> m_pAir;
+    QTimer m_blink;
+    bool m_blinkOn = false;
+    int m_shift = 0; // un bit per lato: Shift premuto o bloccato
+    int m_locked = 0;
+    bool m_shiftUsed = false; // con Shift premuto si è toccato altro
+    qint64 m_shiftTime = 0;
 };
 
 } // namespace djing

@@ -29,7 +29,10 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - Cartelle: l'albero delle cartelle con la musica, con il numero dei brani. Tasto destro per aggiungerne, aggiornare o togliere; si trascinano anche da Esplora file
 - ADATTI: i brani della libreria con un punteggio da 0 a 100 e il motivo, in base a tonalità, BPM e brani già suonati
 - Hercules DJControl AIR+ pronto appena lo colleghi, anche a Djing aperto; se manca il driver o lo usa un altro programma, un messaggio lo dice
-- Tasti del controller riassegnabili: premi un tasto, prendi il contagocce e tocca un comando sullo schermo (IMPOSTAZIONI, TASTI AIR+)
+- Finestra dei tasti (IMPOSTAZIONI, TASTI AIR+): l'elenco di tutti i tasti, manopole e luci con la loro azione, anche con Shift o tenuti premuti. Premi un tasto sul controller e si seleziona da solo; a destra scegli l'azione, o la prendi dallo schermo col contagocce
+- Anche le luci si scelgono: cosa mostrano, se lampeggiano, o spente
+- Più mappature con nome: di serie "2026" (come VirtualDJ) e "Djing"
+- Clic su FILTRO: cambia l'effetto della manopola (Eco, Riverbero, Flanger, Crush)
 - Risonanza del filtro regolabile e stem calcolati da soli al caricamento, in IMPOSTAZIONI
 - Automatismi facoltativi: BPM, tonalità, cuffia ed effetti al caricamento, Play a tempo, partenza col fader
 - Automix con MIX ORA, registrazione

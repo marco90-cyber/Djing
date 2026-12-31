@@ -148,6 +148,11 @@ StemManager::StemManager(UserSettingsPointer pConfig,
         m_pConfig->setValue(ConfigKey(waveform, QStringLiteral("UntilMarkAlign")), 2); // in basso: in alto ci sono i nomi dei cue
         m_pConfig->setValue(ConfigKey(waveform, QStringLiteral("UntilMarkTextPointSize")), 14);
     }
+    if (m_pConfig->getValue(key("defaults"), 0) < 3) {
+        // ogni deck tiene il suo effetto sulla manopola Filtro, anche dopo il riavvio
+        m_pConfig->setValue(key("defaults"), 3);
+        m_pConfig->setValue(ConfigKey(QStringLiteral("[Mixer Profile]"), QStringLiteral("SingleEQEffect")), 0);
+    }
     for (int i = 0; i < kDecks; ++i) {
         auto pDeck = std::make_unique<Deck>();
         Deck& deck = *pDeck;

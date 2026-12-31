@@ -135,7 +135,17 @@ ControllerWatch::ControllerWatch(std::shared_ptr<ControllerManager> pManager,
         m_decks[side] = std::make_unique<ControlObject>(ConfigKey(
                 kGroup, QStringLiteral("controller_deck%1").arg(side + 1)));
         m_decks[side]->set(side + 1);
+        for (const char* name : {"controller_switch%1", "controller_filter%1"}) {
+            m_extra.push_back(std::make_unique<ControlPushButton>(
+                    ConfigKey(kGroup, QString::fromLatin1(name).arg(side + 1))));
+        }
+        m_extra.push_back(std::make_unique<ControlObject>(
+                ConfigKey(kGroup, QStringLiteral("controller_filter_on%1").arg(side + 1))));
     }
+    m_extra.push_back(std::make_unique<ControlPushButton>(
+            ConfigKey(kGroup, QStringLiteral("controller_air"))));
+    m_extra.push_back(std::make_unique<ControlObject>(
+            ConfigKey(kGroup, QStringLiteral("controller_air_on"))));
     connect(m_pKeys.get(), &ControlObject::valueChanged, this, [this](double value) {
         if (value > 0) {
             QTimer::singleShot(0, this, &ControllerWatch::showKeys);

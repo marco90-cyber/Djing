@@ -50,6 +50,9 @@ WPushButton[pressed="true"] { background: #3a3e47; }
 #Params { background: #14161a; border: 1px solid #25282e; border-radius: 7px; padding: 3px 8px; qproperty-layoutSpacing: 8; }
 #ParName { font-size: 13px; color: #eef0f3; }
 #SetHint { font-size: 12px; color: #a3a9b4; }
+#FilterFx { font-size: 11px; background: transparent; color: #a3a9b4; }
+#FilterFx:hover { background: #22252b; }
+#FilterFx[displayValue="1"], #FilterFx[displayValue="2"], #FilterFx[displayValue="3"], #FilterFx[displayValue="4"] { color: #ffab2e; font-weight: bold; }
 #Kill { font-size: 11px; background: transparent; color: #a3a9b4; }
 #Kill:hover { background: #22252b; }
 #Kill[displayValue="1"] { background: #ff4b3a; color: #0b0c0e; }
