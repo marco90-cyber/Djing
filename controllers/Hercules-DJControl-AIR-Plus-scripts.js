@@ -14,6 +14,7 @@ AirPlus.airMode = "filter";    // sensore AIR all'avvio: "filter" (filtro) oppur
 // ----------------------------------------------------------------------- STATO
 AirPlus.group = ["[Channel1]", "[Channel2]"]; // deck comandati dal lato A e dal lato B
 AirPlus.shift = [false, false];
+AirPlus.coasting = [0, 0];        // ultimo movimento della jog lasciata girare con lo slip acceso
 AirPlus.knobFilter = [false, false];          // manopola Gain usata come Filtro
 AirPlus.vinyl = true;                         // true = VINYL (scratch), false = JOG
 AirPlus.vinylLinked = false;                  // vero se c'e' la grafica Djing
@@ -198,11 +199,15 @@ AirPlus.toggleVinyl = function() {
 };
 AirPlus.jogTouch = function(side, value) {
     const deck = AirPlus.deckNumber(side);
+    AirPlus.coasting[side] = 0;
     if (value > 0 && AirPlus.vinyl && !AirPlus.shift[side]) {
         const alpha = 1 / 8;
         engine.scratchEnable(deck, AirPlus.jogSteps, AirPlus.rpm, alpha, alpha / 32);
     } else if (engine.isScratching(deck)) {
-        engine.scratchDisable(deck);
+        // con lo slip il brano riprende subito, e il piatto che gira ancora non lo sposta
+        const slip = engine.getValue(AirPlus.group[side], "slip_enabled") > 0;
+        engine.scratchDisable(deck, !slip);
+        if (slip) { AirPlus.coasting[side] = Date.now(); }
     }
 };
 AirPlus.jogTurn = function(_channel, control, value) {
@@ -215,7 +220,10 @@ AirPlus.jogTurn = function(_channel, control, value) {
     } else if (AirPlus.shift[side]) {
         const pos = engine.getValue(g, "playposition") + delta * AirPlus.seekScale;
         engine.setValue(g, "playposition", Math.max(0, Math.min(1, pos)));
+    } else if (AirPlus.coasting[side] > 0 && Date.now() - AirPlus.coasting[side] < 150) {
+        AirPlus.coasting[side] = Date.now();
     } else {
+        AirPlus.coasting[side] = 0;
         engine.setValue(g, "jog", delta * AirPlus.bendScale);
     }
 };

@@ -141,7 +141,7 @@ class KeyLayer : public QObject {
 
     /// Vero se il messaggio è stato usato qui e lo script non lo deve vedere.
     /// Con Shift bloccato può cambiare il numero del tasto in quello della versione Shift.
-    bool receive(unsigned char status, unsigned char& number, unsigned char value);
+    bool receive(unsigned char status, unsigned char number, unsigned char value);
     /// Vero se la luce è stata scelta dal DJ: lo script non la tocca.
     bool holdsLight(unsigned char status, unsigned char number, unsigned char value);
 
@@ -168,7 +168,7 @@ class KeyLayer : public QObject {
     void reload();
     void lights();
     void updateLight(int number);
-    bool shiftKey(int side, bool down);
+    void shiftKey(int side, bool down);
     bool press(const PhysicalKey& key, bool down);
     bool turn(const PhysicalKey& key, double position);
     bool wheel(const PhysicalKey& key, int value);
@@ -189,10 +189,7 @@ class KeyLayer : public QObject {
     std::unique_ptr<ControlProxy> m_pAir;
     QTimer m_blink;
     bool m_blinkOn = false;
-    int m_shift = 0; // un bit per lato: Shift premuto o bloccato
-    int m_locked = 0;
-    bool m_shiftUsed = false; // con Shift premuto si è toccato altro
-    qint64 m_shiftTime = 0;
+    int m_shift = 0; // un bit per lato: Shift premuto
 };
 
 } // namespace djing

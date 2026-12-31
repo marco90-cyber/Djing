@@ -136,17 +136,18 @@ def deck(n):
         label(L, f"Letter{L}", "32f,42f"),
     ], name="Row", size="1me,42f")
     syncs = box([
-        button("SYNC", f"{g},beatsync_tempo", "Blue", "54f,23f", display=f"{g},bpm_matched", hint="Copia i BPM dell'altro deck, una volta"),
-        button("SLIP", f"{g},slip_enabled", "Blue", "46f,23f", tip="slip_mode"),
-        box([f"<SliderComposed><Size>70f,23f</Size><Slider scalemode=\"STRETCH\">img/phase.svg</Slider>"
+        # la barretta della fase prende tutto lo spazio libero: si legge meglio
+        box([box([f"<SliderComposed><Size>1me,23f</Size><Slider scalemode=\"STRETCH\">img/phase.svg</Slider>"
              f"<Handle scalemode=\"STRETCH_ASPECT\">img/phase_mark.svg</Handle><Horizontal>true</Horizontal>"
-             f"{conn(g + ',beat_offset', '<ConnectValueFromWidget>false</ConnectValueFromWidget>')}</SliderComposed>"], name="Row", size="70f,23f",
-            extra=visible(f"{g},beat_offset_state")),
-        *([two([box([f"<DjingNextPart><Group>{g}</Group><Size>76f,23f</Size></DjingNextPart>"], size="76f,23f", extra=visible(f"{g},parts_ready"))], view="[Djing],parts", size="76f,23f")] if n < 3 else []),
+             f"{conn(g + ',beat_offset', '<ConnectValueFromWidget>false</ConnectValueFromWidget>')}</SliderComposed>"], name="Row", size="1me,23f",
+            extra=visible(f"{g},beat_offset_state"))], name="Row", size="70me,23f"),
         box([button("ALLINEA", f"{g},beatsync_phase", "Key", "64f,23f", False, hint="Mette a tempo le battute con l'altro deck"),
              button("ADATTI", f"{g},find_matching", "Key", "58f,23f", False, hint="Cerca i brani con tonalità e BPM compatibili")],
             name="Row", size="0min,23f", extra=visible("[Djing],more_keys")),
-        spacer(),
+        *([box([box([button("CATTURA", f"{g},capture", "Key", "66f,23f", False, hint="Mette il loop, o le ultime battute, nel primo campione vuoto")], size="66f,23f", extra=visible("[Skin],show_4decks", True))], size="0min,23f", extra=visible("[Djing],show_samples"))] if n < 3 else []),
+        *([box([box([box([box([f"<DjingNextPart><Group>{g}</Group><Size>76f,23f</Size></DjingNextPart>"], size="76f,23f", extra=visible(f"{g},parts_ready"))],
+                         name="Row", size="76f,23f")], name="Row", size="0min,23f", extra=visible("[Djing],parts"))],
+               name="Row", size="0min,23f", extra=visible("[Skin],show_4decks", True))] if n < 3 else []),
         label("SALTA", "Tiny", "38f,23f"), button("‹", f"{g},beatjump_backward", "Key", "28f,23f", False, "beatjump_backward"),
         f"<BeatSpinBox><TooltipId>beatjump_size</TooltipId><ObjectName>Spin</ObjectName><Size>40f,23f</Size><Value>{g},beatjump_size</Value></BeatSpinBox>",
         button("›", f"{g},beatjump_forward", "Key", "28f,23f", False, "beatjump_forward"),
@@ -171,21 +172,26 @@ def deck(n):
     # le parti del brano, sotto l'onda intera e larghe uguale
     parts = two([box([f"<DjingParts><Group>{g}</Group><Size>1me,14f</Size></DjingParts>", spacer("42f,14f")], name="Row", size="1me,14f",
                      extra=visible("[Djing],parts"))], size="1me,14f", view="[Djing],overview")
-    trans = box([
-        box([button("", f"{g},play", "Play", "58f,29f", hint="Play e pausa. Tasto destro: parte sulla prossima frase dell'altro deck",
+    def transport(small, extra=""):
+        # con 4 deck lo spazio è poco: tasti più stretti
+        play, key, slip, arrow, loop, spin, out = (48, 42, 38, 24, 46, 40, 38) if small else (58, 52, 46, 28, 52, 44, 44)
+        return box([
+        box([button("", f"{g},play", "Play", f"{play}f,29f", hint="Play e pausa. Tasto destro: parte sulla prossima frase dell'altro deck",
                     display=f"{g},play_indicator", icons=["play.svg", "pause.svg"],
-                    extra=conn(f"{g},phrase_toggle", "<EmitOnPressAndRelease>true</EmitOnPressAndRelease><ButtonState>RightButton</ButtonState>"))], size="58f,29f", extra=visible(f"{g},play_on_phrase", True)),
-        box([button("ATTESA", f"{g},phrase_toggle", "Amber1", "58f,29f", False, hint="Parte da solo sulla prossima frase. Tocca per annullare")], size="58f,29f", extra=visible(f"{g},play_on_phrase")),
-        button("CUE", f"{g},cue_default", "Amber", "52f,29f", tip="cue_default_cue_gotoandstop", display=f"{g},cue_indicator"),
-        button("SNAP", f"{g},quantize", "Amber", "52f,29f", tip="quantize"),
+                    extra=conn(f"{g},phrase_toggle", "<EmitOnPressAndRelease>true</EmitOnPressAndRelease><ButtonState>RightButton</ButtonState>"))], size=f"{play}f,29f", extra=visible(f"{g},play_on_phrase", True)),
+        box([button("ATTESA", f"{g},phrase_toggle", "Amber1", f"{play}f,29f", False, hint="Parte da solo sulla prossima frase. Tocca per annullare")], size=f"{play}f,29f", extra=visible(f"{g},play_on_phrase")),
+        button("CUE", f"{g},cue_default", "Amber", f"{key}f,29f", tip="cue_default_cue_gotoandstop", display=f"{g},cue_indicator"),
+        button("SYNC", f"{g},beatsync_tempo", "Blue", f"{key}f,29f", display=f"{g},bpm_matched", hint="Copia i BPM dell'altro deck, una volta"),
+        button("SNAP", f"{g},quantize", "Amber", f"{key}f,29f", tip="quantize"),
+        button("SLIP", f"{g},slip_enabled", "Blue", f"{slip}f,29f", tip="slip_mode"),
         spacer(),
-        button("‹", f"{g},loop_halve", "Key", "28f,29f", False, "loop_halve"),
-        button("LOOP", f"{g},beatloop_activate", "Lime", "52f,29f", tip="beatloop_activate", display=f"{g},loop_enabled"),
-        f"<BeatSpinBox><TooltipId>beatloop_size</TooltipId><ObjectName>Spin</ObjectName><Size>44f,29f</Size><Value>{g},beatloop_size</Value></BeatSpinBox>",
-        button("›", f"{g},loop_double", "Key", "28f,29f", False, "loop_double"),
-        button("ESCI", f"{g},reloop_toggle", "Key", "44f,29f", False, "reloop_toggle"),
-        *([box([box([button("CATTURA", f"{g},capture", "Key", "66f,29f", False, hint="Mette il loop, o le ultime battute, nel primo campione vuoto")], size="66f,29f", extra=visible("[Skin],show_4decks", True))], size="0min,29f", extra=visible("[Djing],show_samples"))] if n < 3 else []),
-    ], name="Row", size="1me,29f")
+        button("‹", f"{g},loop_halve", "Key", f"{arrow}f,29f", False, "loop_halve"),
+        button("LOOP", f"{g},beatloop_activate", "Lime", f"{loop}f,29f", tip="beatloop_activate", display=f"{g},loop_enabled"),
+        f"<BeatSpinBox><TooltipId>beatloop_size</TooltipId><ObjectName>Spin</ObjectName><Size>{spin}f,29f</Size><Value>{g},beatloop_size</Value></BeatSpinBox>",
+        button("›", f"{g},loop_double", "Key", f"{arrow}f,29f", False, "loop_double"),
+        button("ESCI", f"{g},reloop_toggle", "Key", f"{out}f,29f", False, "reloop_toggle"),
+    ], name="Row", size="1me,29f", extra=extra)
+    trans = transport(False, visible("[Skin],show_4decks", True)) + transport(True, visible("[Skin],show_4decks")) if n < 3 else transport(True)
     tabs = [("CUE", "cue"), ("LOOP", "loop"), ("ROLL", "roll"), ("SLICER", "slice"), ("STEM", "stem"), ("STEM FX", "stemfx"),
             ("NOTE", "note"), ("SALTA", "jump"), ("EXTRA", "extra"), ("GRIGLIA", "grid")]
     tab_row = two([*[button(t, f"[Djing],pad_{k}{n}", "Tab", "40me,22f",
@@ -283,7 +289,7 @@ def channel(n):
         side_knob(f"{g},pregain", "GAIN", c, "pregain", left),
         row("ALTI", 3, "filterHigh"), row("MEDI", 2, "filterMid"), row("BASSI", 1, "filterLow"),
         box((lambda row: row if left else row[::-1])([
-            button(["FILTRO", "ECO", "RIVERB.", "FLANGER", "CRUSH"], f"{g},filter_fx", "FilterFx", "40me,20f", hint="Effetto della manopola. Tocca per cambiarlo: filtro da solo, oppure con eco, riverbero, flanger o crush"),
+            button(["FILTRO", "ECO", "RIVERB.", "FLANG.", "CRUSH"], f"{g},filter_fx", "FilterFx", "40me,20f", hint="Effetto della manopola. Tocca per cambiarlo: filtro da solo, oppure con eco, riverbero, flanger o crush"),
             knob(f"[QuickEffectRack1_{g}],super1", "", c, "QuickEffectRack_super1", True, 34)]), name="Center", size="76me,34f"),
         button("", f"{g},pfl", "Phones", "80me,22f", tip="pfl", icons=["phones0.svg", "phones1.svg"]),
         box(vol if left else vol[::-1], name="Center", size="60me,40me"),
@@ -335,7 +341,7 @@ def settings():
     cols = [
         ("DECK", "SetA", [("4 deck", "apre C e D", "[Skin],show_4decks"), ("Copertine", "immagine del brano", "[Djing],covers"),
                           ("Titoli", "titolo e artista", "[Djing],titles"), ("Riga C e D", "per aprirli dal deck", "[Djing],drop"), ("Stem automatici", "calcola i brani nuovi", "[Djing],stems_auto")]),
-        ("COMANDI", "SetB", [("Vinyl", "acceso scratch, spento jog", "[Djing],vinyl"), ("Sync e salti", "riga sotto il titolo", "[Djing],sync_row"),
+        ("COMANDI", "SetB", [("Vinyl", "acceso scratch, spento jog", "[Djing],vinyl"), ("Fase e salti", "riga sotto il titolo", "[Djing],sync_row"),
                              ("Allinea e Adatti", "tasti in più", "[Djing],more_keys"), ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads")]),
         ("MIXER", "SetD", [None, ("Inverti A e B", "crossfader al contrario", "[Mixer Profile],xFaderReverse"),
                            ("Cuffia divisa", "preascolto | master", "[Master],headSplit"), ("Effetti", "barra in alto", "[Skin],show_effectrack"), resonance]),
@@ -467,7 +473,7 @@ def svg():
     gear = "".join(f'<rect x="11.6" y="3" width="2.8" height="4" rx=".8" transform="rotate({a} 13 11.5)"/>' for a in range(0, 360, 45))
     for i, k in enumerate(("#d3d7de", "#0b0c0e")):
         w(f"gear{i}.svg", 26, 23, f'<g fill="{k}">{gear}</g><circle cx="13" cy="11.5" r="4.6" fill="none" stroke="{k}" stroke-width="2.6"/>')
-    w("phase.svg", 120, 23, f'<rect x="2" y="9" width="116" height="5" rx="2.5" fill="{LINE}"/><rect x="55" y="7" width="10" height="9" rx="2" fill="{LIME}"/>')
+    w("phase.svg", 120, 23, f'<rect x="2" y="9" width="116" height="5" rx="1" fill="{LINE}"/><rect x="55" y="7" width="10" height="9" rx=".6" fill="{LIME}"/>')
     w("phase_mark.svg", 6, 23, '<rect x="1" y="3" width="4" height="17" rx="2" fill="#fff"/>')
     w("bar_bg.svg", 200, 8, f'<rect width="200" height="8" rx="4" fill="{LINE}"/>')
     w("bar.svg", 200, 8, f'<rect width="200" height="8" rx="4" fill="{BLUE}"/>')

@@ -3889,106 +3889,33 @@
              <Size>1me,23f</Size>
              <Layout>horizontal</Layout>
              <Children>
-              <PushButton>
-               <ObjectName>Blue</ObjectName>
-               <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
-               <Size>54f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>SYNC</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>SYNC</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Channel1],beatsync_tempo</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Channel1],bpm_matched</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Blue</ObjectName>
-               <TooltipId>slip_mode</TooltipId>
-               <Size>46f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>SLIP</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>SLIP</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Channel1],slip_enabled</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
-               <Size>70f,23f</Size>
-               <Layout>horizontal</Layout>
-               <Children>
-                <SliderComposed>
-                 <Size>70f,23f</Size>
-                 <Slider scalemode="STRETCH">img/phase.svg</Slider>
-                 <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
-                 <Horizontal>true</Horizontal>
-                 <Connection>
-                  <ConfigKey>[Channel1],beat_offset</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                 </Connection>
-                </SliderComposed>
-               </Children>
-               <Connection>
-                <ConfigKey>[Channel1],beat_offset_state</ConfigKey>
-                <BindProperty>visible</BindProperty>
-               </Connection>
-              </WidgetGroup>
-              <WidgetGroup>
-               <SizePolicy>me,min</SizePolicy>
+               <Size>70me,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
                 <WidgetGroup>
-                 <Size>76f,23f</Size>
+                 <ObjectName>Row</ObjectName>
+                 <Size>1me,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
-                  <WidgetGroup>
-                   <Size>76f,23f</Size>
-                   <Layout>horizontal</Layout>
-                   <Children>
-                    <DjingNextPart>
-                     <Group>[Channel1]</Group>
-                     <Size>76f,23f</Size>
-                    </DjingNextPart>
-                   </Children>
+                  <SliderComposed>
+                   <Size>1me,23f</Size>
+                   <Slider scalemode="STRETCH">img/phase.svg</Slider>
+                   <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
+                   <Horizontal>true</Horizontal>
                    <Connection>
-                    <ConfigKey>[Channel1],parts_ready</ConfigKey>
-                    <BindProperty>visible</BindProperty>
+                    <ConfigKey>[Channel1],beat_offset</ConfigKey>
+                    <ConnectValueFromWidget>false</ConnectValueFromWidget>
                    </Connection>
-                  </WidgetGroup>
+                  </SliderComposed>
                  </Children>
                  <Connection>
-                  <ConfigKey>[Djing],parts</ConfigKey>
+                  <ConfigKey>[Channel1],beat_offset_state</ConfigKey>
                   <BindProperty>visible</BindProperty>
                  </Connection>
                 </WidgetGroup>
                </Children>
-               <Connection>
-                <ConfigKey>[Skin],show_4decks</ConfigKey>
-                <Transform>
-                 <Not/>
-                </Transform>
-                <BindProperty>visible</BindProperty>
-               </Connection>
               </WidgetGroup>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
@@ -4032,9 +3959,88 @@
                </Connection>
               </WidgetGroup>
               <WidgetGroup>
-               <Size>1me,1min</Size>
+               <Size>0min,23f</Size>
                <Layout>horizontal</Layout>
-               <Children/>
+               <Children>
+                <WidgetGroup>
+                 <Size>66f,23f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <PushButton>
+                   <ObjectName>Key</ObjectName>
+                   <Tooltip>Mette il loop, o le ultime battute, nel primo campione vuoto</Tooltip>
+                   <Size>66f,23f</Size>
+                   <NumberStates>1</NumberStates>
+                   <State>
+                    <Number>0</Number>
+                    <Text>CATTURA</Text>
+                   </State>
+                   <Connection>
+                    <ConfigKey>[Channel1],capture</ConfigKey>
+                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                    <ButtonState>LeftButton</ButtonState>
+                   </Connection>
+                  </PushButton>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Skin],show_4decks</ConfigKey>
+                  <Transform>
+                   <Not/>
+                  </Transform>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
+               </Children>
+               <Connection>
+                <ConfigKey>[Djing],show_samples</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+              <WidgetGroup>
+               <ObjectName>Row</ObjectName>
+               <Size>0min,23f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <WidgetGroup>
+                 <ObjectName>Row</ObjectName>
+                 <Size>0min,23f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <WidgetGroup>
+                   <ObjectName>Row</ObjectName>
+                   <Size>76f,23f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <WidgetGroup>
+                     <Size>76f,23f</Size>
+                     <Layout>horizontal</Layout>
+                     <Children>
+                      <DjingNextPart>
+                       <Group>[Channel1]</Group>
+                       <Size>76f,23f</Size>
+                      </DjingNextPart>
+                     </Children>
+                     <Connection>
+                      <ConfigKey>[Channel1],parts_ready</ConfigKey>
+                      <BindProperty>visible</BindProperty>
+                     </Connection>
+                    </WidgetGroup>
+                   </Children>
+                  </WidgetGroup>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Djing],parts</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
+               </Children>
+               <Connection>
+                <ConfigKey>[Skin],show_4decks</ConfigKey>
+                <Transform>
+                 <Not/>
+                </Transform>
+                <BindProperty>visible</BindProperty>
+               </Connection>
               </WidgetGroup>
               <Label>
                <ObjectName>Tiny</ObjectName>
@@ -4448,6 +4454,30 @@
                </Connection>
               </PushButton>
               <PushButton>
+               <ObjectName>Blue</ObjectName>
+               <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
+               <Size>52f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SYNC</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SYNC</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],beatsync_tempo</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+                <ConnectValueToWidget>false</ConnectValueToWidget>
+               </Connection>
+               <Connection>
+                <ConfigKey>[Channel1],bpm_matched</ConfigKey>
+                <ConnectValueFromWidget>false</ConnectValueFromWidget>
+               </Connection>
+              </PushButton>
+              <PushButton>
                <ObjectName>Amber</ObjectName>
                <TooltipId>quantize</TooltipId>
                <Size>52f,29f</Size>
@@ -4462,6 +4492,25 @@
                </State>
                <Connection>
                 <ConfigKey>[Channel1],quantize</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Blue</ObjectName>
+               <TooltipId>slip_mode</TooltipId>
+               <Size>46f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SLIP</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SLIP</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],slip_enabled</ConfigKey>
                 <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
@@ -4546,45 +4595,262 @@
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>
+             </Children>
+             <Connection>
+              <ConfigKey>[Skin],show_4decks</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>1me,29f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
               <WidgetGroup>
-               <Size>0min,29f</Size>
+               <Size>48f,29f</Size>
                <Layout>horizontal</Layout>
                <Children>
-                <WidgetGroup>
-                 <Size>66f,29f</Size>
-                 <Layout>horizontal</Layout>
-                 <Children>
-                  <PushButton>
-                   <ObjectName>Key</ObjectName>
-                   <Tooltip>Mette il loop, o le ultime battute, nel primo campione vuoto</Tooltip>
-                   <Size>66f,29f</Size>
-                   <NumberStates>1</NumberStates>
-                   <State>
-                    <Number>0</Number>
-                    <Text>CATTURA</Text>
-                   </State>
-                   <Connection>
-                    <ConfigKey>[Channel1],capture</ConfigKey>
-                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                    <ButtonState>LeftButton</ButtonState>
-                   </Connection>
-                  </PushButton>
-                 </Children>
+                <PushButton>
+                 <ObjectName>Play</ObjectName>
+                 <Tooltip>Play e pausa. Tasto destro: parte sulla prossima frase dell'altro deck</Tooltip>
+                 <Size>48f,29f</Size>
+                 <NumberStates>2</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text/>
+                  <Unpressed scalemode="STRETCH_ASPECT">img/play.svg</Unpressed>
+                  <Pressed scalemode="STRETCH_ASPECT">img/play.svg</Pressed>
+                 </State>
+                 <State>
+                  <Number>1</Number>
+                  <Text/>
+                  <Unpressed scalemode="STRETCH_ASPECT">img/pause.svg</Unpressed>
+                  <Pressed scalemode="STRETCH_ASPECT">img/pause.svg</Pressed>
+                 </State>
                  <Connection>
-                  <ConfigKey>[Skin],show_4decks</ConfigKey>
-                  <Transform>
-                   <Not/>
-                  </Transform>
-                  <BindProperty>visible</BindProperty>
+                  <ConfigKey>[Channel1],play</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                  <ConnectValueToWidget>false</ConnectValueToWidget>
                  </Connection>
-                </WidgetGroup>
+                 <Connection>
+                  <ConfigKey>[Channel1],play_indicator</ConfigKey>
+                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                 </Connection>
+                 <Connection>
+                  <ConfigKey>[Channel1],phrase_toggle</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>RightButton</ButtonState>
+                 </Connection>
+                </PushButton>
                </Children>
                <Connection>
-                <ConfigKey>[Djing],show_samples</ConfigKey>
+                <ConfigKey>[Channel1],play_on_phrase</ConfigKey>
+                <Transform>
+                 <Not/>
+                </Transform>
                 <BindProperty>visible</BindProperty>
                </Connection>
               </WidgetGroup>
+              <WidgetGroup>
+               <Size>48f,29f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <PushButton>
+                 <ObjectName>Amber1</ObjectName>
+                 <Tooltip>Parte da solo sulla prossima frase. Tocca per annullare</Tooltip>
+                 <Size>48f,29f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>ATTESA</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel1],phrase_toggle</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+               </Children>
+               <Connection>
+                <ConfigKey>[Channel1],play_on_phrase</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+              <PushButton>
+               <ObjectName>Amber</ObjectName>
+               <TooltipId>cue_default_cue_gotoandstop</TooltipId>
+               <Size>42f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>CUE</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>CUE</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],cue_default</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+                <ConnectValueToWidget>false</ConnectValueToWidget>
+               </Connection>
+               <Connection>
+                <ConfigKey>[Channel1],cue_indicator</ConfigKey>
+                <ConnectValueFromWidget>false</ConnectValueFromWidget>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Blue</ObjectName>
+               <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
+               <Size>42f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SYNC</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SYNC</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],beatsync_tempo</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+                <ConnectValueToWidget>false</ConnectValueToWidget>
+               </Connection>
+               <Connection>
+                <ConfigKey>[Channel1],bpm_matched</ConfigKey>
+                <ConnectValueFromWidget>false</ConnectValueFromWidget>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Amber</ObjectName>
+               <TooltipId>quantize</TooltipId>
+               <Size>42f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SNAP</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SNAP</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],quantize</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Blue</ObjectName>
+               <TooltipId>slip_mode</TooltipId>
+               <Size>38f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SLIP</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SLIP</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],slip_enabled</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <WidgetGroup>
+               <Size>1me,1min</Size>
+               <Layout>horizontal</Layout>
+               <Children/>
+              </WidgetGroup>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <TooltipId>loop_halve</TooltipId>
+               <Size>24f,29f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>‹</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],loop_halve</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Lime</ObjectName>
+               <TooltipId>beatloop_activate</TooltipId>
+               <Size>46f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>LOOP</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>LOOP</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],beatloop_activate</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+                <ConnectValueToWidget>false</ConnectValueToWidget>
+               </Connection>
+               <Connection>
+                <ConfigKey>[Channel1],loop_enabled</ConfigKey>
+                <ConnectValueFromWidget>false</ConnectValueFromWidget>
+               </Connection>
+              </PushButton>
+              <BeatSpinBox>
+               <TooltipId>beatloop_size</TooltipId>
+               <ObjectName>Spin</ObjectName>
+               <Size>40f,29f</Size>
+               <Value>[Channel1],beatloop_size</Value>
+              </BeatSpinBox>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <TooltipId>loop_double</TooltipId>
+               <Size>24f,29f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>›</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],loop_double</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <TooltipId>reloop_toggle</TooltipId>
+               <Size>38f,29f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>ESCI</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],reloop_toggle</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
              </Children>
+             <Connection>
+              <ConfigKey>[Skin],show_4decks</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
             <WidgetGroup>
              <SizePolicy>me,min</SizePolicy>
@@ -6773,69 +7039,33 @@ BATT.</Text>
                <Size>1me,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
-                <PushButton>
-                 <ObjectName>Blue</ObjectName>
-                 <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
-                 <Size>54f,23f</Size>
-                 <NumberStates>2</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>SYNC</Text>
-                 </State>
-                 <State>
-                  <Number>1</Number>
-                  <Text>SYNC</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel3],beatsync_tempo</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                  <ConnectValueToWidget>false</ConnectValueToWidget>
-                 </Connection>
-                 <Connection>
-                  <ConfigKey>[Channel3],bpm_matched</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                 </Connection>
-                </PushButton>
-                <PushButton>
-                 <ObjectName>Blue</ObjectName>
-                 <TooltipId>slip_mode</TooltipId>
-                 <Size>46f,23f</Size>
-                 <NumberStates>2</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>SLIP</Text>
-                 </State>
-                 <State>
-                  <Number>1</Number>
-                  <Text>SLIP</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel3],slip_enabled</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                 </Connection>
-                </PushButton>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
-                 <Size>70f,23f</Size>
+                 <Size>70me,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
-                  <SliderComposed>
-                   <Size>70f,23f</Size>
-                   <Slider scalemode="STRETCH">img/phase.svg</Slider>
-                   <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
-                   <Horizontal>true</Horizontal>
+                  <WidgetGroup>
+                   <ObjectName>Row</ObjectName>
+                   <Size>1me,23f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <SliderComposed>
+                     <Size>1me,23f</Size>
+                     <Slider scalemode="STRETCH">img/phase.svg</Slider>
+                     <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
+                     <Horizontal>true</Horizontal>
+                     <Connection>
+                      <ConfigKey>[Channel3],beat_offset</ConfigKey>
+                      <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                     </Connection>
+                    </SliderComposed>
+                   </Children>
                    <Connection>
-                    <ConfigKey>[Channel3],beat_offset</ConfigKey>
-                    <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                    <ConfigKey>[Channel3],beat_offset_state</ConfigKey>
+                    <BindProperty>visible</BindProperty>
                    </Connection>
-                  </SliderComposed>
+                  </WidgetGroup>
                  </Children>
-                 <Connection>
-                  <ConfigKey>[Channel3],beat_offset_state</ConfigKey>
-                  <BindProperty>visible</BindProperty>
-                 </Connection>
                 </WidgetGroup>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
@@ -6877,11 +7107,6 @@ BATT.</Text>
                   <ConfigKey>[Djing],more_keys</ConfigKey>
                   <BindProperty>visible</BindProperty>
                  </Connection>
-                </WidgetGroup>
-                <WidgetGroup>
-                 <Size>1me,1min</Size>
-                 <Layout>horizontal</Layout>
-                 <Children/>
                 </WidgetGroup>
                 <Label>
                  <ObjectName>Tiny</ObjectName>
@@ -7051,13 +7276,13 @@ BATT.</Text>
                <Layout>horizontal</Layout>
                <Children>
                 <WidgetGroup>
-                 <Size>58f,29f</Size>
+                 <Size>48f,29f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <PushButton>
                    <ObjectName>Play</ObjectName>
                    <Tooltip>Play e pausa. Tasto destro: parte sulla prossima frase dell'altro deck</Tooltip>
-                   <Size>58f,29f</Size>
+                   <Size>48f,29f</Size>
                    <NumberStates>2</NumberStates>
                    <State>
                     <Number>0</Number>
@@ -7097,13 +7322,13 @@ BATT.</Text>
                  </Connection>
                 </WidgetGroup>
                 <WidgetGroup>
-                 <Size>58f,29f</Size>
+                 <Size>48f,29f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <PushButton>
                    <ObjectName>Amber1</ObjectName>
                    <Tooltip>Parte da solo sulla prossima frase. Tocca per annullare</Tooltip>
-                   <Size>58f,29f</Size>
+                   <Size>48f,29f</Size>
                    <NumberStates>1</NumberStates>
                    <State>
                     <Number>0</Number>
@@ -7124,7 +7349,7 @@ BATT.</Text>
                 <PushButton>
                  <ObjectName>Amber</ObjectName>
                  <TooltipId>cue_default_cue_gotoandstop</TooltipId>
-                 <Size>52f,29f</Size>
+                 <Size>42f,29f</Size>
                  <NumberStates>2</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -7146,9 +7371,33 @@ BATT.</Text>
                  </Connection>
                 </PushButton>
                 <PushButton>
+                 <ObjectName>Blue</ObjectName>
+                 <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
+                 <Size>42f,29f</Size>
+                 <NumberStates>2</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>SYNC</Text>
+                 </State>
+                 <State>
+                  <Number>1</Number>
+                  <Text>SYNC</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel3],beatsync_tempo</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                  <ConnectValueToWidget>false</ConnectValueToWidget>
+                 </Connection>
+                 <Connection>
+                  <ConfigKey>[Channel3],bpm_matched</ConfigKey>
+                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                 </Connection>
+                </PushButton>
+                <PushButton>
                  <ObjectName>Amber</ObjectName>
                  <TooltipId>quantize</TooltipId>
-                 <Size>52f,29f</Size>
+                 <Size>42f,29f</Size>
                  <NumberStates>2</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -7164,6 +7413,25 @@ BATT.</Text>
                   <ButtonState>LeftButton</ButtonState>
                  </Connection>
                 </PushButton>
+                <PushButton>
+                 <ObjectName>Blue</ObjectName>
+                 <TooltipId>slip_mode</TooltipId>
+                 <Size>38f,29f</Size>
+                 <NumberStates>2</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>SLIP</Text>
+                 </State>
+                 <State>
+                  <Number>1</Number>
+                  <Text>SLIP</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel3],slip_enabled</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
                 <WidgetGroup>
                  <Size>1me,1min</Size>
                  <Layout>horizontal</Layout>
@@ -7172,7 +7440,7 @@ BATT.</Text>
                 <PushButton>
                  <ObjectName>Key</ObjectName>
                  <TooltipId>loop_halve</TooltipId>
-                 <Size>28f,29f</Size>
+                 <Size>24f,29f</Size>
                  <NumberStates>1</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -7187,7 +7455,7 @@ BATT.</Text>
                 <PushButton>
                  <ObjectName>Lime</ObjectName>
                  <TooltipId>beatloop_activate</TooltipId>
-                 <Size>52f,29f</Size>
+                 <Size>46f,29f</Size>
                  <NumberStates>2</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -7211,13 +7479,13 @@ BATT.</Text>
                 <BeatSpinBox>
                  <TooltipId>beatloop_size</TooltipId>
                  <ObjectName>Spin</ObjectName>
-                 <Size>44f,29f</Size>
+                 <Size>40f,29f</Size>
                  <Value>[Channel3],beatloop_size</Value>
                 </BeatSpinBox>
                 <PushButton>
                  <ObjectName>Key</ObjectName>
                  <TooltipId>loop_double</TooltipId>
-                 <Size>28f,29f</Size>
+                 <Size>24f,29f</Size>
                  <NumberStates>1</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -7232,7 +7500,7 @@ BATT.</Text>
                 <PushButton>
                  <ObjectName>Key</ObjectName>
                  <TooltipId>reloop_toggle</TooltipId>
-                 <Size>44f,29f</Size>
+                 <Size>38f,29f</Size>
                  <NumberStates>1</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -7737,7 +8005,7 @@ BATT.</Text>
                </State>
                <State>
                 <Number>3</Number>
-                <Text>FLANGER</Text>
+                <Text>FLANG.</Text>
                </State>
                <State>
                 <Number>4</Number>
@@ -8312,7 +8580,7 @@ BATT.</Text>
                </State>
                <State>
                 <Number>3</Number>
-                <Text>FLANGER</Text>
+                <Text>FLANG.</Text>
                </State>
                <State>
                 <Number>4</Number>
@@ -8979,7 +9247,7 @@ BATT.</Text>
                </State>
                <State>
                 <Number>3</Number>
-                <Text>FLANGER</Text>
+                <Text>FLANG.</Text>
                </State>
                <State>
                 <Number>4</Number>
@@ -9550,7 +9818,7 @@ BATT.</Text>
                </State>
                <State>
                 <Number>3</Number>
-                <Text>FLANGER</Text>
+                <Text>FLANG.</Text>
                </State>
                <State>
                 <Number>4</Number>
@@ -9782,106 +10050,33 @@ BATT.</Text>
              <Size>1me,23f</Size>
              <Layout>horizontal</Layout>
              <Children>
-              <PushButton>
-               <ObjectName>Blue</ObjectName>
-               <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
-               <Size>54f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>SYNC</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>SYNC</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Channel2],beatsync_tempo</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-                <ConnectValueToWidget>false</ConnectValueToWidget>
-               </Connection>
-               <Connection>
-                <ConfigKey>[Channel2],bpm_matched</ConfigKey>
-                <ConnectValueFromWidget>false</ConnectValueFromWidget>
-               </Connection>
-              </PushButton>
-              <PushButton>
-               <ObjectName>Blue</ObjectName>
-               <TooltipId>slip_mode</TooltipId>
-               <Size>46f,23f</Size>
-               <NumberStates>2</NumberStates>
-               <State>
-                <Number>0</Number>
-                <Text>SLIP</Text>
-               </State>
-               <State>
-                <Number>1</Number>
-                <Text>SLIP</Text>
-               </State>
-               <Connection>
-                <ConfigKey>[Channel2],slip_enabled</ConfigKey>
-                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                <ButtonState>LeftButton</ButtonState>
-               </Connection>
-              </PushButton>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
-               <Size>70f,23f</Size>
-               <Layout>horizontal</Layout>
-               <Children>
-                <SliderComposed>
-                 <Size>70f,23f</Size>
-                 <Slider scalemode="STRETCH">img/phase.svg</Slider>
-                 <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
-                 <Horizontal>true</Horizontal>
-                 <Connection>
-                  <ConfigKey>[Channel2],beat_offset</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                 </Connection>
-                </SliderComposed>
-               </Children>
-               <Connection>
-                <ConfigKey>[Channel2],beat_offset_state</ConfigKey>
-                <BindProperty>visible</BindProperty>
-               </Connection>
-              </WidgetGroup>
-              <WidgetGroup>
-               <SizePolicy>me,min</SizePolicy>
+               <Size>70me,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
                 <WidgetGroup>
-                 <Size>76f,23f</Size>
+                 <ObjectName>Row</ObjectName>
+                 <Size>1me,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
-                  <WidgetGroup>
-                   <Size>76f,23f</Size>
-                   <Layout>horizontal</Layout>
-                   <Children>
-                    <DjingNextPart>
-                     <Group>[Channel2]</Group>
-                     <Size>76f,23f</Size>
-                    </DjingNextPart>
-                   </Children>
+                  <SliderComposed>
+                   <Size>1me,23f</Size>
+                   <Slider scalemode="STRETCH">img/phase.svg</Slider>
+                   <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
+                   <Horizontal>true</Horizontal>
                    <Connection>
-                    <ConfigKey>[Channel2],parts_ready</ConfigKey>
-                    <BindProperty>visible</BindProperty>
+                    <ConfigKey>[Channel2],beat_offset</ConfigKey>
+                    <ConnectValueFromWidget>false</ConnectValueFromWidget>
                    </Connection>
-                  </WidgetGroup>
+                  </SliderComposed>
                  </Children>
                  <Connection>
-                  <ConfigKey>[Djing],parts</ConfigKey>
+                  <ConfigKey>[Channel2],beat_offset_state</ConfigKey>
                   <BindProperty>visible</BindProperty>
                  </Connection>
                 </WidgetGroup>
                </Children>
-               <Connection>
-                <ConfigKey>[Skin],show_4decks</ConfigKey>
-                <Transform>
-                 <Not/>
-                </Transform>
-                <BindProperty>visible</BindProperty>
-               </Connection>
               </WidgetGroup>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
@@ -9925,9 +10120,88 @@ BATT.</Text>
                </Connection>
               </WidgetGroup>
               <WidgetGroup>
-               <Size>1me,1min</Size>
+               <Size>0min,23f</Size>
                <Layout>horizontal</Layout>
-               <Children/>
+               <Children>
+                <WidgetGroup>
+                 <Size>66f,23f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <PushButton>
+                   <ObjectName>Key</ObjectName>
+                   <Tooltip>Mette il loop, o le ultime battute, nel primo campione vuoto</Tooltip>
+                   <Size>66f,23f</Size>
+                   <NumberStates>1</NumberStates>
+                   <State>
+                    <Number>0</Number>
+                    <Text>CATTURA</Text>
+                   </State>
+                   <Connection>
+                    <ConfigKey>[Channel2],capture</ConfigKey>
+                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                    <ButtonState>LeftButton</ButtonState>
+                   </Connection>
+                  </PushButton>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Skin],show_4decks</ConfigKey>
+                  <Transform>
+                   <Not/>
+                  </Transform>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
+               </Children>
+               <Connection>
+                <ConfigKey>[Djing],show_samples</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+              <WidgetGroup>
+               <ObjectName>Row</ObjectName>
+               <Size>0min,23f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <WidgetGroup>
+                 <ObjectName>Row</ObjectName>
+                 <Size>0min,23f</Size>
+                 <Layout>horizontal</Layout>
+                 <Children>
+                  <WidgetGroup>
+                   <ObjectName>Row</ObjectName>
+                   <Size>76f,23f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <WidgetGroup>
+                     <Size>76f,23f</Size>
+                     <Layout>horizontal</Layout>
+                     <Children>
+                      <DjingNextPart>
+                       <Group>[Channel2]</Group>
+                       <Size>76f,23f</Size>
+                      </DjingNextPart>
+                     </Children>
+                     <Connection>
+                      <ConfigKey>[Channel2],parts_ready</ConfigKey>
+                      <BindProperty>visible</BindProperty>
+                     </Connection>
+                    </WidgetGroup>
+                   </Children>
+                  </WidgetGroup>
+                 </Children>
+                 <Connection>
+                  <ConfigKey>[Djing],parts</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                 </Connection>
+                </WidgetGroup>
+               </Children>
+               <Connection>
+                <ConfigKey>[Skin],show_4decks</ConfigKey>
+                <Transform>
+                 <Not/>
+                </Transform>
+                <BindProperty>visible</BindProperty>
+               </Connection>
               </WidgetGroup>
               <Label>
                <ObjectName>Tiny</ObjectName>
@@ -10341,6 +10615,30 @@ BATT.</Text>
                </Connection>
               </PushButton>
               <PushButton>
+               <ObjectName>Blue</ObjectName>
+               <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
+               <Size>52f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SYNC</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SYNC</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],beatsync_tempo</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+                <ConnectValueToWidget>false</ConnectValueToWidget>
+               </Connection>
+               <Connection>
+                <ConfigKey>[Channel2],bpm_matched</ConfigKey>
+                <ConnectValueFromWidget>false</ConnectValueFromWidget>
+               </Connection>
+              </PushButton>
+              <PushButton>
                <ObjectName>Amber</ObjectName>
                <TooltipId>quantize</TooltipId>
                <Size>52f,29f</Size>
@@ -10355,6 +10653,25 @@ BATT.</Text>
                </State>
                <Connection>
                 <ConfigKey>[Channel2],quantize</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Blue</ObjectName>
+               <TooltipId>slip_mode</TooltipId>
+               <Size>46f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SLIP</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SLIP</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],slip_enabled</ConfigKey>
                 <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
@@ -10439,45 +10756,262 @@ BATT.</Text>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>
+             </Children>
+             <Connection>
+              <ConfigKey>[Skin],show_4decks</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>1me,29f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
               <WidgetGroup>
-               <Size>0min,29f</Size>
+               <Size>48f,29f</Size>
                <Layout>horizontal</Layout>
                <Children>
-                <WidgetGroup>
-                 <Size>66f,29f</Size>
-                 <Layout>horizontal</Layout>
-                 <Children>
-                  <PushButton>
-                   <ObjectName>Key</ObjectName>
-                   <Tooltip>Mette il loop, o le ultime battute, nel primo campione vuoto</Tooltip>
-                   <Size>66f,29f</Size>
-                   <NumberStates>1</NumberStates>
-                   <State>
-                    <Number>0</Number>
-                    <Text>CATTURA</Text>
-                   </State>
-                   <Connection>
-                    <ConfigKey>[Channel2],capture</ConfigKey>
-                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                    <ButtonState>LeftButton</ButtonState>
-                   </Connection>
-                  </PushButton>
-                 </Children>
+                <PushButton>
+                 <ObjectName>Play</ObjectName>
+                 <Tooltip>Play e pausa. Tasto destro: parte sulla prossima frase dell'altro deck</Tooltip>
+                 <Size>48f,29f</Size>
+                 <NumberStates>2</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text/>
+                  <Unpressed scalemode="STRETCH_ASPECT">img/play.svg</Unpressed>
+                  <Pressed scalemode="STRETCH_ASPECT">img/play.svg</Pressed>
+                 </State>
+                 <State>
+                  <Number>1</Number>
+                  <Text/>
+                  <Unpressed scalemode="STRETCH_ASPECT">img/pause.svg</Unpressed>
+                  <Pressed scalemode="STRETCH_ASPECT">img/pause.svg</Pressed>
+                 </State>
                  <Connection>
-                  <ConfigKey>[Skin],show_4decks</ConfigKey>
-                  <Transform>
-                   <Not/>
-                  </Transform>
-                  <BindProperty>visible</BindProperty>
+                  <ConfigKey>[Channel2],play</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                  <ConnectValueToWidget>false</ConnectValueToWidget>
                  </Connection>
-                </WidgetGroup>
+                 <Connection>
+                  <ConfigKey>[Channel2],play_indicator</ConfigKey>
+                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                 </Connection>
+                 <Connection>
+                  <ConfigKey>[Channel2],phrase_toggle</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>RightButton</ButtonState>
+                 </Connection>
+                </PushButton>
                </Children>
                <Connection>
-                <ConfigKey>[Djing],show_samples</ConfigKey>
+                <ConfigKey>[Channel2],play_on_phrase</ConfigKey>
+                <Transform>
+                 <Not/>
+                </Transform>
                 <BindProperty>visible</BindProperty>
                </Connection>
               </WidgetGroup>
+              <WidgetGroup>
+               <Size>48f,29f</Size>
+               <Layout>horizontal</Layout>
+               <Children>
+                <PushButton>
+                 <ObjectName>Amber1</ObjectName>
+                 <Tooltip>Parte da solo sulla prossima frase. Tocca per annullare</Tooltip>
+                 <Size>48f,29f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>ATTESA</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel2],phrase_toggle</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+               </Children>
+               <Connection>
+                <ConfigKey>[Channel2],play_on_phrase</ConfigKey>
+                <BindProperty>visible</BindProperty>
+               </Connection>
+              </WidgetGroup>
+              <PushButton>
+               <ObjectName>Amber</ObjectName>
+               <TooltipId>cue_default_cue_gotoandstop</TooltipId>
+               <Size>42f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>CUE</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>CUE</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],cue_default</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+                <ConnectValueToWidget>false</ConnectValueToWidget>
+               </Connection>
+               <Connection>
+                <ConfigKey>[Channel2],cue_indicator</ConfigKey>
+                <ConnectValueFromWidget>false</ConnectValueFromWidget>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Blue</ObjectName>
+               <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
+               <Size>42f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SYNC</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SYNC</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],beatsync_tempo</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+                <ConnectValueToWidget>false</ConnectValueToWidget>
+               </Connection>
+               <Connection>
+                <ConfigKey>[Channel2],bpm_matched</ConfigKey>
+                <ConnectValueFromWidget>false</ConnectValueFromWidget>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Amber</ObjectName>
+               <TooltipId>quantize</TooltipId>
+               <Size>42f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SNAP</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SNAP</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],quantize</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Blue</ObjectName>
+               <TooltipId>slip_mode</TooltipId>
+               <Size>38f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>SLIP</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>SLIP</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],slip_enabled</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <WidgetGroup>
+               <Size>1me,1min</Size>
+               <Layout>horizontal</Layout>
+               <Children/>
+              </WidgetGroup>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <TooltipId>loop_halve</TooltipId>
+               <Size>24f,29f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>‹</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],loop_halve</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Lime</ObjectName>
+               <TooltipId>beatloop_activate</TooltipId>
+               <Size>46f,29f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>LOOP</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>LOOP</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],beatloop_activate</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+                <ConnectValueToWidget>false</ConnectValueToWidget>
+               </Connection>
+               <Connection>
+                <ConfigKey>[Channel2],loop_enabled</ConfigKey>
+                <ConnectValueFromWidget>false</ConnectValueFromWidget>
+               </Connection>
+              </PushButton>
+              <BeatSpinBox>
+               <TooltipId>beatloop_size</TooltipId>
+               <ObjectName>Spin</ObjectName>
+               <Size>40f,29f</Size>
+               <Value>[Channel2],beatloop_size</Value>
+              </BeatSpinBox>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <TooltipId>loop_double</TooltipId>
+               <Size>24f,29f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>›</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],loop_double</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <TooltipId>reloop_toggle</TooltipId>
+               <Size>38f,29f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>ESCI</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],reloop_toggle</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
              </Children>
+             <Connection>
+              <ConfigKey>[Skin],show_4decks</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
             <WidgetGroup>
              <SizePolicy>me,min</SizePolicy>
@@ -12666,69 +13200,33 @@ BATT.</Text>
                <Size>1me,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
-                <PushButton>
-                 <ObjectName>Blue</ObjectName>
-                 <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
-                 <Size>54f,23f</Size>
-                 <NumberStates>2</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>SYNC</Text>
-                 </State>
-                 <State>
-                  <Number>1</Number>
-                  <Text>SYNC</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel4],beatsync_tempo</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                  <ConnectValueToWidget>false</ConnectValueToWidget>
-                 </Connection>
-                 <Connection>
-                  <ConfigKey>[Channel4],bpm_matched</ConfigKey>
-                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
-                 </Connection>
-                </PushButton>
-                <PushButton>
-                 <ObjectName>Blue</ObjectName>
-                 <TooltipId>slip_mode</TooltipId>
-                 <Size>46f,23f</Size>
-                 <NumberStates>2</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>SLIP</Text>
-                 </State>
-                 <State>
-                  <Number>1</Number>
-                  <Text>SLIP</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel4],slip_enabled</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                 </Connection>
-                </PushButton>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
-                 <Size>70f,23f</Size>
+                 <Size>70me,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
-                  <SliderComposed>
-                   <Size>70f,23f</Size>
-                   <Slider scalemode="STRETCH">img/phase.svg</Slider>
-                   <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
-                   <Horizontal>true</Horizontal>
+                  <WidgetGroup>
+                   <ObjectName>Row</ObjectName>
+                   <Size>1me,23f</Size>
+                   <Layout>horizontal</Layout>
+                   <Children>
+                    <SliderComposed>
+                     <Size>1me,23f</Size>
+                     <Slider scalemode="STRETCH">img/phase.svg</Slider>
+                     <Handle scalemode="STRETCH_ASPECT">img/phase_mark.svg</Handle>
+                     <Horizontal>true</Horizontal>
+                     <Connection>
+                      <ConfigKey>[Channel4],beat_offset</ConfigKey>
+                      <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                     </Connection>
+                    </SliderComposed>
+                   </Children>
                    <Connection>
-                    <ConfigKey>[Channel4],beat_offset</ConfigKey>
-                    <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                    <ConfigKey>[Channel4],beat_offset_state</ConfigKey>
+                    <BindProperty>visible</BindProperty>
                    </Connection>
-                  </SliderComposed>
+                  </WidgetGroup>
                  </Children>
-                 <Connection>
-                  <ConfigKey>[Channel4],beat_offset_state</ConfigKey>
-                  <BindProperty>visible</BindProperty>
-                 </Connection>
                 </WidgetGroup>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
@@ -12770,11 +13268,6 @@ BATT.</Text>
                   <ConfigKey>[Djing],more_keys</ConfigKey>
                   <BindProperty>visible</BindProperty>
                  </Connection>
-                </WidgetGroup>
-                <WidgetGroup>
-                 <Size>1me,1min</Size>
-                 <Layout>horizontal</Layout>
-                 <Children/>
                 </WidgetGroup>
                 <Label>
                  <ObjectName>Tiny</ObjectName>
@@ -12944,13 +13437,13 @@ BATT.</Text>
                <Layout>horizontal</Layout>
                <Children>
                 <WidgetGroup>
-                 <Size>58f,29f</Size>
+                 <Size>48f,29f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <PushButton>
                    <ObjectName>Play</ObjectName>
                    <Tooltip>Play e pausa. Tasto destro: parte sulla prossima frase dell'altro deck</Tooltip>
-                   <Size>58f,29f</Size>
+                   <Size>48f,29f</Size>
                    <NumberStates>2</NumberStates>
                    <State>
                     <Number>0</Number>
@@ -12990,13 +13483,13 @@ BATT.</Text>
                  </Connection>
                 </WidgetGroup>
                 <WidgetGroup>
-                 <Size>58f,29f</Size>
+                 <Size>48f,29f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <PushButton>
                    <ObjectName>Amber1</ObjectName>
                    <Tooltip>Parte da solo sulla prossima frase. Tocca per annullare</Tooltip>
-                   <Size>58f,29f</Size>
+                   <Size>48f,29f</Size>
                    <NumberStates>1</NumberStates>
                    <State>
                     <Number>0</Number>
@@ -13017,7 +13510,7 @@ BATT.</Text>
                 <PushButton>
                  <ObjectName>Amber</ObjectName>
                  <TooltipId>cue_default_cue_gotoandstop</TooltipId>
-                 <Size>52f,29f</Size>
+                 <Size>42f,29f</Size>
                  <NumberStates>2</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -13039,9 +13532,33 @@ BATT.</Text>
                  </Connection>
                 </PushButton>
                 <PushButton>
+                 <ObjectName>Blue</ObjectName>
+                 <Tooltip>Copia i BPM dell'altro deck, una volta</Tooltip>
+                 <Size>42f,29f</Size>
+                 <NumberStates>2</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>SYNC</Text>
+                 </State>
+                 <State>
+                  <Number>1</Number>
+                  <Text>SYNC</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel4],beatsync_tempo</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                  <ConnectValueToWidget>false</ConnectValueToWidget>
+                 </Connection>
+                 <Connection>
+                  <ConfigKey>[Channel4],bpm_matched</ConfigKey>
+                  <ConnectValueFromWidget>false</ConnectValueFromWidget>
+                 </Connection>
+                </PushButton>
+                <PushButton>
                  <ObjectName>Amber</ObjectName>
                  <TooltipId>quantize</TooltipId>
-                 <Size>52f,29f</Size>
+                 <Size>42f,29f</Size>
                  <NumberStates>2</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -13057,6 +13574,25 @@ BATT.</Text>
                   <ButtonState>LeftButton</ButtonState>
                  </Connection>
                 </PushButton>
+                <PushButton>
+                 <ObjectName>Blue</ObjectName>
+                 <TooltipId>slip_mode</TooltipId>
+                 <Size>38f,29f</Size>
+                 <NumberStates>2</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>SLIP</Text>
+                 </State>
+                 <State>
+                  <Number>1</Number>
+                  <Text>SLIP</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel4],slip_enabled</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
                 <WidgetGroup>
                  <Size>1me,1min</Size>
                  <Layout>horizontal</Layout>
@@ -13065,7 +13601,7 @@ BATT.</Text>
                 <PushButton>
                  <ObjectName>Key</ObjectName>
                  <TooltipId>loop_halve</TooltipId>
-                 <Size>28f,29f</Size>
+                 <Size>24f,29f</Size>
                  <NumberStates>1</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -13080,7 +13616,7 @@ BATT.</Text>
                 <PushButton>
                  <ObjectName>Lime</ObjectName>
                  <TooltipId>beatloop_activate</TooltipId>
-                 <Size>52f,29f</Size>
+                 <Size>46f,29f</Size>
                  <NumberStates>2</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -13104,13 +13640,13 @@ BATT.</Text>
                 <BeatSpinBox>
                  <TooltipId>beatloop_size</TooltipId>
                  <ObjectName>Spin</ObjectName>
-                 <Size>44f,29f</Size>
+                 <Size>40f,29f</Size>
                  <Value>[Channel4],beatloop_size</Value>
                 </BeatSpinBox>
                 <PushButton>
                  <ObjectName>Key</ObjectName>
                  <TooltipId>loop_double</TooltipId>
-                 <Size>28f,29f</Size>
+                 <Size>24f,29f</Size>
                  <NumberStates>1</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -13125,7 +13661,7 @@ BATT.</Text>
                 <PushButton>
                  <ObjectName>Key</ObjectName>
                  <TooltipId>reloop_toggle</TooltipId>
-                 <Size>44f,29f</Size>
+                 <Size>38f,29f</Size>
                  <NumberStates>1</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -13683,7 +14219,7 @@ BATT.</Text>
               <Label>
                <ObjectName>SetName</ObjectName>
                <Size>112f,23f</Size>
-               <Text>Sync e salti</Text>
+               <Text>Fase e salti</Text>
                <Alignment>left</Alignment>
               </Label>
               <Label>

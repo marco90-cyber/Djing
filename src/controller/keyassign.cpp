@@ -1,6 +1,5 @@
 #include "djing/controller/keyassign.h"
 
-#include <QDateTime>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -38,7 +37,6 @@ constexpr int kJogs[2] = {0x66, 0x67};
 constexpr int kFxKeys = 8; // con Shift i tasti FX hanno un numero loro, più alto di 8
 constexpr int kBeatLights[2] = {0x54, 0x58};
 constexpr int kBlinkMillis = 260;
-constexpr int kShiftTapMillis = 350; // Shift toccato da solo resta acceso
 constexpr double kWheelStep = 0.004;
 
 int shiftSide(int note) {
@@ -560,34 +558,14 @@ bool KeyLayer::holdsLight(unsigned char status, unsigned char number, unsigned c
     return m_lights.count(number) > 0 || (m_airPlus && shiftSide(number) >= 0);
 }
 
-/// Shift vale finché è premuto. Toccato da solo resta acceso, e un altro tocco lo spegne.
-bool KeyLayer::shiftKey(int side, bool down) {
+/// Shift vale solo finché è premuto: lasciato, si spegne.
+void KeyLayer::shiftKey(int side, bool down) {
     const int bit = 1 << side;
-    const qint64 now = QDateTime::currentMSecsSinceEpoch();
-    if (down) {
-        if (m_locked) {
-            m_locked = 0;
-            m_shiftUsed = true; // questo tocco serve a spegnerlo
-        } else {
-            m_shiftUsed = false;
-        }
-        m_shiftTime = now;
-        m_shift |= bit;
-        light(kShiftNotes[side], true);
-        return false;
-    }
-    if (!m_shiftUsed && now - m_shiftTime < kShiftTapMillis) {
-        m_locked = bit;
-        light(kShiftNotes[side], true);
-        return true; // per lo script Shift resta premuto
-    }
-    m_shift = 0;
-    light(kShiftNotes[0], false);
-    light(kShiftNotes[1], false);
-    return false;
+    m_shift = down ? m_shift | bit : m_shift & ~bit;
+    light(kShiftNotes[side], down);
 }
 
-bool KeyLayer::receive(unsigned char status, unsigned char& number, unsigned char value) {
+bool KeyLayer::receive(unsigned char status, unsigned char number, unsigned char value) {
     const int kind = status & 0xF0;
     if (kind != 0x80 && kind != 0x90 && kind != 0xB0) {
         return false;
@@ -601,18 +579,8 @@ bool KeyLayer::receive(unsigned char status, unsigned char& number, unsigned cha
         const int note = 0x90 | (status & 0x0F);
         if (m_airPlus) {
             if (const int side = shiftSide(number); side >= 0) {
-                if (down && m_locked && m_locked != 1 << side) {
-                    m_locked = 0; // bloccato dall'altro lato: si spegne e basta
-                    m_shift = 0;
-                }
-                return shiftKey(side, down);
-            }
-            if (down && number != kJogTouch[0] && number != kJogTouch[1]) {
-                m_shiftUsed = true;
-            }
-            const int side = keySide({0x90, number});
-            if (m_locked && side >= 0 && number >= kSideNotes[side] && number < kSideNotes[side] + kFxKeys) {
-                number = static_cast<unsigned char>(number + kFxKeys);
+                shiftKey(side, down);
+                return false;
             }
         }
         const PhysicalKey key{note, number, m_shift != 0};
@@ -626,7 +594,6 @@ bool KeyLayer::receive(unsigned char status, unsigned char& number, unsigned cha
         return press(key, down);
     }
 
-    m_shiftUsed = m_shiftUsed || m_shift != 0; // Shift con una manopola o la jog non è un tocco da solo
     int base = number;
     const bool fine = number >= 0x20 && number < 0x40 && (!m_airPlus || isAirKnob(number - 0x20));
     if (fine) {
@@ -688,7 +655,11 @@ void KeyLayer::send(const ConfigKey& control, bool down) {
 bool KeyLayer::press(const PhysicalKey& key, bool down) {
     const int id = key.status << 8 | key.number;
     if (!down) {
-        const auto held = m_held.find(id);
+        auto held = m_held.find(id);
+        if (const int side = keySide(key); held == m_held.end() && m_airPlus && side >= 0 &&
+                key.number >= kSideNotes[side] && key.number < kSideNotes[side] + kFxKeys) {
+            held = m_held.find(id + kFxKeys); // premuto con Shift, lasciato dopo aver lasciato Shift
+        }
         if (held == m_held.end()) {
             return false;
         }

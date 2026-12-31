@@ -314,6 +314,12 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
     QAtomicInt m_djingResume;
     mixxx::audio::FramePos m_djingPosition;
     double m_djingRate = 0;
+    void djingSetSignal();
+    // slip: rate normale del brano, parentesi aperta (scratch, loop, reverse), salto su un cue
+    double m_djingPlayRate = 0;
+    bool m_djingAside = false;
+    bool m_djingJumped = false;
+    bool m_djingReturning = false;
     std::atomic<double> m_djingSilentFrames{0};
 """),
           ("#include <QAtomicInt>\n", "#include <QAtomicInt>\n#include <atomic>\n"))
@@ -330,6 +336,154 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
     }
 
     // Start buffer processing after all EngineContols are up to date
+"""),
+          # slip: finito lo scratch, il loop o il reverse il brano riprende da solo
+          ("void EngineBuffer::processSlip(std::size_t bufferSize) {\n    // Do a single read from m_bSlipEnabled so we don't run in to race conditions.\n    bool enabled = m_pSlipButton->toBool();\n    if (enabled != m_bSlipEnabledProcessing) {\n        m_bSlipEnabledProcessing = enabled;\n        if (enabled) {\n            m_slipPos = m_playPos;\n            m_dSlipRate = m_rate_old;\n        } else {\n            // TODO(owen) assuming that looping will get canceled properly\n            seekExact(m_slipPos.toNearestFrameBoundary());\n            m_slipPos = mixxx::audio::kStartFramePos;\n        }\n    }\n\n    // Increment slip position even if it was just toggled -- this ensures the position is correct.\n    if (enabled) {\n        // `bufferSize` originates from `SoundManager::onDeviceOutputCallback`\n        // and is always a multiple of channel count, so we can safely use integer division\n        // to find the number of frames per buffer here.\n        //\n        // TODO: Check if we can replace `bufferSize` with the number of\n        // frames per buffer in most engine method signatures to avoid this\n        // back and forth calculations.\n        const std::size_t bufferFrameCount = bufferSize / m_channelCount;\n        DEBUG_ASSERT(bufferFrameCount * m_channelCount == bufferSize);\n        const mixxx::audio::FrameDiff_t slipDelta =\n                static_cast<mixxx::audio::FrameDiff_t>(bufferFrameCount) * m_dSlipRate;\n        // Simulate looping if a regular loop is active or repeat is enabled\n        bool looping = m_pLoopingControl->isLoopingEnabled();\n        if ((looping || m_pRepeat->toBool()) &&\n                m_pLoopingControl->loopOrRepeatWasEnabledBeforeSlipEnable() &&\n                !m_pLoopingControl->isLoopRollActive()) {\n            const mixxx::audio::FramePos newPos = m_slipPos + slipDelta;\n            m_slipPos = m_pLoopingControl->adjustedPositionForCurrentLoopOrRepeat(\n                    newPos,\n                    m_dSlipRate < 0);\n            if (looping) {\n                m_slipModeState = SlipModeState::Armed;\n            } else { // repeat\n                m_slipModeState = SlipModeState::Running;\n            }\n        } else {\n            m_slipPos += slipDelta;\n            m_slipModeState = SlipModeState::Running;\n        }\n    } else {\n        m_slipModeState = SlipModeState::Disabled;\n    }\n}\n",
+           """void EngineBuffer::processSlip(std::size_t bufferSize) {
+    // Do a single read from m_bSlipEnabled so we don't run in to race conditions.
+    const bool enabled = m_pSlipButton->toBool();
+
+    // Djing: scratch, loop e reverse sono una parentesi. Quando finiscono il brano riprende
+    // dove sarebbe arrivato, senza aspettare che si spenga lo slip. Fuori dalla parentesi lo slip
+    // segue il brano, quindi spegnerlo non fa nessun salto. Un salto su un cue vale come parentesi
+    // aperta fino a quando si spegne lo slip.
+    const bool playing = m_playButton->toBool();
+    const bool ownLoop = m_pLoopingControl->isLoopingEnabled() &&
+            (m_pLoopingControl->isLoopRollActive() ||
+                    !m_pLoopingControl->loopOrRepeatWasEnabledBeforeSlipEnable());
+    const bool aside = m_scratching_old || (m_reverse_old && m_speed_old != 0) || ownLoop;
+    if (!m_scratching_old && !(m_reverse_old && m_speed_old != 0)) {
+        m_djingPlayRate = playing ? m_rate_old : 0;
+    }
+    if (enabled != m_bSlipEnabledProcessing) {
+        m_bSlipEnabledProcessing = enabled;
+        if (enabled) {
+            m_slipPos = m_playPos;
+            m_dSlipRate = m_djingPlayRate;
+            m_djingJumped = false;
+        } else {
+            if (m_djingAside || m_djingJumped) {
+                m_slipPos += static_cast<double>(bufferSize / m_channelCount) * m_dSlipRate;
+                seekExact(m_slipPos.toNearestFrameBoundary());
+            }
+            m_slipPos = mixxx::audio::kStartFramePos;
+            m_djingJumped = false;
+        }
+        m_djingAside = enabled && aside;
+        if (enabled) {
+            m_slipModeState = SlipModeState::Running;
+            return;
+        }
+    }
+
+    // Increment slip position even if it was just toggled -- this ensures the position is correct.
+    if (enabled && !aside && !m_djingAside && (!m_djingJumped || !playing)) {
+        // il brano va per la sua strada
+        m_slipPos = m_playPos;
+        m_dSlipRate = m_djingPlayRate;
+        m_djingJumped = false;
+        m_slipModeState = SlipModeState::Running;
+    } else if (enabled) {
+        // `bufferSize` originates from `SoundManager::onDeviceOutputCallback`
+        // and is always a multiple of channel count, so we can safely use integer division
+        // to find the number of frames per buffer here.
+        //
+        // TODO: Check if we can replace `bufferSize` with the number of
+        // frames per buffer in most engine method signatures to avoid this
+        // back and forth calculations.
+        const std::size_t bufferFrameCount = bufferSize / m_channelCount;
+        DEBUG_ASSERT(bufferFrameCount * m_channelCount == bufferSize);
+        const mixxx::audio::FrameDiff_t slipDelta =
+                static_cast<mixxx::audio::FrameDiff_t>(bufferFrameCount) * m_dSlipRate;
+        // Simulate looping if a regular loop is active or repeat is enabled
+        bool looping = m_pLoopingControl->isLoopingEnabled();
+        if ((looping || m_pRepeat->toBool()) &&
+                m_pLoopingControl->loopOrRepeatWasEnabledBeforeSlipEnable() &&
+                !m_pLoopingControl->isLoopRollActive()) {
+            const mixxx::audio::FramePos newPos = m_slipPos + slipDelta;
+            m_slipPos = m_pLoopingControl->adjustedPositionForCurrentLoopOrRepeat(
+                    newPos,
+                    m_dSlipRate < 0);
+            if (looping) {
+                m_slipModeState = SlipModeState::Armed;
+            } else { // repeat
+                m_slipModeState = SlipModeState::Running;
+            }
+        } else {
+            m_slipPos += slipDelta;
+            m_slipModeState = SlipModeState::Running;
+        }
+        if (m_djingAside && !aside) {
+            // parentesi finita
+            if (playing) {
+                m_djingReturning = true;
+                seekExact(m_slipPos.toNearestFrameBoundary());
+            }
+            m_djingJumped = false;
+        }
+        m_djingAside = aside;
+    } else {
+        m_slipModeState = SlipModeState::Disabled;
+    }
+}
+"""),
+          ("    if (m_iSeekPhaseQueued.fetchAndStoreRelease(0)) {\n", """    if (seekType != SEEK_NONE && m_bSlipEnabledProcessing && !paused) {
+        m_djingJumped = m_djingJumped || !m_djingReturning;
+    }
+    m_djingReturning = false;
+    if (m_iSeekPhaseQueued.fetchAndStoreRelease(0)) {
+"""),
+          ("    m_dSlipRate = 0;\n", "    m_dSlipRate = 0;\n    m_djingAside = false;\n    m_djingJumped = false;\n"),
+          # passando da brano a stem il motore della tonalita' va rifatto (10 MB di memoria): lo fa chi carica,
+          # non il giro audio, altrimenti si ferma per un attimo anche l'altro deck
+          ("    m_pTrackSamples->set(trackNumFrame.toEngineSamplePos());\n    m_pTrackSampleRate->set(trackSampleRate.toDouble());\n",
+           """    djingSetSignal();
+
+    m_pTrackSamples->set(trackNumFrame.toEngineSamplePos());
+    m_pTrackSampleRate->set(trackSampleRate.toDouble());
+"""),
+          ("""    m_sampleRate = mixxx::audio::SampleRate::fromDouble(m_pSampleRate->get());
+
+    // If the sample rate has changed, force Rubberband to reset so that
+    // it doesn't reallocate when the user engages keylock during playback.
+    // We do this even if rubberband is not active.
+    m_pScaleLinear->setSignal(m_sampleRate, m_channelCount);
+    m_pScaleST->setSignal(m_sampleRate, m_channelCount);
+#ifdef __RUBBERBAND__
+    m_pScaleRB->setSignal(m_sampleRate, m_channelCount);
+#endif
+
+    if (isTrackLoaded() && m_pause.tryLock()) {
+        processTrackLocked(pOutput, bufferSize, m_sampleRate);
+        // release the pauselock
+        m_pause.unlock();
+    } else {
+""", """    const bool djingLocked = m_pause.tryLock();
+    if (djingLocked) {
+        djingSetSignal();
+    }
+
+    if (djingLocked && isTrackLoaded()) {
+        processTrackLocked(pOutput, bufferSize, m_sampleRate);
+        // release the pauselock
+        m_pause.unlock();
+    } else {
+        if (djingLocked) {
+            m_pause.unlock();
+        }
+"""),
+          ("void EngineBuffer::process(CSAMPLE* pOutput, const std::size_t bufferSize) {\n", """/// Con m_pause chiuso: prepara i motori di velocita' e tonalita' per i canali del brano.
+/// Se non cambia niente non fa niente.
+void EngineBuffer::djingSetSignal() {
+    m_sampleRate = mixxx::audio::SampleRate::fromDouble(m_pSampleRate->get());
+    m_pScaleLinear->setSignal(m_sampleRate, m_channelCount);
+    m_pScaleST->setSignal(m_sampleRate, m_channelCount);
+#ifdef __RUBBERBAND__
+    m_pScaleRB->setSignal(m_sampleRate, m_channelCount);
+#endif
+}
+
+void EngineBuffer::process(CSAMPLE* pOutput, const std::size_t bufferSize) {
 """),
           # uscendo da un roll proprio a fine giro la lettura e' gia' tornata indietro: il salto serve comunque
           ("    if (position != m_playPos) {\n        if (kLogger", "    if (position != m_playPos || (!paused && (seekType & SEEK_EXACT))) {\n        if (kLogger"),

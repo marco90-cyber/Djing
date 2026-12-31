@@ -9,6 +9,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - SYNC copia una volta i BPM dell'altro deck e resta acceso finché sono uguali; ALLINEA mette a tempo le battute; la barretta accanto dice se sei in anticipo o in ritardo
 - Velocità ±8, 16, 24, 32, 50 o 100% per ogni deck, con il tasto 0 per tornare all'originale
 - Hot cue, loop, loop roll, slicer, salti, slip, censura, reverse, giro indietro, freno, cambio e accordo del tono, cue 1 suonato in 8 note
+- Slip: finito lo scratch, il loop o il reverse il brano riprende da solo dove sarebbe arrivato
 - Partenza automatica sulla prossima frase dell'altro deck (tasto destro su Play)
 - Conto alla rovescia in battute verso il prossimo cue
 - Intro, groove, salita, drop, break e finale riconosciuti da soli e colorati sotto l'onda intera, con le battute che mancano alla parte successiva
@@ -29,7 +30,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - Cartelle: l'albero delle cartelle con la musica, con il numero dei brani. Tasto destro per aggiungerne, aggiornare o togliere; si trascinano anche da Esplora file
 - ADATTI: i brani della libreria con un punteggio da 0 a 100 e il motivo, in base a tonalità, BPM e brani già suonati
 - Hercules DJControl AIR+ pronto appena lo colleghi, anche a Djing aperto; se manca il driver o lo usa un altro programma, un messaggio lo dice
-- Finestra dei tasti (IMPOSTAZIONI, TASTI AIR+): l'elenco di tutti i tasti, manopole e luci con la loro azione, anche con Shift o tenuti premuti. Premi un tasto sul controller e si seleziona da solo; a destra scegli l'azione, o la prendi dallo schermo col contagocce
+- Finestra dei tasti (IMPOSTAZIONI, TASTI AIR+): l'elenco di tutti i tasti, manopole e luci con la loro azione, anche con Shift premuto o tenuti premuti. Premi un tasto sul controller e si seleziona da solo; a destra scegli l'azione, o la prendi dallo schermo col contagocce
 - Anche le luci si scelgono: cosa mostrano, se lampeggiano, o spente
 - Più mappature con nome: di serie "2026" (come VirtualDJ) e "Djing"
 - Clic su FILTRO: cambia l'effetto della manopola (Eco, Riverbero, Flanger, Crush)
