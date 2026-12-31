@@ -1,0 +1,571 @@
+#include "djing/deck/djtools.h"
+
+#include "djing/deck/stemstore.h"
+
+#include <QDateTime>
+#include <QDir>
+#include <QFutureWatcher>
+#include <QRegularExpression>
+#include <QtConcurrentRun>
+#include <algorithm>
+#include <cmath>
+#include <functional>
+
+#include "control/controlobject.h"
+#include "control/controlpotmeter.h"
+#include "control/controlproxy.h"
+#include "control/controlpushbutton.h"
+#include "mixer/basetrackplayer.h"
+#include "mixer/deck.h"
+#include "mixer/playermanager.h"
+#include "mixer/sampler.h"
+#include "moc_djtools.cpp"
+#include "track/beats.h"
+#include "track/track.h"
+
+namespace {
+constexpr int kDecks = 4;
+constexpr int kSlices = 8;
+constexpr int kSamplers = 8;
+constexpr int kPhraseBeats = 16;
+constexpr int kTickMillis = 10;
+constexpr double kPhraseAhead = 0.08;
+constexpr double kMaxClipSeconds = 60;
+constexpr double kSpinBackSeconds = 0.9;
+constexpr double kBrakeSeconds = 1.2;
+constexpr std::array<int, 8> kNotes = {-5, -3, -2, 0, 2, 3, 5, 7};
+const QString kGroup = QStringLiteral("[Djing]");
+
+/// Posizione del deck in campioni per canale, o non valida.
+mixxx::audio::FramePos position(const QString& group) {
+    const double samples = ControlObject::get(ConfigKey(group, QStringLiteral("track_samples")));
+    if (samples <= 0) {
+        return mixxx::audio::kInvalidFramePos;
+    }
+    return mixxx::audio::FramePos::fromEngineSamplePos(
+            samples * ControlObject::get(ConfigKey(group, QStringLiteral("playposition"))));
+}
+} // namespace
+
+namespace djing {
+
+const std::vector<DjTools::Option>& DjTools::options() {
+    static const std::vector<Option> kOptions = {
+            {"auto_bpm", "Quando carico un brano, copia i BPM dell'altro deck se sono vicini"},
+            {"auto_key", "Quando carico un brano, accordalo se basta un semitono"},
+            {"auto_cue", "Quando carico un brano, passa la cuffia su quel deck"},
+            {"auto_fx", "Quando carico un brano, togli gli effetti da quel deck"},
+            {"smart_play", "Quando premo Play, parti a tempo con l'altro deck se i BPM sono uguali"},
+            {"fader_start", "Fai partire il deck quando alzo il volume da zero"}};
+    return kOptions;
+}
+
+DjTools::DjTools(UserSettingsPointer pConfig, PlayerManager* pPlayerManager, QObject* pParent)
+        : QObject(pParent),
+          m_pConfig(pConfig),
+          m_pPlayerManager(pPlayerManager) {
+    for (int i = 0; i < kDecks; ++i) {
+        auto pDeck = std::make_unique<Deck>();
+        Deck& deck = *pDeck;
+        deck.number = i + 1;
+        deck.group = QStringLiteral("[Channel%1]").arg(i + 1);
+        deck.pSlice = std::make_unique<ControlObject>(
+                ConfigKey(deck.group, QStringLiteral("slice_now")));
+        deck.pSlice->setReadOnly();
+        for (int pad = 0; pad < kSlices; ++pad) {
+            button(deck, QStringLiteral("slice_%1").arg(pad + 1), [this, &deck, pad](bool pressed) {
+                slice(deck, pad, pressed);
+            });
+            button(deck, QStringLiteral("note_%1").arg(pad + 1), [this, &deck, pad](bool pressed) {
+                if (pressed) {
+                    playNote(deck, kNotes[pad]);
+                }
+            });
+        }
+        button(deck, QStringLiteral("spinback"), [this, &deck](bool pressed) {
+            if (pressed) {
+                startSpin(deck, Spin::Back);
+            }
+        });
+        button(deck, QStringLiteral("brake"), [this, &deck](bool pressed) {
+            if (pressed) {
+                startSpin(deck, Spin::Brake);
+            }
+        });
+        button(deck, QStringLiteral("capture"), [this, &deck](bool pressed) {
+            if (pressed) {
+                capture(deck);
+            }
+        });
+        deck.pPhrase = std::make_unique<ControlPushButton>(
+                ConfigKey(deck.group, QStringLiteral("play_on_phrase")));
+        deck.pPhrase->setButtonMode(mixxx::control::ButtonMode::Toggle);
+        button(deck, QStringLiteral("phrase_toggle"), [&deck](bool pressed) {
+            if (!pressed) { // al rilascio: il tasto Play sparisce appena agisce
+                deck.pPhrase->set(deck.pPhrase->toBool() ? 0 : 1);
+            }
+        });
+
+        // 3 manopole dell'equalizzatore: voce, strumenti, ritmo. Al centro = originale
+        deck.pStemEq = std::make_unique<ControlPushButton>(
+                ConfigKey(deck.group, QStringLiteral("stem_eq")));
+        deck.pStemEq->setButtonMode(mixxx::control::ButtonMode::Toggle);
+        connect(deck.pStemEq.get(), &ControlObject::valueChanged, this, [this, &deck](double on) {
+            if (on <= 0) {
+                for (const auto& pKnob : deck.stemKnobs) {
+                    pKnob->set(1);
+                }
+            }
+            applyStemEq(deck);
+        });
+        const char* const names[3] = {"stem_vocal", "stem_music", "stem_beat"};
+        for (int k = 0; k < 3; ++k) {
+            deck.stemKnobs[k] = std::make_unique<ControlPotmeter>(
+                    ConfigKey(deck.group, QString::fromLatin1(names[k])), 0, 2, false, true, false, false, 1.0);
+            deck.stemKnobs[k]->set(1);
+            connect(deck.stemKnobs[k].get(), &ControlObject::valueChanged, this, [this, &deck](double) {
+                applyStemEq(deck);
+            });
+        }
+        m_decks.push_back(std::move(pDeck));
+    }
+    for (int sampler = 1; sampler <= kSamplers; ++sampler) {
+        auto pPad = std::make_unique<ControlPushButton>(
+                ConfigKey(kGroup, QStringLiteral("sample_%1").arg(sampler)));
+        connect(pPad.get(), &ControlObject::valueChanged, this, [this, sampler](double v) {
+            if (v > 0) {
+                playSample(sampler);
+            }
+        });
+        m_samplePads.push_back(std::move(pPad));
+        auto pChange = std::make_unique<ControlPushButton>(
+                ConfigKey(kGroup, QStringLiteral("sample_%1_change").arg(sampler)));
+        connect(pChange.get(), &ControlObject::valueChanged, this, [this, sampler](double v) {
+            if (v > 0) {
+                changeSample(sampler);
+            }
+        });
+        m_samplePads.push_back(std::move(pChange));
+    }
+    connect(m_pPlayerManager, &PlayerManager::numberOfDecksChanged, this, [this] { addDecks(); });
+    addDecks();
+
+    m_timer.setTimerType(Qt::PreciseTimer);
+    connect(&m_timer, &QTimer::timeout, this, [this] {
+        for (const auto& pDeck : m_decks) {
+            if (pDeck->pPlayer) {
+                updateSpin(*pDeck);
+                updatePhrase(*pDeck);
+                updateSlice(*pDeck);
+                if (pDeck->pStemEq->toBool() && value(*pDeck, "stems_state") != 3) {
+                    pDeck->pStemEq->set(0); // senza stem le manopole tornano all'equalizzatore
+                    for (const auto& pKnob : pDeck->stemKnobs) {
+                        pKnob->set(1);
+                    }
+                }
+            }
+        }
+    });
+    m_timer.start(kTickMillis);
+}
+
+DjTools::~DjTools() = default;
+
+ControlPushButton* DjTools::button(
+        Deck& deck, const QString& name, std::function<void(bool)> action) {
+    auto pButton = std::make_unique<ControlPushButton>(ConfigKey(deck.group, name));
+    connect(pButton.get(), &ControlObject::valueChanged, this, [action](double v) {
+        action(v > 0);
+    });
+    deck.buttons.push_back(std::move(pButton));
+    return deck.buttons.back().get();
+}
+
+void DjTools::addDecks() {
+    for (int i = 0; i < std::min(kDecks, m_pPlayerManager->numberOfDecks()); ++i) {
+        Deck& deck = *m_decks[i];
+        if (deck.pPlayer) {
+            continue;
+        }
+        deck.pPlayer = m_pPlayerManager->getDeck(i);
+        deck.pPlay = std::make_unique<ControlProxy>(deck.group, QStringLiteral("play"), this);
+        deck.pPlay->connectValueChanged(this, [this, &deck](double v) {
+            playChanged(deck, v > 0);
+        });
+        deck.pVolume = std::make_unique<ControlProxy>(deck.group, QStringLiteral("volume"), this);
+        deck.lastVolume = deck.pVolume->get();
+        deck.pVolume->connectValueChanged(this, [this, &deck](double v) {
+            volumeChanged(deck, v);
+        });
+        connect(
+                deck.pPlayer,
+                &BaseTrackPlayer::newTrackLoaded,
+                this,
+                [this, &deck] { trackLoaded(deck); },
+                Qt::QueuedConnection);
+    }
+}
+
+double DjTools::value(const Deck& deck, const char* name) const {
+    return ControlObject::get(ConfigKey(deck.group, QString::fromLatin1(name)));
+}
+
+void DjTools::set(const Deck& deck, const char* name, double v) const {
+    ControlObject::set(ConfigKey(deck.group, QString::fromLatin1(name)), v);
+}
+
+void DjTools::trigger(const Deck& deck, const char* name) const {
+    set(deck, name, 1);
+    set(deck, name, 0);
+}
+
+bool DjTools::option(const char* key) const {
+    return m_pConfig->getValue(ConfigKey(kGroup, QString::fromLatin1(key)), false);
+}
+
+const DjTools::Deck* DjTools::playingOther(const Deck& deck) const {
+    for (const auto& pOther : m_decks) {
+        if (pOther.get() != &deck && pOther->pPlayer && pOther->pPlay->toBool() &&
+                value(*pOther, "bpm") > 0) {
+            return pOther.get();
+        }
+    }
+    return nullptr;
+}
+
+// ------------------------------------------------------------------- slicer
+
+void DjTools::slice(Deck& deck, int pad, bool pressed) {
+    if (!deck.pPlayer) {
+        return;
+    }
+    if (!pressed) {
+        if (deck.slicePad != pad) {
+            return; // nel frattempo è stato premuto un altro pad
+        }
+        deck.slicePad = -1;
+        if (value(deck, "loop_enabled") > 0) {
+            trigger(deck, "reloop_toggle");
+        }
+        set(deck, "slip_enabled", 0); // torna dove sarebbe arrivato il brano
+        return;
+    }
+    const TrackPointer pTrack = deck.pPlayer->getLoadedTrack();
+    const mixxx::BeatsPointer pBeats = pTrack ? pTrack->getBeats() : nullptr;
+    const auto now = position(deck.group);
+    if (!pBeats || !now.isValid()) {
+        return;
+    }
+    // la finestra segue il brano: 8 battute per volta, contate dall'inizio della griglia.
+    // Durante una fetta il brano "vero" va avanti in slip, quindi si riparte dalla fetta attuale.
+    const auto beat = pBeats->findPrevBeat(now);
+    if (!beat.isValid()) {
+        return;
+    }
+    const int count = beat >= pBeats->firstBeat()
+            ? std::max(0, pBeats->numBeatsInRange(pBeats->firstBeat(), beat) - 1)
+            : 0;
+    const int current = count % kSlices;
+    const auto start = pBeats->findNBeatsFromPosition(beat, pad - current);
+    const auto end = pBeats->findNBeatsFromPosition(start, 1);
+    if (!start.isValid() || !end.isValid() || start < mixxx::audio::kStartFramePos) {
+        return;
+    }
+    const double samples = value(deck, "track_samples");
+    if (end.toEngineSamplePos() > samples) {
+        return;
+    }
+    deck.slicePad = pad;
+    set(deck, "slip_enabled", 1);
+    if (value(deck, "loop_enabled") > 0) {
+        trigger(deck, "reloop_toggle");
+    }
+    // stessa posizione dentro la battuta: il ritmo non si sposta
+    const double inside = now - beat;
+    set(deck, "loop_start_position", start.toEngineSamplePos());
+    set(deck, "loop_end_position", end.toEngineSamplePos());
+    set(deck, "playposition", (start + inside).toEngineSamplePos() / samples);
+    QTimer::singleShot(30, this, [this, &deck, pad] {
+        if (deck.slicePad == pad && value(deck, "loop_enabled") <= 0) {
+            trigger(deck, "reloop_toggle");
+        }
+    });
+}
+
+void DjTools::updateSlice(Deck& deck) {
+    int now = 0;
+    const TrackPointer pTrack = deck.pPlayer->getLoadedTrack();
+    const mixxx::BeatsPointer pBeats = pTrack ? pTrack->getBeats() : nullptr;
+    if (pBeats && deck.pPlay->toBool()) {
+        const auto beat = pBeats->findPrevBeat(position(deck.group));
+        if (beat.isValid() && beat >= pBeats->firstBeat()) {
+            now = std::max(0, pBeats->numBeatsInRange(pBeats->firstBeat(), beat) - 1) % kSlices + 1;
+        }
+    }
+    if (static_cast<int>(deck.pSlice->get()) != now) {
+        deck.pSlice->forceSet(now);
+    }
+}
+
+// ---------------------------------------------------------- note, giro, freno
+
+void DjTools::playNote(Deck& deck, int semitones) {
+    if (!deck.pPlayer || !deck.pPlayer->getLoadedTrack()) {
+        return;
+    }
+    set(deck, "pitch_adjust", semitones);
+    trigger(deck, value(deck, "hotcue_1_status") > 0 ? "hotcue_1_gotoandplay" : "cue_gotoandplay");
+}
+
+void DjTools::startSpin(Deck& deck, Spin spin) {
+    if (!deck.pPlayer || !deck.pPlay->toBool() || deck.spin != Spin::None) {
+        return;
+    }
+    deck.spin = spin;
+    deck.spinFrom = value(deck, "rate_ratio");
+    deck.spinTime.start();
+    set(deck, "scratch2", spin == Spin::Back ? -10 : deck.spinFrom);
+    set(deck, "scratch2_enable", 1);
+}
+
+void DjTools::updateSpin(Deck& deck) {
+    if (deck.spin == Spin::None) {
+        return;
+    }
+    const double seconds = deck.spinTime.nsecsElapsed() / 1e9;
+    const bool back = deck.spin == Spin::Back;
+    const double done = seconds / (back ? kSpinBackSeconds : kBrakeSeconds);
+    if (done < 1 && deck.pPlay->toBool()) {
+        set(deck, "scratch2", back ? -10 * std::pow(1 - done, 1.7) : deck.spinFrom * (1 - done));
+        return;
+    }
+    deck.spin = Spin::None;
+    set(deck, "scratch2", 0);
+    deck.pPlay->set(0);
+    set(deck, "scratch2_enable", 0);
+}
+
+// -------------------------------------------------------- partenza sulla frase
+
+void DjTools::updatePhrase(Deck& deck) {
+    if (!deck.pPhrase->toBool()) {
+        return;
+    }
+    if (deck.pPlay->toBool() || !deck.pPlayer->getLoadedTrack()) {
+        deck.pPhrase->set(0);
+        return;
+    }
+    const Deck* pOther = playingOther(deck);
+    const TrackPointer pTrack = pOther ? pOther->pPlayer->getLoadedTrack() : nullptr;
+    const mixxx::BeatsPointer pBeats = pTrack ? pTrack->getBeats() : nullptr;
+    const auto now = pOther ? position(pOther->group) : mixxx::audio::kInvalidFramePos;
+    if (!pBeats || !now.isValid()) {
+        deck.pPhrase->set(0); // niente da aspettare: parte subito
+        deck.pPlay->set(1);
+        return;
+    }
+    const auto next = pBeats->findNextBeat(now);
+    const auto first = pBeats->firstBeat();
+    if (!next.isValid()) {
+        return;
+    }
+    const int index = next > first ? pBeats->numBeatsInRange(first, next) - 1 : 0;
+    if (index % kPhraseBeats != 0) {
+        return;
+    }
+    const double speed = value(*pOther, "rate_ratio") * value(*pOther, "track_samplerate");
+    const double seconds = speed > 0 ? (next - now) / speed : 0;
+    if (seconds > kPhraseAhead || deck.phraseSoon) {
+        return; // la posizione arriva a scatti di un blocco audio: ci si prepara un po' prima
+    }
+    deck.phraseSoon = true;
+    QTimer::singleShot(static_cast<int>(seconds * 1000), Qt::PreciseTimer, this, [this, &deck] {
+        deck.phraseSoon = false;
+        if (deck.pPhrase->toBool()) {
+            deck.pPhrase->set(0);
+            deck.pPlay->set(1);
+            trigger(deck, "beatsync_phase");
+        }
+    });
+}
+
+// -------------------------------------------------------------- stem con l'EQ
+
+void DjTools::applyStemEq(Deck& deck) {
+    const auto gain = [&deck](int knob) {
+        return std::min(1.0, deck.stemKnobs[knob]->get());
+    };
+    const std::array<double, 4> volumes = {gain(2), gain(2), gain(1), gain(0)};
+    for (int stem = 0; stem < 4; ++stem) {
+        const ConfigKey key(QStringLiteral("[Channel%1_Stem%2]").arg(deck.number).arg(stem + 1),
+                QStringLiteral("volume"));
+        if (ControlObject::exists(key)) {
+            ControlObject::set(key, volumes[stem]);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- campioni
+
+void DjTools::playSample(int sampler) {
+    const QString group = QStringLiteral("[Sampler%1]").arg(sampler);
+    const auto key = [&group](const char* name) {
+        return ConfigKey(group, QString::fromLatin1(name));
+    };
+    // un campione che gira in loop si ferma con un secondo tocco, gli altri ripartono
+    if (ControlObject::toBool(key("play")) && ControlObject::toBool(key("repeat"))) {
+        ControlObject::set(key("play"), 0);
+        return;
+    }
+    ControlObject::set(key("cue_gotoandplay"), 1);
+    ControlObject::set(key("cue_gotoandplay"), 0);
+}
+
+void DjTools::changeSample(int sampler) {
+    const QString group = QStringLiteral("[Sampler%1]").arg(sampler);
+    const bool full = ControlObject::toBool(ConfigKey(group, QStringLiteral("track_loaded")));
+    if (full) {
+        ControlObject::set(ConfigKey(group, QStringLiteral("play")), 0);
+        ControlObject::set(ConfigKey(group, QStringLiteral("repeat")), 0);
+    }
+    const ConfigKey action(group, full ? QStringLiteral("eject") : QStringLiteral("LoadSelectedTrack"));
+    ControlObject::set(action, 1);
+    ControlObject::set(action, 0);
+}
+
+void DjTools::capture(Deck& deck) {
+    const TrackPointer pTrack = deck.pPlayer ? deck.pPlayer->getLoadedTrack() : TrackPointer();
+    if (!pTrack) {
+        return;
+    }
+    int sampler = 0;
+    for (int i = 1; i <= kSamplers && sampler == 0; ++i) {
+        if (!ControlObject::toBool(ConfigKey(
+                    QStringLiteral("[Sampler%1]").arg(i), QStringLiteral("track_loaded")))) {
+            sampler = i;
+        }
+    }
+    if (sampler == 0) {
+        return; // tutti pieni: non si cancella niente di nascosto
+    }
+    // il loop acceso, altrimenti le ultime battute (quante dice la misura del loop)
+    double start = value(deck, "loop_start_position") / 2;
+    double end = value(deck, "loop_end_position") / 2;
+    if (value(deck, "loop_enabled") <= 0) {
+        const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+        const auto now = position(deck.group);
+        if (!pBeats || !now.isValid()) {
+            return;
+        }
+        const auto last = pBeats->findPrevBeat(now);
+        const int beats = std::max(1, static_cast<int>(std::lround(value(deck, "beatloop_size"))));
+        const auto first = last.isValid() ? pBeats->findNBeatsFromPosition(last, -beats)
+                                          : mixxx::audio::kInvalidFramePos;
+        if (!first.isValid() || first < mixxx::audio::kStartFramePos) {
+            return;
+        }
+        start = first.value();
+        end = last.value();
+    }
+    const double seconds = (end - start) / std::max(1.0, value(deck, "track_samplerate"));
+    if (seconds <= 0.02 || seconds > kMaxClipSeconds) {
+        return;
+    }
+    QDir folder(m_pConfig->getSettingsPath());
+    folder.mkpath(QStringLiteral("djing-campioni"));
+    QString title = pTrack->getTitle();
+    static const QRegularExpression kUnsafe(QStringLiteral("[^\\w \\-]"),
+            QRegularExpression::UseUnicodePropertiesOption);
+    title.remove(kUnsafe);
+    const QString file = folder.filePath(QStringLiteral("djing-campioni/%1 %2.wav")
+                    .arg(title.trimmed().left(40),
+                            QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd HHmmss"))));
+    const double rate = value(deck, "rate_ratio");
+    const QString group = QStringLiteral("[Sampler%1]").arg(sampler);
+    auto* pWatcher = new QFutureWatcher<bool>(this);
+    connect(pWatcher, &QFutureWatcher<bool>::finished, this, [this, pWatcher, file, sampler, group, rate] {
+        const bool ok = pWatcher->result();
+        pWatcher->deleteLater();
+        Sampler* pSampler = m_pPlayerManager->getSampler(sampler - 1);
+        if (!ok || !pSampler) {
+            return;
+        }
+        connect(
+                pSampler,
+                &BaseTrackPlayer::newTrackLoaded,
+                this,
+                [group, rate] {
+                    ControlObject::set(ConfigKey(group, QStringLiteral("repeat")), 1);
+                    ControlObject::set(ConfigKey(group, QStringLiteral("rate_ratio")), rate);
+                },
+                static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
+        m_pPlayerManager->slotLoadLocationToPlayer(file, group, false);
+    });
+    pWatcher->setFuture(QtConcurrent::run(stems::saveClip,
+            pTrack,
+            static_cast<SINT>(std::lround(start)),
+            static_cast<SINT>(std::lround(end)),
+            file));
+}
+
+// --------------------------------------------------------------- automatismi
+
+void DjTools::trackLoaded(Deck& deck) {
+    deck.spin = Spin::None;
+    deck.slicePad = -1;
+    applyStemEq(deck);
+    if (deck.pPlay->toBool()) {
+        return; // stesso brano ricaricato con gli stem, o brano già partito
+    }
+    if (option("auto_fx")) {
+        for (int unit = 1; unit <= 3; ++unit) {
+            ControlObject::set(ConfigKey(QStringLiteral("[EffectRack1_EffectUnit%1]").arg(unit),
+                                       QStringLiteral("group_%1_enable").arg(deck.group)),
+                    0);
+        }
+    }
+    if (option("auto_cue")) {
+        for (const auto& pOther : m_decks) {
+            if (pOther->pPlayer) {
+                set(*pOther, "pfl", pOther.get() == &deck ? 1 : 0);
+            }
+        }
+    }
+    const Deck* pOther = playingOther(deck);
+    if (!pOther) {
+        return;
+    }
+    const double mine = value(deck, "file_bpm");
+    const double other = value(*pOther, "bpm");
+    if (option("auto_bpm") && mine > 0 && std::abs(mine / other - 1) < 0.1) {
+        trigger(deck, "beatsync_tempo");
+    }
+    if (option("auto_key")) {
+        const double before = value(deck, "pitch_adjust");
+        trigger(deck, "sync_key");
+        if (std::abs(value(deck, "pitch_adjust") - before) > 1.05) {
+            set(deck, "pitch_adjust", before);
+        }
+    }
+}
+
+void DjTools::playChanged(Deck& deck, bool play) {
+    if (!play || !option("smart_play")) {
+        return;
+    }
+    const Deck* pOther = playingOther(deck);
+    if (pOther && std::abs(value(deck, "bpm") - value(*pOther, "bpm")) < 0.05) {
+        trigger(deck, "beatsync_phase");
+    }
+}
+
+void DjTools::volumeChanged(Deck& deck, double volume) {
+    const double last = deck.lastVolume;
+    deck.lastVolume = volume;
+    if (last <= 0.01 && volume > 0.01 && option("fader_start") && !deck.pPlay->toBool() &&
+            deck.pPlayer->getLoadedTrack()) {
+        deck.pPlay->set(1);
+    }
+}
+
+} // namespace djing

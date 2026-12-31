@@ -2,31 +2,49 @@
 
 Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https://mixxx.org) (licenza GPL-2.0 o successiva) e non è affiliato al progetto Mixxx.
 
-## Cosa contiene
-
-- `skin/Djing`: la console, generata da `tools/gen_skin.py`
-- `src`: tema scuro dell'app e finestra delle impostazioni a gruppi
-- `defaults`: effetti caricati al primo avvio
-- `controllers`: mappatura per Hercules DJControl AIR+
-- `tools/apply.py`: applica Djing al sorgente ufficiale di Mixxx indicato in `MIXXX_VERSION`
-- `.github/workflows/build.yml`: compila per Windows e crea l'installer nelle Release
-
 ## Funzioni principali
 
+**Deck**
 - 2 o 4 deck, forma d'onda per frequenza, onde affiancate e piatti facoltativi
-- Hot cue, loop, loop roll, beat jump a misura, slip, censura, reverse, cambio e accordo del tono
-- VINYL o JOG per ogni deck, crossfader normale, scratch o invertito
-- 3 effetti assegnabili a ogni deck o al master, filtro per deck, 8 campioni
-- Correzione della griglia dei battiti, stem (con file già separati), automix, registrazione
+- SYNC copia una volta i BPM dell'altro deck e resta acceso finché sono uguali; ALLINEA mette a tempo le battute; la barretta accanto dice se sei in anticipo o in ritardo
+- Velocità ±8, 16, 24, 32, 50 o 100% per ogni deck, con il tasto 0 per tornare all'originale
+- Hot cue, loop, loop roll, slicer, salti, slip, censura, reverse, giro indietro, freno, cambio e accordo del tono, cue 1 suonato in 8 note
+- Partenza automatica sulla prossima frase dell'altro deck (tasto destro su Play)
+- Conto alla rovescia in battute verso il prossimo cue
 
-Le scelte che si fanno una volta sola (vinyl o jog, curva e verso del crossfader, cuffia divisa, pad avanzati, parti da mostrare) sono nel pannello **Impostazioni** della console. Da lì il tasto **Tutte le impostazioni** apre la finestra completa: Suona, Musica, Attrezzatura, In pista.
+**Stem**
+- Voce, batteria, basso e strumenti separati dal deck, con la scheda video (DirectML) o con il processore
+- Il brano continua a suonare mentre si calcolano; il risultato si salva, quindi ogni brano si calcola una volta sola
+- Muti, solo voce, senza voce, solo batteria, effetti su un solo stem, equalizzatore che regola voce, strumenti e ritmo
+
+**Effetti e campioni**
+- 3 effetti assegnabili a ogni deck, a uno stem o al master, scelti dal menu o con le frecce, con tutte le regolazioni a vista
+- Effetti a tempo di Djing: Echo Out, Filtro a tempo, Griglia, Pompa, Salita, Freno
+- 8 campioni; CATTURA ci mette il loop o le ultime battute del deck
+
+**Libreria e aiuti**
+- ADATTI: i brani della libreria con un punteggio da 0 a 100 e il motivo, in base a tonalità, BPM e brani già suonati
+- Automatismi facoltativi: BPM, tonalità, cuffia ed effetti al caricamento, Play a tempo, partenza col fader
+- Automix con MIX ORA, registrazione
+
+Le scelte che si fanno una volta sola sono nel pannello **Impostazioni** della console. Da lì il tasto **Tutte le impostazioni** apre la finestra completa: Suona, Musica, Attrezzatura, In pista.
 
 ## Trucchi
 
 - Clic su ALTI, MEDI o BASSI: toglie quella banda, un altro clic la rimette
 - Clic destro su una manopola o un fader: torna al valore di partenza
-- Clic destro su un campione: carica il brano selezionato
+- Clic destro su un campione: carica il brano selezionato, o lo svuota se è pieno
+- Doppio clic su un brano di ADATTI: lo carica nel deck libero
 - Il tempo rimanente diventa rosso quando il brano sta per finire
+
+## Cosa contiene il progetto
+
+- `skin/Djing`: la console, generata da `tools/gen_skin.py`
+- `src`: tema e impostazioni, `effects` (effetti a tempo), `stems` (il programma `djing-stems`, con ONNX Runtime), `deck` (stem, slicer, brani adatti, automatismi)
+- `defaults`: effetti caricati al primo avvio
+- `controllers`: mappatura per Hercules DJControl AIR+
+- `tools/apply.py`: applica Djing al sorgente ufficiale di Mixxx indicato in `MIXXX_VERSION`
+- `.github/workflows/build.yml`: compila per Windows, prova l'installer e lo pubblica nelle Release
 
 ## Provarlo subito dentro Mixxx
 

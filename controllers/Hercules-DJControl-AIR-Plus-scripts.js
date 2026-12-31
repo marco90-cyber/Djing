@@ -59,6 +59,8 @@ AirPlus.target = function(cc) {
     if (cc === 0x01) { return ["[Master]", "crossfader"]; }
     const [side, name] = AirPlus.knobs[cc];
     const g = AirPlus.group[side];
+    const stem = {high: "stem_vocal", mid: "stem_music", low: "stem_beat"}[name];
+    if (stem && engine.getValue(g, "stem_eq") > 0) { return [g, stem]; } // tasto STEM del mixer
     const eq = `[EqualizerRack1_${g}_Effect1]`;
     switch (name) {
     case "high": return [eq, "parameter3"];
@@ -111,8 +113,9 @@ AirPlus.connectSide = function(side) {
 
     follow(g, "play_indicator", L.play[side]);
     follow(g, "cue_indicator", L.cue[side]);
-    follow(g, "sync_enabled", L.sync[side]);
+    follow(g, "bpm_matched", L.sync[side]);
     follow(g, "pfl", L.listen[side]);
+    watch(g, "stem_eq", () => { for (const cc of side ? [0x0B, 0x0C, 0x0D] : [0x05, 0x06, 0x07]) { AirPlus.catchUp(cc); } });
     for (let i = 0; i < 4; i++) {
         follow(g, `hotcue_${i + 1}_status`, L.hotcue[side] + i);
         if (AirPlus.samplePads === "sampler") {
@@ -227,7 +230,10 @@ AirPlus.cue = function(side, value) {
 };
 AirPlus.sync = function(side, value) {
     if (value === 0) { return; }
-    AirPlus.toggle(AirPlus.group[side], AirPlus.shift[side] ? "sync_leader" : "sync_enabled");
+    // copia una volta i BPM dell'altro deck; con SHIFT mette a tempo anche le battute
+    const key = AirPlus.shift[side] ? "beatsync_phase" : "beatsync_tempo";
+    engine.setValue(AirPlus.group[side], key, 1);
+    engine.setValue(AirPlus.group[side], key, 0);
 };
 AirPlus.shiftKey = function(side, value) {
     AirPlus.shift[side] = value > 0;

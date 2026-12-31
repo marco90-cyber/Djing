@@ -1,0 +1,90 @@
+#pragma once
+
+// Strumenti dei deck: slicer, note dal cue, giro indietro e freno, partenza sulla
+// frase, automatismi e controllo degli stem con l'equalizzatore.
+// Licenza: GPL-2.0-or-later
+
+#include <QElapsedTimer>
+#include <QObject>
+#include <QTimer>
+#include <array>
+#include <memory>
+#include <vector>
+
+#include "preferences/usersettings.h"
+
+class BaseTrackPlayer;
+class ControlObject;
+class ControlPotmeter;
+class ControlProxy;
+class ControlPushButton;
+class PlayerManager;
+
+namespace djing {
+
+class DjTools : public QObject {
+    Q_OBJECT
+  public:
+    DjTools(UserSettingsPointer pConfig, PlayerManager* pPlayerManager, QObject* pParent = nullptr);
+    ~DjTools() override;
+
+    struct Option {
+        const char* key;
+        const char* title;
+    };
+    /// Automatismi mostrati nelle impostazioni, tutti spenti in partenza.
+    static const std::vector<Option>& options();
+
+  private:
+    enum class Spin { None,
+        Back,
+        Brake };
+    struct Deck {
+        int number = 0;
+        QString group;
+        BaseTrackPlayer* pPlayer = nullptr;
+        std::vector<std::unique_ptr<ControlPushButton>> buttons;
+        std::unique_ptr<ControlPushButton> pPhrase;
+        std::unique_ptr<ControlPushButton> pStemEq;
+        std::array<std::unique_ptr<ControlPotmeter>, 3> stemKnobs;
+        std::unique_ptr<ControlObject> pSlice;
+        std::unique_ptr<ControlProxy> pPlay;
+        std::unique_ptr<ControlProxy> pVolume;
+        double lastVolume = 0;
+        int slicePad = -1;
+        bool phraseSoon = false;
+        Spin spin = Spin::None;
+        double spinFrom = 1;
+        QElapsedTimer spinTime;
+    };
+
+    void addDecks();
+    ControlPushButton* button(Deck& deck, const QString& name, std::function<void(bool)> action);
+    double value(const Deck& deck, const char* name) const;
+    void set(const Deck& deck, const char* name, double v) const;
+    void trigger(const Deck& deck, const char* name) const;
+    bool option(const char* key) const;
+    const Deck* playingOther(const Deck& deck) const;
+
+    void slice(Deck& deck, int pad, bool pressed);
+    void playNote(Deck& deck, int semitones);
+    void startSpin(Deck& deck, Spin spin);
+    void updateSpin(Deck& deck);
+    void updatePhrase(Deck& deck);
+    void updateSlice(Deck& deck);
+    void applyStemEq(Deck& deck);
+    void capture(Deck& deck);
+    void playSample(int sampler);
+    void changeSample(int sampler);
+    void trackLoaded(Deck& deck);
+    void playChanged(Deck& deck, bool play);
+    void volumeChanged(Deck& deck, double volume);
+
+    UserSettingsPointer m_pConfig;
+    PlayerManager* m_pPlayerManager;
+    std::vector<std::unique_ptr<Deck>> m_decks;
+    std::vector<std::unique_ptr<ControlPushButton>> m_samplePads;
+    QTimer m_timer;
+};
+
+} // namespace djing

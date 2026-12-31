@@ -44,6 +44,265 @@ def rename_translations(path):
     path.write_bytes(bytes(out))
 
 
+def deck_features(src):
+    """Effetti di Djing, stem calcolati dal deck, escursione della velocita', brani compatibili."""
+    for name in ("effects", "stems", "deck"):
+        shutil.copytree(ROOT / "src" / name, src / "src/djing" / name, dirs_exist_ok=True)
+    sources = "".join(f"  src/djing/{f}.cpp\n" for f in (
+        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview"))
+    helper = """
+# Separatore di stem: programma a parte, cosi' un problema della GPU non ferma la musica
+set(DJING_ORT_DIR "" CACHE PATH "Cartella di ONNX Runtime (include e lib)")
+if(DJING_ORT_DIR)
+  find_library(DJING_ORT_LIB onnxruntime PATHS "${DJING_ORT_DIR}/lib" NO_DEFAULT_PATH REQUIRED)
+  add_executable(djing-stems src/djing/stems/main.cpp src/djing/stems/stemengine.cpp)
+  target_compile_features(djing-stems PRIVATE cxx_std_20)
+  set_target_properties(djing-stems PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+  target_include_directories(djing-stems PRIVATE "${DJING_ORT_DIR}/include")
+  target_link_libraries(djing-stems PRIVATE "${DJING_ORT_LIB}" SndFile::sndfile)
+  if(WIN32)
+    target_link_libraries(djing-stems PRIVATE dxgi)
+    target_compile_options(djing-stems PRIVATE /utf-8 /EHsc)
+    file(GLOB DJING_ORT_DLLS "${DJING_ORT_DIR}/bin/*.dll")
+    install(FILES ${DJING_ORT_DLLS} DESTINATION "${MIXXX_INSTALL_BINDIR}")
+  else()
+    find_package(Threads REQUIRED)
+    target_link_libraries(djing-stems PRIVATE Threads::Threads)
+  endif()
+  install(TARGETS djing-stems RUNTIME DESTINATION "${MIXXX_INSTALL_BINDIR}")
+endif()
+"""
+    patch(src, "CMakeLists.txt",
+          ("  src/preferences/dialog/dlgpreferences.cpp\n", "  src/preferences/dialog/dlgpreferences.cpp\n" + sources),
+          ("target_compile_definitions(mixxx-lib PUBLIC __SNDFILE__)\n",
+           "target_compile_definitions(mixxx-lib PUBLIC __SNDFILE__)\n" + helper))
+    patch(src, "src/effects/backends/builtin/builtinbackend.cpp",
+          ('#include "effects/backends/builtin/whitenoiseeffect.h"\n',
+           '#include "effects/backends/builtin/whitenoiseeffect.h"\n#include "djing/effects/djingbeateffects.h"\n#include "djing/effects/djingeffects.h"\n'),
+          ("    // Fancy effects\n", "    registerEffect<TimedFilterEffect>();\n    // Fancy effects\n    registerEffect<EchoOutEffect>();\n    registerEffect<BrakeEffect>();\n    registerEffect<BeatGridEffect>();\n    registerEffect<PumpEffect>();\n    registerEffect<RiserEffect>();\n"))
+
+    # elenco degli effetti: prima quelli da serata, niente equalizzatori doppi
+    patch(src, "src/effects/visibleeffectslist.cpp",
+          ("    // New effects will remain hidden", """    if (doc.documentElement().firstChildElement(QStringLiteral("DjingEffects")).isNull()) {
+        const QStringList order = {QStringLiteral("org.djing.effects.echoout"),
+                QStringLiteral("org.mixxx.effects.echo"),
+                QStringLiteral("org.djing.effects.timedfilter"),
+                QStringLiteral("org.mixxx.effects.filter"),
+                QStringLiteral("org.djing.effects.beatgrid"),
+                QStringLiteral("org.djing.effects.pump"),
+                QStringLiteral("org.djing.effects.riser"),
+                QStringLiteral("org.djing.effects.brake"),
+                QStringLiteral("org.mixxx.effects.reverb"),
+                QStringLiteral("org.mixxx.effects.flanger"),
+                QStringLiteral("org.mixxx.effects.phaser"),
+                QStringLiteral("org.mixxx.effects.glitch"),
+                QStringLiteral("org.mixxx.effects.tremolo"),
+                QStringLiteral("org.mixxx.effects.autopan"),
+                QStringLiteral("org.mixxx.effects.bitcrusher"),
+                QStringLiteral("org.mixxx.effects.distortion"),
+                QStringLiteral("org.mixxx.effects.whitenoise"),
+                QStringLiteral("org.mixxx.effects.moogladder4filter"),
+                QStringLiteral("org.mixxx.effects.pitchshift")};
+        QList<EffectManifestPointer> list;
+        for (const QString& id : order) {
+            if (const auto pManifest = pBackendManager->getManifest(id, EffectBackendType::BuiltIn)) {
+                list.append(pManifest);
+            }
+        }
+        setList(list);
+        return;
+    }
+
+    // New effects will remain hidden"""),
+          ("    saveEffectsListXml(pDoc, hiddenEffects, EffectXml::kHiddenEffects);\n",
+           "    saveEffectsListXml(pDoc, hiddenEffects, EffectXml::kHiddenEffects);\n"
+           "    QDomElement root = pDoc->documentElement();\n"
+           "    XmlParse::addElement(*pDoc, root, QStringLiteral(\"DjingEffects\"), QStringLiteral(\"1\"));\n"))
+
+    # il brano ricorda il file dei suoi stem
+    patch(src, "src/track/track.h",
+          ("    // Setter is only available internally. See setStemPointsWhileLocked\n",
+           """    /// Stem calcolati da Djing: file a 8 canali da suonare al posto del brano.
+    QString getDjingStemFile() const {
+        const QMutexLocker lock(&m_qMutex);
+        return m_djingStemFile;
+    }
+    void setDjingStemFile(const QString& file, const QList<StemInfo>& stemInfos);
+    // Setter is only available internally. See setStemPointsWhileLocked
+"""),
+          ("    QList<StemInfo> m_stemInfo;\n", "    QList<StemInfo> m_stemInfo;\n    QString m_djingStemFile;\n"))
+    patch(src, "src/track/track.cpp",
+          ("bool Track::setStemInfosWhileLocked(", """void Track::setDjingStemFile(const QString& file, const QList<StemInfo>& stemInfos) {
+    {
+        const QMutexLocker lock(&m_qMutex);
+        m_djingStemFile = file;
+        m_stemInfo = stemInfos;
+    }
+    emit stemsUpdated();
+}
+
+bool Track::setStemInfosWhileLocked("""))
+    patch(src, "src/sources/soundsourceproxy.cpp",
+          ('#include "sources/soundsourcestem.h"\n', '#include "djing/deck/stemstore.h"\n#include "sources/soundsourcestem.h"\n'),
+          ("""        return nullptr;
+    }
+    if (!openSoundSource(params)) {""", """        return nullptr;
+    }
+#ifdef __STEM__
+    if (auto pStems = djing::stems::open(m_pTrack, params)) {
+        return pStems;
+    }
+#endif
+    if (!openSoundSource(params)) {"""))
+    patch(src, "src/widget/wtrackmenu.cpp",
+          ("if (enabled && pTrack && pTrack->hasStem()) {", "if (enabled && pTrack && pTrack->hasStem() && pTrack->getDjingStemFile().isEmpty()) {"))
+
+    # caricamento nel deck, e passaggio agli stem senza perdere il punto
+    patch(src, "src/mixer/basetrackplayer.h",
+          ("    virtual void setupEqControls() = 0;\n", "    virtual void setupEqControls() = 0;\n    virtual void djingReload() {\n    }\n"),
+          ("    void setupEqControls() final;\n", "    void setupEqControls() final;\n    /// Ricarica lo stesso brano, con i suoi stem, senza fermarlo.\n    void djingReload() final;\n"))
+    patch(src, "src/mixer/basetrackplayer.cpp",
+          ('#include "mixer/basetrackplayer.h"\n', '#include "mixer/basetrackplayer.h"\n\n#include "djing/deck/stemstore.h"\n'),
+          ("    if (m_pPlay->toBool()) {\n        m_pPlay->set(0.0);\n    }\n",
+           "    if (m_pPlay->toBool() && m_pChannelToCloneFrom != m_pChannel) {\n        m_pPlay->set(0.0);\n    }\n"),
+          ("    auto pOldTrack = unloadTrack();\n\n    loadTrack(pNewTrack);\n",
+           "    djing::stems::attach(pNewTrack, false);\n\n    auto pOldTrack = unloadTrack();\n\n    loadTrack(pNewTrack);\n"),
+          ("void BaseTrackPlayerImpl::slotLoadFailed(", """void BaseTrackPlayerImpl::djingReload() {
+    const TrackPointer pTrack = m_pLoadedTrack;
+    if (!pTrack) {
+        return;
+    }
+    const bool play = m_pPlay->toBool();
+    m_pChannelToCloneFrom = m_pChannel;
+    slotLoadTrack(pTrack, mixxx::StemChannelSelection(), play);
+}
+
+void BaseTrackPlayerImpl::slotLoadFailed("""))
+    patch(src, "src/engine/enginebuffer.h",
+          ("    QAtomicInt m_iTrackLoading;\n", """    QAtomicInt m_iTrackLoading;
+    // Djing: ricarica dello stesso brano. 0 no, 1 in corso, 2 pronto a riprendere
+    QAtomicInt m_djingResume;
+    mixxx::audio::FramePos m_djingPosition;
+    double m_djingRate = 0;
+    std::atomic<double> m_djingSilentFrames{0};
+"""),
+          ("#include <QAtomicInt>\n", "#include <QAtomicInt>\n#include <atomic>\n"))
+    patch(src, "src/engine/enginebuffer.cpp",
+          ("    m_iTrackLoading = 1;\n    m_pause.unlock();\n", """    m_iTrackLoading = 1;
+    m_djingPosition = m_playPos;
+    m_djingRate = m_rate_old;
+    m_djingSilentFrames = 0;
+    m_pause.unlock();
+"""),
+          ("    // Start buffer processing after all EngineContols are up to date\n",
+           """    if (m_djingResume.loadAcquire() == 1) {
+        m_djingResume.storeRelease(2);
+    }
+
+    // Start buffer processing after all EngineContols are up to date
+"""),
+          ("    m_iTrackLoading = 0;\n    m_pChannelToCloneFrom = nullptr;\n\n    // Loading of a new track failed.",
+           "    m_iTrackLoading = 0;\n    m_djingResume = 0;\n    m_pChannelToCloneFrom = nullptr;\n\n    // Loading of a new track failed."),
+          ("        m_bPlayAfterLoading = play;\n", """        m_bPlayAfterLoading = play;
+        if (pChannelToCloneFrom && pChannelToCloneFrom->getEngineBuffer() == this) {
+            m_djingResume.storeRelease(1);
+            pChannelToCloneFrom = nullptr;
+        } else {
+            m_djingResume.storeRelease(0);
+        }
+"""),
+          ("    // Update the slipped position and seek to it if slip mode was disabled.\n    processSlip(bufferSize);\n",
+           """    // Djing: riprende dal punto giusto, contando anche i campioni persi mentre caricava
+    if (m_djingResume.testAndSetOrdered(2, 0)) {
+        const double skipped = m_djingSilentFrames.load() * m_djingRate;
+        m_iSeekPhaseQueued = 0;
+        m_queuedSeek.setValue({m_djingPosition + skipped, SEEK_EXACT});
+    }
+
+    // Update the slipped position and seek to it if slip mode was disabled.
+    processSlip(bufferSize);
+"""),
+          ("        SampleUtil::clear(pOutput, bufferSize);\n\n        m_rate_old = 0;\n",
+           """        SampleUtil::clear(pOutput, bufferSize);
+        if (m_iTrackLoading.loadAcquire()) {
+            m_djingSilentFrames = m_djingSilentFrames.load() +
+                    static_cast<double>(bufferSize) / m_channelCount;
+        }
+
+        m_rate_old = 0;
+"""))
+
+    # gestore: vive quanto i deck
+    patch(src, "src/coreservices.h",
+          ("    std::shared_ptr<PlayerManager> m_pPlayerManager;\n",
+           "    std::shared_ptr<PlayerManager> m_pPlayerManager;\n    std::unique_ptr<djing::StemManager> m_pDjingStems;\n    std::unique_ptr<djing::DjTools> m_pDjingTools;\n"),
+          ("class PlayerManager;\n", "class PlayerManager;\nnamespace djing {\nclass DjTools;\nclass StemManager;\n}\n"))
+    patch(src, "src/coreservices.cpp",
+          ('#include "coreservices.h"\n', '#include "coreservices.h"\n\n#include "djing/deck/djtools.h"\n#include "djing/deck/stemmanager.h"\n'),
+          ("    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n",
+           "    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n    m_pDjingStems = std::make_unique<djing::StemManager>(\n"
+           "            pConfig, m_pPlayerManager.get());\n"
+           "    m_pDjingTools = std::make_unique<djing::DjTools>(pConfig, m_pPlayerManager.get());\n"),
+          ("    // Stop all pending library operations\n", "    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
+
+    # pagina delle impostazioni
+    for theme in ("light", "dark"):
+        for icon in ("stems", "helpers"):
+            shutil.copy(ROOT / f"branding/icons/ic_preferences_{icon}.svg", src / "res/images/preferences" / theme)
+        patch(src, "res/mixxx.qrc",
+              (f"        <file>images/preferences/{theme}/ic_preferences_effects.svg</file>\n",
+               "".join(f"        <file>images/preferences/{theme}/ic_preferences_{k}.svg</file>\n" for k in ("effects", "stems", "helpers"))))
+    patch(src, "src/skin/legacy/legacyskinparser.cpp",
+          ('#include "skin/legacy/legacyskinparser.h"\n', '#include "skin/legacy/legacyskinparser.h"\n\n#include "djing/deck/matchesview.h"\n'),
+          ('    } else if (nodeName == "Key") {\n', """    } else if (nodeName == "DjingMatches") {
+        auto* pMatches = new djing::MatchesView(m_pParent, m_pLibrary, m_pPlayerManager);
+        commonWidgetSetup(node, pMatches);
+        result = wrapWidget(pMatches);
+    } else if (nodeName == "Key") {
+"""))
+    patch(src, "src/preferences/dialog/dlgpreferences.cpp",
+          ('            "ic_preferences_effects.svg");\n', """            "ic_preferences_effects.svg");
+
+    addPageWidget(PreferencesPage(
+                          new djing::DlgPrefStems(this, m_pConfig),
+                          new QTreeWidgetItem(contentsTreeWidget, QTreeWidgetItem::Type)),
+            QStringLiteral("Stem"),
+            "ic_preferences_stems.svg");
+
+    addPageWidget(PreferencesPage(
+                          new djing::DlgPrefHelpers(this, m_pConfig),
+                          new QTreeWidgetItem(contentsTreeWidget, QTreeWidgetItem::Type)),
+            QStringLiteral("Automatismi"),
+            "ic_preferences_helpers.svg");
+"""),
+          ('#include "controllers/dlgprefcontrollers.h"\n', '#include "controllers/dlgprefcontrollers.h"\n#include "djing/deck/dlgprefstems.h"\n'))
+
+    # tasto destro su tasti, barre e onde del deck: fa il suo lavoro, senza aprire il menu del brano
+    patch(src, "src/widget/wtrackwidgetgroup.cpp",
+          ("    pEvent->accept();\n    if (m_pCurrentTrack) {\n", """    pEvent->accept();
+    if (const QWidget* pChild = childAt(pEvent->pos())) {
+        for (const char* name : {"WPushButton", "WSliderComposed", "WKnobComposed", "WWaveformViewer", "WOverview", "WSpinnyBase", "WBeatSpinBox"}) {
+            if (pChild->inherits(name)) {
+                return;
+            }
+        }
+    }
+    if (m_pCurrentTrack) {
+"""))
+
+    # i pezzi catturati nei campioni non riempiono la libreria
+    patch(src, "src/library/librarytablemodel.cpp",
+          ('"WHERE (mixxx_deleted=0 AND fs_deleted=0)"',
+           '"WHERE (mixxx_deleted=0 AND fs_deleted=0 "\n            "AND track_locations.directory NOT LIKE \'%/djing-campioni\')"'))
+
+    # escursione della velocita' da 8 a 100, separata per deck e ricordata
+    patch(src, "src/preferences/dialog/dlgprefdeck.cpp",
+          ('    ComboBoxRateRange->addItem(tr("50%"), 50);\n    ComboBoxRateRange->addItem(tr("90%"), 90);\n',
+           '    ComboBoxRateRange->addItem(tr("32%"), 32);\n    ComboBoxRateRange->addItem(tr("50%"), 50);\n    ComboBoxRateRange->addItem(tr("100%"), 100);\n'),
+          ("m_iRateRangePercent <= 90)", "m_iRateRangePercent <= 100)"),
+          ("    setRateRangeForAllDecks(m_iRateRangePercent);\n    // Write verified", "    // Write verified"))
+
+
 def main():
     src = Path(sys.argv[1]).resolve()
 
@@ -158,6 +417,8 @@ def main():
 
     // Find accept and apply buttons
 """))
+
+    deck_features(src)
 
     shutil.copytree(ROOT / "branding/ui", src / "res/images/djing", dirs_exist_ok=True)
     patch(src, "res/mixxx.qrc",

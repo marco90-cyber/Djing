@@ -15,7 +15,7 @@ INSTALLAZIONE (Windows)
 COMANDI                 NORMALE                          CON SHIFT
 Play                    play / pausa                     riparte dal cue
 Cue                     cue                              torna all'inizio
-Sync                    sync                             deck guida
+Sync                    copia i BPM dell'altro deck      allinea le battute
 Filtro                  manopola Gain <-> Filtro         blocco tonalita'
 Listen                  preascolto in cuffia             passa al deck C o D
 Jog toccata             scratch                          avanti / indietro veloce

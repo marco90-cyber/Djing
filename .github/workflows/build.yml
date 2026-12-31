@@ -44,6 +44,19 @@ jobs:
         env:
           BUILDENV_BASEPATH: C:\buildenv
           BUILDENV_RELEASE: "TRUE"
+      - name: ONNX Runtime con DirectML (calcolo degli stem con la GPU)
+        shell: bash
+        run: |
+          get() { curl -fsSL --retry 5 -o "$1.zip" "https://www.nuget.org/api/v2/package/$1/$2" && 7z x -y -o"pkg/$1" "$1.zip" > /dev/null; }
+          get Microsoft.ML.OnnxRuntime.DirectML 1.22.0
+          get Microsoft.AI.DirectML 1.15.4
+          mkdir -p ort/include ort/lib ort/bin
+          O=pkg/Microsoft.ML.OnnxRuntime.DirectML
+          cp $O/build/native/include/*.h ort/include/
+          cp $O/runtimes/win-x64/native/onnxruntime.lib ort/lib/
+          cp $O/runtimes/win-x64/native/onnxruntime*.dll ort/bin/
+          cp pkg/Microsoft.AI.DirectML/bin/x64-win/DirectML.dll ort/bin/
+          ls -l ort/*
       - name: Configura
         shell: bash
         working-directory: mixxx
@@ -53,7 +66,7 @@ jobs:
             -DQT6=ON -DQML=ON -DWAVPACK=ON -DVCPKG_TARGET_TRIPLET=x64-windows-release \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH" -DDEBUG_ASSERTIONS_FATAL=OFF \
             -DBATTERY=ON -DBROADCAST=ON -DDOWNLOAD_MANUAL=OFF -DHID=ON -DKEYFINDER=ON -DLILV=ON -DOPUS=ON \
-            -DQTKEYCHAIN=ON -DVINYLCONTROL=ON $CMAKE_ARGS_EXTRA ..
+            -DQTKEYCHAIN=ON -DVINYLCONTROL=ON -DDJING_ORT_DIR="$(cygpath -m "$GITHUB_WORKSPACE/ort")" $CMAKE_ARGS_EXTRA ..
         env: {CC: cl, CXX: cl}
       - name: Compila
         shell: bash
@@ -68,6 +81,35 @@ jobs:
           wix extension add --global WixToolset.UI.wixext/6.0.2
           cpack -G WIX -V
           Copy-Item *.msi "$env:GITHUB_WORKSPACE\Djing-${{ steps.v.outputs.app }}-windows-x64.msi"
+      - name: Prova l'installer
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem Djing-*.msi).FullName
+          Start-Process msiexec -Wait -ArgumentList "/i `"$msi`" /qn /norestart INSTALL_ROOT=C:\DjingProva /l*v install.log"
+          $exe = Get-ChildItem C:\DjingProva, "$env:ProgramFiles\Djing" -Recurse -Filter djing-stems.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { Get-Content install.log -Tail 60; throw "djing-stems non installato" }
+          $dir = $exe.DirectoryName
+          Get-ChildItem $dir -Filter *.dll | Where-Object Name -match "onnx|DirectML|sndfile" | Format-Table Name, Length
+          python djing/tests/stems_test.py "$dir\djing-stems.exe"
+          if ($LASTEXITCODE) { throw "stem non riusciti" }
+          python djing/tests/tone.py C:\prova.wav
+          $app = Start-Process "$dir\mixxx.exe" -PassThru -ArgumentList "C:\prova.wav"
+          Start-Sleep 60
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $image.Save("$env:GITHUB_WORKSPACE\djing-windows.png")
+          Copy-Item "$env:LOCALAPPDATA\Djing\mixxx.log" "$env:GITHUB_WORKSPACE\djing-windows.log" -ErrorAction SilentlyContinue
+          if ($app.HasExited) { Get-Content djing-windows.log -Tail 60 -ErrorAction SilentlyContinue; throw "Djing si e' chiuso da solo" }
+          Stop-Process $app -Force
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prova-windows
+          path: |
+            djing-windows.png
+            djing-windows.log
       - name: Pubblica nelle Release
         shell: bash
         env: {GH_TOKEN: "${{ github.token }}"}

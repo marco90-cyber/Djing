@@ -8,48 +8,41 @@
     <SuperParameterValue>0.5</SuperParameterValue>
     <Effects>
      <Effect>
-      <MetaParameterValue>0.5</MetaParameterValue>
-      <Id>org.mixxx.effects.echo</Id>
+      <MetaParameterValue>0.2</MetaParameterValue>
+      <Id>org.djing.effects.echoout</Id>
       <BackendType>Built-In</BackendType>
       <Parameters>
        <Parameter>
-        <Id>delay_time</Id>
-        <Value>0.5</Value>
-        <LinkType>NONE</LinkType>
-        <LinkInversion>0</LinkInversion>
-        <Hidden>0</Hidden>
-       </Parameter>
-       <Parameter>
-        <Id>feedback_amount</Id>
-        <Value>0.55</Value>
-        <LinkType>NONE</LinkType>
-        <LinkInversion>0</LinkInversion>
-        <Hidden>0</Hidden>
-       </Parameter>
-       <Parameter>
-        <Id>pingpong_amount</Id>
-        <Value>0</Value>
-        <LinkType>NONE</LinkType>
-        <LinkInversion>0</LinkInversion>
-        <Hidden>0</Hidden>
-       </Parameter>
-       <Parameter>
-        <Id>send_amount</Id>
-        <Value>0.5</Value>
+        <Id>beats</Id>
+        <Value>1</Value>
         <LinkType>LINKED</LinkType>
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>
        </Parameter>
        <Parameter>
-        <Id>quantize</Id>
+        <Id>repeats</Id>
+        <Value>8</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>filter</Id>
+        <Value>0.5</Value>
+        <LinkType>NONE</LinkType>
+        <LinkInversion>0</LinkInversion>
+        <Hidden>0</Hidden>
+       </Parameter>
+       <Parameter>
+        <Id>volume</Id>
         <Value>1</Value>
         <LinkType>NONE</LinkType>
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>
        </Parameter>
        <Parameter>
-        <Id>triplet</Id>
-        <Value>0</Value>
+        <Id>mute</Id>
+        <Value>1</Value>
         <LinkType>NONE</LinkType>
         <LinkInversion>0</LinkInversion>
         <Hidden>0</Hidden>

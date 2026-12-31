@@ -27,6 +27,11 @@ def visible(key, invert=False):
     return conn(key, ("<Transform><Not/></Transform>" if invert else "") + "<BindProperty>visible</BindProperty>")
 
 
+def when(key, value):
+    """Visibile solo quando il comando vale esattamente value."""
+    return conn(key, f"<Transform><IsEqual>{value}</IsEqual></Transform><BindProperty>visible</BindProperty>")
+
+
 def box(children, layout="horizontal", name="", size="", extra="", attr=""):
     return (f"<WidgetGroup{attr}>" + (f"<ObjectName>{name}</ObjectName>" if name else "")
             + (f"<Size>{size}</Size>" if size else "<SizePolicy>me,min</SizePolicy>")
@@ -43,8 +48,8 @@ def label(text, name="Soft", size="", align=""):
         f"<Text>{esc(text)}</Text><Alignment>{align}</Alignment></Label>"
 
 
-def button(text, key, name="Key", size="40min,34f", toggle=True, tip="", display="", icons=None, extra=""):
-    n = 2 if toggle else 1
+def button(text, key, name="Key", size="40min,34f", toggle=True, tip="", display="", icons=None, extra="", hint=""):
+    n = len(text) if isinstance(text, list) else 2 if toggle else 1
     states = ""
     for i in range(n):
         icon = f"<Unpressed scalemode=\"STRETCH_ASPECT\">img/{icons[i]}</Unpressed><Pressed scalemode=\"STRETCH_ASPECT\">img/{icons[i]}</Pressed>" if icons else ""
@@ -53,7 +58,7 @@ def button(text, key, name="Key", size="40min,34f", toggle=True, tip="", display
              + ("<ConnectValueToWidget>false</ConnectValueToWidget>" if display else ""))
     if display:
         c += conn(display, "<ConnectValueFromWidget>false</ConnectValueFromWidget>")
-    return (f"<PushButton><ObjectName>{name}</ObjectName>" + (f"<TooltipId>{tip}</TooltipId>" if tip else "")
+    return (f"<PushButton><ObjectName>{name}</ObjectName>" + (f"<TooltipId>{tip}</TooltipId>" if tip else "") + (f"<Tooltip>{esc(hint)}</Tooltip>" if hint else "")
             + f"<Size>{size}</Size><NumberStates>{n}</NumberStates>{states}{c}{extra}</PushButton>")
 
 
@@ -131,9 +136,14 @@ def deck(n):
         label(L, f"Letter{L}", "32f,42f"),
     ], name="Row", size="1me,42f")
     syncs = box([
-        button("SYNC", f"{g},sync_enabled", "Blue", "58f,23f", tip="sync_enabled"),
-        button("MASTER", f"{g},sync_leader", "Blue", "64f,23f", tip="sync_leader"),
+        button("SYNC", f"{g},beatsync_tempo", "Blue", "54f,23f", display=f"{g},bpm_matched", hint="Copia i BPM dell'altro deck, una volta"),
+        button("ALLINEA", f"{g},beatsync_phase", "Key", "64f,23f", False, hint="Mette a tempo le battute con l'altro deck"),
         button("SLIP", f"{g},slip_enabled", "Blue", "46f,23f", tip="slip_mode"),
+        button("ADATTI", f"{g},find_matching", "Key", "58f,23f", False, hint="Cerca i brani con tonalità e BPM compatibili"),
+        box([f"<SliderComposed><Size>40me,23f</Size><Slider scalemode=\"STRETCH\">img/phase.svg</Slider>"
+             f"<Handle scalemode=\"STRETCH_ASPECT\">img/phase_mark.svg</Handle><Horizontal>true</Horizontal>"
+             f"{conn(g + ',beat_offset', '<ConnectValueFromWidget>false</ConnectValueFromWidget>')}</SliderComposed>"], name="Row", size="40me,23f",
+            extra=visible(f"{g},beat_offset_state")),
         spacer(),
         label("SALTA", "Tiny", "38f,23f"), button("‹", f"{g},beatjump_backward", "Key", "28f,23f", False, "beatjump_backward"),
         f"<BeatSpinBox><TooltipId>beatjump_size</TooltipId><ObjectName>Spin</ObjectName><Size>40f,23f</Size><Value>{g},beatjump_size</Value></BeatSpinBox>",
@@ -148,14 +158,19 @@ def deck(n):
         f"<Visual><TooltipId>waveform_display</TooltipId><Group>{g}</Group><Size>1me,34me</Size><BgColor>{WELL}</BgColor>{signal(c)}"
         f"<BeatColor>#ffffff</BeatColor><PlayPosColor>#ffffff</PlayPosColor><EndOfTrackColor>#ff5a5a</EndOfTrackColor>"
         f"{marks(c, True)}</Visual>",
-        slider(f"{g},rate", c, False, "30f,34me", "rate", LET[n], "0.5"),
+        box([button([f"±{r}" for r in (8, 16, 24, 32, 50, 100)], f"{g},rate_range_step", "Small", "36f,17f", hint="Escursione della velocità"),
+             slider(f"{g},rate", c, False, "30f,34me", "rate", LET[n], "0.5"),
+             button("0", f"{g},rate_set_zero", "Small", "36f,17f", False, hint="Velocità originale")], "vertical", "Center", "36f,34me"),
     ], name="Row", size="1me,34me")
     over = two([f"<Overview><TooltipId>waveform_overview</TooltipId><Group>{g}</Group><Size>1me,23f</Size><BgColor>{WELL}</BgColor>"
                 f"<PlayedOverlayColor>#99050607</PlayedOverlayColor>{signal(c)}<PlayPosColor>#ffffff</PlayPosColor>{marks(c, False)}"
                 f"{conn(g + ',playposition', '<EmitOnDownPress>false</EmitOnDownPress>')}</Overview>",
                 button("KEY", f"{g},keylock", "Pink", "42f,23f", tip="keylock")], name="Row", size="1me,23f", view="[Djing],overview")
     trans = box([
-        button("", f"{g},play", "Play", "58f,29f", tip="play_cue_set", display=f"{g},play_indicator", icons=["play.svg", "pause.svg"]),
+        box([button("", f"{g},play", "Play", "58f,29f", hint="Play e pausa. Tasto destro: parte sulla prossima frase dell'altro deck",
+                    display=f"{g},play_indicator", icons=["play.svg", "pause.svg"],
+                    extra=conn(f"{g},phrase_toggle", "<EmitOnPressAndRelease>true</EmitOnPressAndRelease><ButtonState>RightButton</ButtonState>"))], size="58f,29f", extra=visible(f"{g},play_on_phrase", True)),
+        box([button("ATTESA", f"{g},phrase_toggle", "Amber1", "58f,29f", False, hint="Parte da solo sulla prossima frase. Tocca per annullare")], size="58f,29f", extra=visible(f"{g},play_on_phrase")),
         button("CUE", f"{g},cue_default", "Amber", "52f,29f", tip="cue_default_cue_gotoandstop", display=f"{g},cue_indicator"),
         button("SNAP", f"{g},quantize", "Amber", "52f,29f", tip="quantize"),
         spacer(),
@@ -164,10 +179,12 @@ def deck(n):
         f"<BeatSpinBox><TooltipId>beatloop_size</TooltipId><ObjectName>Spin</ObjectName><Size>44f,29f</Size><Value>{g},beatloop_size</Value></BeatSpinBox>",
         button("›", f"{g},loop_double", "Key", "28f,29f", False, "loop_double"),
         button("ESCI", f"{g},reloop_toggle", "Key", "44f,29f", False, "reloop_toggle"),
+        *([box([button("CATTURA", f"{g},capture", "Key", "66f,29f", False, hint="Mette il loop, o le ultime battute, nel primo campione vuoto")], size="66f,29f", extra=visible("[Skin],show_4decks", True))] if n < 3 else []),
     ], name="Row", size="1me,29f")
-    tabs = [("CUE", "cue"), ("LOOP", "loop"), ("ROLL", "roll"), ("SALTA", "jump"), ("EXTRA", "extra"), ("GRIGLIA", "grid"), ("STEM", "stem")]
-    tab_row = two([*[button(t, f"[Djing],pad_{k}{n}", "Tab", "50me,22f",
-                         extra=visible("[Djing],more_pads") if k in ("jump", "extra", "grid", "stem") else "") for t, k in tabs]], name="Seg", size="1me,22f")
+    tabs = [("CUE", "cue"), ("LOOP", "loop"), ("ROLL", "roll"), ("SLICER", "slice"), ("STEM", "stem"), ("STEM FX", "stemfx"),
+            ("NOTE", "note"), ("SALTA", "jump"), ("EXTRA", "extra"), ("GRIGLIA", "grid")]
+    tab_row = two([*[button(t, f"[Djing],pad_{k}{n}", "Tab", "40me,22f",
+                         extra=visible("[Djing],more_pads") if k in ("note", "jump", "extra", "grid") else "") for t, k in tabs]], name="Seg", size="1me,22f")
 
     def pads(kind):
         if kind == "cue":
@@ -186,14 +203,51 @@ def deck(n):
                                  ("+1", "1_forward"), ("+4", "4_forward"), ("+16", "16_forward"), ("+32", "32_forward")])]
         if kind == "extra":
             return [button(t, f"{g},{k}", f"Pad{i}", "30me,36f", tog) for i, (t, k, tog) in enumerate([
-                ("CENSURA", "reverseroll", False), ("REVERSE", "reverse", True), ("FRENA", "rate_temp_down", False), ("SPINGI", "rate_temp_up", False),
+                ("CENSURA", "reverseroll", False), ("REVERSE", "reverse", True), ("GIRO", "spinback", False), ("FRENO", "brake", False),
                 ("TONO −", "pitch_down", False), ("TONO +", "pitch_up", False), ("ACCORDA", "sync_key", False), ("TONO 0", "reset_key", False)])]
+        if kind == "slice":  # tieni premuto: ripete quella battuta; il pad acceso segue il brano
+            return [f"<PushButton><ObjectName>Pad{i}</ObjectName><Tooltip>Tieni premuto per ripetere la battuta {i + 1} di 8</Tooltip><Size>30me,36f</Size><NumberStates>2</NumberStates>"
+                    + "".join(f"<State><Number>{q}</Number><Text>{i + 1}</Text></State>" for q in (0, 1))
+                    + conn(f"{g},slice_{i + 1}", "<EmitOnPressAndRelease>true</EmitOnPressAndRelease><ButtonState>LeftButton</ButtonState><ConnectValueToWidget>false</ConnectValueToWidget>")
+                    + conn(f"{g},slice_now", f"<Transform><IsEqual>{i + 1}</IsEqual></Transform><ConnectValueFromWidget>false</ConnectValueFromWidget>") + "</PushButton>" for i in range(8)]
+        if kind == "note":
+            return [button(t, f"{g},note_{i + 1}", f"Pad{i}", "30me,36f", False, hint="Suona il cue 1 in questa tonalità, in semitoni")
+                    for i, t in enumerate(["−5", "−3", "−2", "0", "+2", "+3", "+5", "+7"])]
+        if kind == "stemfx":
+            names = ((4, "VOCE"), (3, "STRUM."), (2, "BASSO"), (1, "BATT."))
+            return [box([button(f"FX{u}\n{t}", f"[EffectRack1_EffectUnit{u}],group_[Channel{n}_Stem{i}]_enable", f"FxS{u}", "30me,36f") for u in (1, 2) for i, t in names],
+                        name="Row", size="1me,36f", extra=when(f"{g},stems_state", 3)),
+                    box([label("Effetti solo su voce, strumenti, basso o batteria. Prima calcola gli stem di questo brano.", "SetHint", "1me,36f")], size="1me,36f",
+                        extra=conn(f"{g},stems_state", "<Transform><IsEqual>3</IsEqual><Not/></Transform><BindProperty>visible</BindProperty>"))]
         if kind == "grid":
             return [button(t, f"{g},{k}", f"Pad{i}", "30me,36f", False) for i, (t, k) in enumerate([
                 ("QUI", "beats_translate_curpos"), ("‹ SPOSTA", "beats_translate_earlier"), ("SPOSTA ›", "beats_translate_later"), ("BPM −", "beats_adjust_slower"),
                 ("BPM +", "beats_adjust_faster"), ("BPM ÷2", "beats_set_halve"), ("BPM ×2", "beats_set_double"), ("TAP", "bpm_tap")])]
-        return [button(t, f"[Channel{n}_Stem{i}],mute", f"Stem{i}", "30me,36f")
-                for i, t in enumerate(["Batteria", "Basso", "Altro", "Voce"], 1)]
+        state = f"{g},stems_state"
+        full = "1me,36f"
+        return [
+            box([button("CALCOLA STEM", f"{g},stems_make", "Blue1", "130f,36f", False),
+                 label("Separa voce, batteria, basso e strumenti. Una volta sola per brano.", "SetHint", "1me,36f")],
+                name="Row", size=full, extra=when(state, 0)),
+            box([box([label("In coda", "SetName", "128f,18f")], size="128f,18f", extra=when(f"{g},stems_phase", 0)),
+                 box([label("Scarico il modello", "SetName", "128f,18f")], size="128f,18f", extra=when(f"{g},stems_phase", 1)),
+                 box([label("Calcolo gli stem", "SetName", "128f,18f")], size="128f,18f", extra=when(f"{g},stems_phase", 2)),
+                 f"<Number><ObjectName>Big</ObjectName><Size>34f,24f</Size><NumberOfDigits>0</NumberOfDigits><Alignment>right</Alignment>{conn(g + ',stems_percent')}</Number>",
+                 label("%", "Soft", "14f,24f"),
+                 f"<VuMeter><Size>40me,8f</Size><PathBack scalemode=\"STRETCH\">img/bar_bg.svg</PathBack><PathVu scalemode=\"STRETCH\">img/bar.svg</PathVu>"
+                 f"<Horizontal>true</Horizontal><PeakHoldSize>0</PeakHoldSize><PeakHoldTime>0</PeakHoldTime><PeakFallTime>0</PeakFallTime><PeakFallStep>0</PeakFallStep>{conn(g + ',stems_progress')}</VuMeter>",
+                 button("ANNULLA", f"{g},stems_make", "Key", "72f,28f", False)], name="Row", size=full, extra=when(state, 1)),
+            box([button("USA GLI STEM", f"{g},stems_make", "Blue1", "130f,36f", False),
+                 label("Pronti. Il brano continua dal punto in cui è.", "SetHint", "1me,36f")], name="Row", size=full, extra=when(state, 2)),
+            box([*[button(t, f"[Channel{n}_Stem{i}],mute", f"Stem{i}", "38me,36f")
+                   for i, t in enumerate(["BATT.", "BASSO", "STRUM.", "VOCE"], 1)],
+                 *[button(t, f"{g},stems_{k}", "Preset", f"{w}f,36f")
+                   for t, k, w in (("SOLO\nVOCE", "only_vocals", 50), ("SENZA\nVOCE", "no_vocals", 50), ("SOLO\nBATT.", "only_drums", 50), ("TUTTO", "all", 50))],
+                 box([button("HQ", f"{g},stems_better", "Key", "30f,36f", False)], size="30f,36f", extra=visible(f"{g},stems_quality"))],
+                name="Row", size=full, extra=when(state, 3)),
+            box([button("RIPROVA", f"{g},stems_make", "Amber1", "130f,36f", False),
+                 label("Stem non riusciti. Il motivo è in Impostazioni, Stem.", "SetHint", "1me,36f")], name="Row", size=full, extra=when(state, 4)),
+        ]
     stack = two(["<WidgetStack><Size>1me,36f</Size><Children>"
                  + "".join(box(pads(k), name="Row", size="1me,36f", attr=f' trigger="[Djing],pad_{k}{n}"') for _, k in tabs)
                  + "</Children></WidgetStack>"], size="1me,36f")
@@ -213,13 +267,16 @@ def channel(n):
     g, c, L = f"[Channel{n}]", COL[n], LET[n]
     eq = f"[EqualizerRack1_{g}_Effect1]"
     left = n in (1, 3)
+    row = lambda k, p, tip: box([
+        box([side_knob(f"{eq},parameter{p}", k, c, tip, left, kill=f"{eq},button_parameter{p}")], size="76me,34f", extra=visible(f"{g},stem_eq", True)),
+        box([side_knob(f"{g},stem_{ {3: 'vocal', 2: 'music', 1: 'beat'}[p]}", {3: "VOCE", 2: "STRUM.", 1: "RITMO"}[p], INK, "", left)], size="76me,34f", extra=visible(f"{g},stem_eq"))],
+        size="76me,34f")
+    stem_eq = box([button("STEM", f"{g},stem_eq", "SmallOn", "38f,18f", hint="Le 3 manopole dell'equalizzatore regolano voce, strumenti e ritmo")], size="38f,18f", extra=when(f"{g},stems_state", 3))
     vol = [slider(f"{g},volume", BLUE, False, "30f,40me", "channel_volume"), vu(f"{g},vu_meter", "10f,40me")]
     return box([
-        box([spacer(), label(L, f"Tag{L}", "20f,18f"), spacer()], name="Row", size="80me,18f"),
+        box([spacer(), label(L, f"Tag{L}", "20f,18f"), stem_eq, spacer()], name="Row", size="80me,18f"),
         side_knob(f"{g},pregain", "GAIN", c, "pregain", left),
-        side_knob(f"{eq},parameter3", "ALTI", c, "filterHigh", left, kill=f"{eq},button_parameter3"),
-        side_knob(f"{eq},parameter2", "MEDI", c, "filterMid", left, kill=f"{eq},button_parameter2"),
-        side_knob(f"{eq},parameter1", "BASSI", c, "filterLow", left, kill=f"{eq},button_parameter1"),
+        row("ALTI", 3, "filterHigh"), row("MEDI", 2, "filterMid"), row("BASSI", 1, "filterLow"),
         side_knob(f"[QuickEffectRack1_{g}],super1", "FILTRO", c, "QuickEffectRack_super1", left),
         box([button(f"FX{u}", f"[EffectRack1_EffectUnit{u}],group_{g}_enable", f"Fx{u}", "24me,19f") for u in (1, 2, 3)], name="Seg", size="80me,19f"),
         button("", f"{g},pfl", "Phones", "80me,22f", tip="pfl", icons=["phones0.svg", "phones1.svg"]),
@@ -240,11 +297,12 @@ def master():
 
 
 def samples():
-    pads = [f"<PushButton><ObjectName>Smp{i}</ObjectName><Size>30me,23f</Size><NumberStates>1</NumberStates>"
-            f"<State><Number>0</Number><Text>{i + 1}</Text></State>"
-            + conn(f"[Sampler{i + 1}],cue_gotoandplay", "<EmitOnPressAndRelease>true</EmitOnPressAndRelease><ButtonState>LeftButton</ButtonState>")
-            + conn(f"[Sampler{i + 1}],LoadSelectedTrack", "<ButtonState>RightButton</ButtonState>")
-            + conn(f"[Sampler{i + 1}],track_loaded", "<BindProperty>highlight</BindProperty>")
+    pads = [f"<PushButton><ObjectName>Smp{i}</ObjectName><Tooltip>Suona il campione. Tasto destro: carica il brano scelto in libreria, o svuota se è pieno</Tooltip>"
+            f"<Size>30me,23f</Size><NumberStates>2</NumberStates>"
+            + "".join(f"<State><Number>{q}</Number><Text>{i + 1}</Text></State>" for q in (0, 1))
+            + conn(f"[Djing],sample_{i + 1}", "<EmitOnPressAndRelease>true</EmitOnPressAndRelease><ButtonState>LeftButton</ButtonState><ConnectValueToWidget>false</ConnectValueToWidget>")
+            + conn(f"[Djing],sample_{i + 1}_change", "<EmitOnPressAndRelease>true</EmitOnPressAndRelease><ButtonState>RightButton</ButtonState>")
+            + conn(f"[Sampler{i + 1}],track_loaded", "<ConnectValueFromWidget>false</ConnectValueFromWidget>")
             + "</PushButton>" for i in range(8)]
     return box([label("CAMPIONI", "Tiny", "58f,48f"),
                 box([box(pads[:4], name="Tiles", size="130me,23f"), box(pads[4:], name="Tiles", size="130me,23f")], "vertical", "Tiles", "130me,48f")],
@@ -273,7 +331,7 @@ def settings():
         ("DECK", "SetA", [("4 deck", "apre C e D", "[Skin],show_4decks"), ("Copertine", "immagine del brano", "[Djing],covers"),
                           ("Titoli", "titolo e artista", "[Djing],titles"), ("Riga C e D", "per aprirli dal deck", "[Djing],drop")]),
         ("COMANDI", "SetB", [("Vinyl", "acceso scratch, spento jog", "[Djing],vinyl"), ("Sync e salti", "riga sotto il titolo", "[Djing],sync_row"),
-                             ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "salti, extra, griglia, stem", "[Djing],more_pads")]),
+                             ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads")]),
         ("MIXER", "SetD", [None, ("Inverti A e B", "crossfader al contrario", "[Mixer Profile],xFaderReverse"),
                            ("Cuffia divisa", "preascolto | master", "[Master],headSplit"), ("Effetti", "barra in alto", "[Skin],show_effectrack")]),
         ("VISTA", "SetC", [("Campioni", "8 pad in alto", "[Djing],samples"), ("Panoramica", "brano intero", "[Djing],overview"),
@@ -287,14 +345,36 @@ def effect(u):
     g, c = f"[EffectRack1_EffectUnit{u}]", FXCOL[u]
     return box([
         box([
-            box([f"<EffectSelector><EffectRack>1</EffectRack><EffectUnit>{u}</EffectUnit><Effect>1</Effect><Size>90me,23f</Size></EffectSelector>",
-                 button("ON", f"[EffectRack1_EffectUnit{u}_Effect1],enabled", f"Fx{u}", "34f,23f", tip="EffectSlot_enabled")], name="Row", size="1me,23f"),
+            box([button("‹", f"[EffectRack1_EffectUnit{u}_Effect1],prev_effect", "Key", "22f,23f", False),
+                 f"<EffectSelector><EffectRack>1</EffectRack><EffectUnit>{u}</EffectUnit><Effect>1</Effect><Size>84me,23f</Size></EffectSelector>",
+                 button("›", f"[EffectRack1_EffectUnit{u}_Effect1],next_effect", "Key", "22f,23f", False),
+                 button("ON", f"[EffectRack1_EffectUnit{u}_Effect1],enabled", f"Fx{u}", "30f,23f", tip="EffectSlot_enabled"),
+                 button("", f"[Djing],fx_params{u}", f"Gear{u}", "26f,23f", icons=["gear0.svg", "gear1.svg"])], name="Tiles", size="1me,23f"),
             box([*[button(LET[d], f"{g},group_[Channel{d}]_enable", f"Fx{u}", "24me,21f") for d in range(1, 5)],
                  button("MST", f"{g},group_[Master]_enable", f"Fx{u}", "36me,21f")], name="Seg", size="1me,21f"),
         ], "vertical", "Tiles", "1me,48f"),
         knob(f"{g},mix", "", c, "EffectUnit_mix", False, 44),
         knob(f"[EffectRack1_EffectUnit{u}_Effect1],meta", "", c, "EffectSlot_metaknob", True, 32),
     ], name="Panel", size="210me,58f")
+
+
+def effect_params(u):
+    """Tutte le regolazioni dell'effetto dell'unita' u, su una riga."""
+    slot = f"[EffectRack1_EffectUnit{u}_Effect1]"
+    where = f"<EffectRack>1</EffectRack><EffectUnit>{u}</EffectUnit><EffectUnitGroup>[EffectRack1_EffectUnit{u}]</EffectUnitGroup><Effect>1</Effect>"
+    name = lambda kind, i: (f"<{kind}Name><ObjectName>ParName</ObjectName><SizePolicy>me,f</SizePolicy><MinimumSize>30,20</MinimumSize><MaximumSize>120,20</MaximumSize>{where}"
+                            f"<{kind}>{i}</{kind}><Alignment>left</Alignment><Elide>right</Elide></{kind}Name>")
+    knobs = [box([f"<EffectParameterKnobComposed><Size>36f,36f</Size><Knob>img/knob.svg</Knob><BackPath>img/knob_bg.svg</BackPath>"
+                  f"<MinAngle>-135</MinAngle><MaxAngle>135</MaxAngle>{where}<EffectParameter>{i}</EffectParameter><ArcRadius>15</ArcRadius>"
+                  f"<ArcThickness>4</ArcThickness><ArcBgThickness>4</ArcBgThickness><ArcColor>{FXCOL[u]}</ArcColor><ArcBgColor>{LINE}</ArcBgColor>"
+                  f"<ArcRoundCaps>true</ArcRoundCaps><ArcUnipolar>true</ArcUnipolar>{conn(f'{slot},parameter{i}')}</EffectParameterKnobComposed>",
+                  name("EffectParameter", i)], name="Tiles", size="70me,38f", extra=visible(f"{slot},parameter{i}_loaded")) for i in range(1, 9)]
+    states = "".join(f'<State><Number>{i}</Number><Text></Text><Unpressed scalemode="STRETCH_ASPECT">img/sw{i}.svg</Unpressed>'
+                     f'<Pressed scalemode="STRETCH_ASPECT">img/sw{i}.svg</Pressed></State>' for i in (0, 1))
+    switches = [box([f"<EffectPushButton><ObjectName>Switch</ObjectName><Size>36f,20f</Size><NumberStates>2</NumberStates>{where}"
+                     f"<EffectButtonParameter>{i}</EffectButtonParameter>{states}{conn(f'{slot},button_parameter{i}', '<ButtonState>LeftButton</ButtonState>')}</EffectPushButton>",
+                     name("EffectButtonParameter", i)], name="Row", size="70me,38f", extra=visible(f"{slot},button_parameter{i}_loaded")) for i in range(1, 5)]
+    return box([label(f"FX{u}", f"FxTag{u}", "34f,20f"), *knobs, *switches], name="Params", size="1me,46f", extra=visible(f"[Djing],fx_params{u}"))
 
 
 def main():
@@ -308,13 +388,16 @@ def main():
         button("IMPOSTAZIONI", "[Skin],show_settings", "Nav", "104f,30f"),
         spacer(),
         button("AUTOMIX", "[AutoDJ],enabled", "Blue", "76f,23f"),
+        box([button("MIX ORA", "[AutoDJ],fade_now", "Key", "68f,23f", False, hint="Passa subito al prossimo brano")], size="68f,23f", extra=visible("[AutoDJ],enabled")),
         button("REC", "[Recording],toggle_recording", "Rec", "56f,23f", display="[Recording],status"),
+        box(["<RecordingDuration><ObjectName>Soft</ObjectName><Size>62f,34f</Size><InactiveText>--:--</InactiveText><Alignment>left</Alignment></RecordingDuration>"], size="62f,34f", extra=visible("[Recording],status")),
         label("Master", "Soft", "52f,34f"),
         f"<NumberBpm><ObjectName>Big</ObjectName><Size>76f,34f</Size><NumberOfDigits>1</NumberOfDigits><Alignment>right</Alignment>{conn('[InternalClock],bpm')}</NumberBpm>",
         label("BPM", "Soft", "34f,34f"),
         "<Time><ObjectName>Big</ObjectName><Size>92f,34f</Size><ShowSeconds>false</ShowSeconds></Time>",
     ], name="Top", size="1me,36f")
     fx = box([effect(1), effect(2), effect(3), samples()], name="Row", size="1me,58f", extra=visible("[Skin],show_effectrack"))
+    params = box([effect_params(u) for u in (1, 2, 3)], "vertical", "Tight", "1me,min", visible("[Skin],show_effectrack"))
     mixer = box([channel(3), channel(1), master(), channel(2), channel(4)], name="Mixer", size="-1min,1me")
     decks = box([box([deck(1), deck(3)], "vertical", "Col", "430me,1me"), mixer,
                  box([deck(2), deck(4)], "vertical", "Col", "430me,1me")], name="Row", size="1me,1me")
@@ -331,8 +414,10 @@ def main():
                "<SplitSizesConfigKey>[Djing],lib_split</SplitSizesConfigKey><SplitSizes>2,8</SplitSizes><Children>"
                + box(["<SearchBox></SearchBox>", "<LibrarySidebar></LibrarySidebar>"], "vertical", "Stack", "160me,40me")
                + f"<Library><ShowButtonText>true</ShowButtonText><TrackTableBackgroundColorOpacity>0.12</TrackTableBackgroundColorOpacity><SignalColor>{COL[1]}</SignalColor></Library>"
-               + "</Children></Splitter>"], "vertical", "Lib", "1me,96me", visible("[Skin],show_settings", True))
-    upper = box([fx, parallel(), decks, cross], "vertical", "Rows", "1me,455me", visible("[Skin],show_maximized_library", True))
+               + "</Children></Splitter>"], "vertical", "", "1me,90me", visible("[Djing],matches", True))
+    lib = box([lib, box(["<DjingMatches><SizePolicy>me,me</SizePolicy></DjingMatches>"], "vertical", "", "1me,90me", visible("[Djing],matches"))],
+              "vertical", "Lib", "1me,96me", visible("[Skin],show_settings", True))
+    upper = box([fx, params, parallel(), decks, cross], "vertical", "Rows", "1me,455me", visible("[Skin],show_maximized_library", True))
     split = ("<Splitter><ObjectName>MainSplit</ObjectName><Orientation>vertical</Orientation><SizePolicy>me,me</SizePolicy>"
              "<SplitSizesConfigKey>[Djing],main_split</SplitSizesConfigKey><SplitSizes>7,3</SplitSizes><Collapsible>0,0</Collapsible>"
              f"<Children>{upper}{box([lib, settings()], size='1me,128me')}</Children></Splitter>")
@@ -342,7 +427,7 @@ def main():
     attrs |= {f"[EffectRack1_EffectUnit{u}],group_[{t}]_enable": 0 for u in range(1, 5)
               for t in ("Channel1", "Channel2", "Channel3", "Channel4", "Master", "MasterOutput", "BusLeft", "BusCenter", "BusRight", "BusTalkover")}
     attrs |= {f"[EffectRack1_EffectUnit{u}_Effect1],enabled": 1 for u in (1, 2, 3)}
-    keep |= {f"[Djing],pad_{k}{n}": int(k == "cue") for n in (1, 2) for k in ("cue", "loop", "roll", "jump", "extra", "grid", "stem")}
+    keep |= {f"[Djing],pad_{k}{n}": int(k == "cue") for n in (1, 2) for k in ("cue", "loop", "roll", "slice", "stem", "stemfx", "note", "jump", "extra", "grid")}
     xml = "<!DOCTYPE skin>\n<skin><manifest><title>Djing</title><author>marco90-cyber</author><version>0.1.0</version>" \
           "<description>Console Djing a 2 o 4 deck</description><language>it</language><license>GPL-2.0-or-later</license><attributes>" \
         + "".join(f'<attribute config_key="{k}">{v}</attribute>' for k, v in attrs.items()) \
@@ -371,6 +456,13 @@ def svg():
     w("ghost.svg", 110, 110, '<path d="M55 4v22" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/>')
     w("mask.svg", 110, 110, '<circle cx="55" cy="55" r="54" fill="#0c0d10" fill-opacity=".35"/>')
     w("cover.svg", 84, 84, f'<rect width="84" height="84" rx="8" fill="#1c1f24"/><circle cx="42" cy="42" r="25" fill="none" stroke="{LINE}" stroke-width="3"/><circle cx="42" cy="42" r="7" fill="{LINE}"/>')
+    gear = "".join(f'<rect x="11.6" y="3" width="2.8" height="4" rx=".8" transform="rotate({a} 13 11.5)"/>' for a in range(0, 360, 45))
+    for i, k in enumerate(("#d3d7de", "#0b0c0e")):
+        w(f"gear{i}.svg", 26, 23, f'<g fill="{k}">{gear}</g><circle cx="13" cy="11.5" r="4.6" fill="none" stroke="{k}" stroke-width="2.6"/>')
+    w("phase.svg", 120, 23, f'<rect x="2" y="9" width="116" height="5" rx="2.5" fill="{LINE}"/><rect x="55" y="7" width="10" height="9" rx="2" fill="{LIME}"/>')
+    w("phase_mark.svg", 6, 23, '<rect x="1" y="3" width="4" height="17" rx="2" fill="#fff"/>')
+    w("bar_bg.svg", 200, 8, f'<rect width="200" height="8" rx="4" fill="{LINE}"/>')
+    w("bar.svg", 200, 8, f'<rect width="200" height="8" rx="4" fill="{BLUE}"/>')
     w("beat0.svg", 12, 12, '<circle cx="6" cy="6" r="3.5" fill="#2b2e35"/>')
     w("beat1.svg", 12, 12, f'<circle cx="6" cy="6" r="4.5" fill="{LIME}"/>')
     phones = lambda c: f'<g fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round"><path d="M36 14v-2a8 8 0 0 1 16 0v2"/><path d="M37 13v4M51 13v4" stroke-width="3.4"/></g>'
@@ -432,6 +524,18 @@ WPushButton[pressed="true"] {{ background: {LINE}; }}
 #Nav {{ background: transparent; border-radius: 0; border-bottom: 2px solid transparent; }}
 #Nav[displayValue="1"] {{ color: #ffffff; border-bottom: 2px solid {BLUE}; }}
 #Blue1, #Blue1:hover {{ background: {BLUE}; color: #0b0c0e; }}
+#Amber1, #Amber1:hover {{ background: {AMBER}; color: #0b0c0e; }}
+#Small, #SmallOn {{ font-size: 11px; background: transparent; color: {SOFT}; }}
+#SmallOn[displayValue="1"] {{ background: {INK}; color: #0b0c0e; }}
+#Small:hover {{ background: {KEY}; color: {INK}; }}
+#Preset, #FxS1, #FxS2 {{ font-size: 11px; background: #1c1f24; }}
+#MatchesTitle {{ font-size: 14px; font-weight: 600; }}
+#Lib QTreeWidget {{ font-size: 13px; color: {INK}; background: {PANEL}; alternate-background-color: #191b20; border: 0; outline: 0; selection-background-color: #274e86; selection-color: #ffffff; }}
+#Lib QTreeWidget::item {{ padding: 2px 0; }}
+#Preset[displayValue="1"] {{ background: {LINE}; color: #ffffff; }}
+#Params {{ background: {PANEL}; border: 1px solid #25282e; border-radius: 7px; padding: 3px 8px; qproperty-layoutSpacing: 8; }}
+#ParName {{ font-size: 13px; color: {INK}; }}
+#SetHint {{ font-size: 12px; color: {SOFT}; }}
 #Kill {{ font-size: 11px; background: transparent; color: {SOFT}; }}
 #Kill:hover {{ background: {KEY}; }}
 #Kill[displayValue="1"] {{ background: {RED}; color: #0b0c0e; }}
@@ -485,12 +589,15 @@ QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
         s += (f"#Letter{L} {{ font-size: 30px; font-weight: bold; color: {COL[n]}; }}\n"
               f"#Tag{L} {{ font-size: 13px; font-weight: bold; color: #0b0c0e; background: {COL[n]}; border-radius: 4px; }}\n")
     for u, c in FXCOL.items():
-        s += f"#Fx{u}[displayValue=\"1\"] {{ background: {c}; color: #0b0c0e; }}\n"
+        s += (f"#Fx{u}[displayValue=\"1\"], #FxS{u}[displayValue=\"1\"], #Gear{u}[displayValue=\"1\"] {{ background: {c}; color: #0b0c0e; }}\n"
+              f"#FxTag{u} {{ font-size: 13px; font-weight: bold; color: #0b0c0e; background: {c}; border-radius: 4px; }}\n")
     for i, c in enumerate(PADS):
-        s += f"#Smp{i} {{ background: #1c1f24; border-bottom: 2px solid {c}; }}\n#Smp{i}[highlight=\"1\"], #Smp{i}[pressed=\"true\"] {{ background: {c}; color: #0b0c0e; }}\n"
+        s += f"#Smp{i} {{ background: #1c1f24; border-bottom: 2px solid {c}; }}\n#Smp{i}[displayValue=\"1\"], #Smp{i}[pressed=\"true\"] {{ background: {c}; color: #0b0c0e; }}\n"
         s += (f"#Pad{i} {{ background: #1c1f24; border-top: 2px solid {c}; }}\n"
               f"#Pad{i}[displayValue=\"1\"], #Pad{i}[pressed=\"true\"] {{ background: {c}; color: #0b0c0e; }}\n"
-              f"#Stem{i} {{ background: {c}; color: #0b0c0e; }}\n#Stem{i}[displayValue=\"1\"] {{ background: #1c1f24; color: {SOFT}; }}\n")
+              )
+    for i, c in enumerate(("#ff6250", "#4b93ff", "#45d6b5", "#ffd24a"), 1):
+        s += f"#Stem{i} {{ background: {c}; color: #0b0c0e; }}\n#Stem{i}[displayValue=\"1\"] {{ background: #1c1f24; color: {SOFT}; }}\n"
     return s
 
 

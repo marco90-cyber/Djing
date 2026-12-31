@@ -37,6 +37,18 @@ WPushButton[pressed="true"] { background: #3a3e47; }
 #Nav { background: transparent; border-radius: 0; border-bottom: 2px solid transparent; }
 #Nav[displayValue="1"] { color: #ffffff; border-bottom: 2px solid #3d8bfd; }
 #Blue1, #Blue1:hover { background: #3d8bfd; color: #0b0c0e; }
+#Amber1, #Amber1:hover { background: #ffab2e; color: #0b0c0e; }
+#Small, #SmallOn { font-size: 11px; background: transparent; color: #a3a9b4; }
+#SmallOn[displayValue="1"] { background: #eef0f3; color: #0b0c0e; }
+#Small:hover { background: #22252b; color: #eef0f3; }
+#Preset, #FxS1, #FxS2 { font-size: 11px; background: #1c1f24; }
+#MatchesTitle { font-size: 14px; font-weight: 600; }
+#Lib QTreeWidget { font-size: 13px; color: #eef0f3; background: #14161a; alternate-background-color: #191b20; border: 0; outline: 0; selection-background-color: #274e86; selection-color: #ffffff; }
+#Lib QTreeWidget::item { padding: 2px 0; }
+#Preset[displayValue="1"] { background: #3a3e47; color: #ffffff; }
+#Params { background: #14161a; border: 1px solid #25282e; border-radius: 7px; padding: 3px 8px; qproperty-layoutSpacing: 8; }
+#ParName { font-size: 13px; color: #eef0f3; }
+#SetHint { font-size: 12px; color: #a3a9b4; }
 #Kill { font-size: 11px; background: transparent; color: #a3a9b4; }
 #Kill:hover { background: #22252b; }
 #Kill[displayValue="1"] { background: #ff4b3a; color: #0b0c0e; }
@@ -93,54 +105,49 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 #TagC { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #45d6b5; border-radius: 4px; }
 #LetterD { font-size: 30px; font-weight: bold; color: #a98bff; }
 #TagD { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #a98bff; border-radius: 4px; }
-#Fx1[displayValue="1"] { background: #ff6250; color: #0b0c0e; }
-#Fx2[displayValue="1"] { background: #b7d84a; color: #0b0c0e; }
-#Fx3[displayValue="1"] { background: #ee7fc0; color: #0b0c0e; }
+#Fx1[displayValue="1"], #FxS1[displayValue="1"], #Gear1[displayValue="1"] { background: #ff6250; color: #0b0c0e; }
+#FxTag1 { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #ff6250; border-radius: 4px; }
+#Fx2[displayValue="1"], #FxS2[displayValue="1"], #Gear2[displayValue="1"] { background: #b7d84a; color: #0b0c0e; }
+#FxTag2 { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #b7d84a; border-radius: 4px; }
+#Fx3[displayValue="1"], #FxS3[displayValue="1"], #Gear3[displayValue="1"] { background: #ee7fc0; color: #0b0c0e; }
+#FxTag3 { font-size: 13px; font-weight: bold; color: #0b0c0e; background: #ee7fc0; border-radius: 4px; }
 #Smp0 { background: #1c1f24; border-bottom: 2px solid #ee7fc0; }
-#Smp0[highlight="1"], #Smp0[pressed="true"] { background: #ee7fc0; color: #0b0c0e; }
+#Smp0[displayValue="1"], #Smp0[pressed="true"] { background: #ee7fc0; color: #0b0c0e; }
 #Pad0 { background: #1c1f24; border-top: 2px solid #ee7fc0; }
 #Pad0[displayValue="1"], #Pad0[pressed="true"] { background: #ee7fc0; color: #0b0c0e; }
-#Stem0 { background: #ee7fc0; color: #0b0c0e; }
-#Stem0[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
 #Smp1 { background: #1c1f24; border-bottom: 2px solid #ff9f5a; }
-#Smp1[highlight="1"], #Smp1[pressed="true"] { background: #ff9f5a; color: #0b0c0e; }
+#Smp1[displayValue="1"], #Smp1[pressed="true"] { background: #ff9f5a; color: #0b0c0e; }
 #Pad1 { background: #1c1f24; border-top: 2px solid #ff9f5a; }
 #Pad1[displayValue="1"], #Pad1[pressed="true"] { background: #ff9f5a; color: #0b0c0e; }
-#Stem1 { background: #ff9f5a; color: #0b0c0e; }
-#Stem1[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
 #Smp2 { background: #1c1f24; border-bottom: 2px solid #ffd75e; }
-#Smp2[highlight="1"], #Smp2[pressed="true"] { background: #ffd75e; color: #0b0c0e; }
+#Smp2[displayValue="1"], #Smp2[pressed="true"] { background: #ffd75e; color: #0b0c0e; }
 #Pad2 { background: #1c1f24; border-top: 2px solid #ffd75e; }
 #Pad2[displayValue="1"], #Pad2[pressed="true"] { background: #ffd75e; color: #0b0c0e; }
-#Stem2 { background: #ffd75e; color: #0b0c0e; }
-#Stem2[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
 #Smp3 { background: #1c1f24; border-bottom: 2px solid #7ddc7a; }
-#Smp3[highlight="1"], #Smp3[pressed="true"] { background: #7ddc7a; color: #0b0c0e; }
+#Smp3[displayValue="1"], #Smp3[pressed="true"] { background: #7ddc7a; color: #0b0c0e; }
 #Pad3 { background: #1c1f24; border-top: 2px solid #7ddc7a; }
 #Pad3[displayValue="1"], #Pad3[pressed="true"] { background: #7ddc7a; color: #0b0c0e; }
-#Stem3 { background: #7ddc7a; color: #0b0c0e; }
-#Stem3[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
 #Smp4 { background: #1c1f24; border-bottom: 2px solid #45d6b5; }
-#Smp4[highlight="1"], #Smp4[pressed="true"] { background: #45d6b5; color: #0b0c0e; }
+#Smp4[displayValue="1"], #Smp4[pressed="true"] { background: #45d6b5; color: #0b0c0e; }
 #Pad4 { background: #1c1f24; border-top: 2px solid #45d6b5; }
 #Pad4[displayValue="1"], #Pad4[pressed="true"] { background: #45d6b5; color: #0b0c0e; }
-#Stem4 { background: #45d6b5; color: #0b0c0e; }
-#Stem4[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
 #Smp5 { background: #1c1f24; border-bottom: 2px solid #5aa7ff; }
-#Smp5[highlight="1"], #Smp5[pressed="true"] { background: #5aa7ff; color: #0b0c0e; }
+#Smp5[displayValue="1"], #Smp5[pressed="true"] { background: #5aa7ff; color: #0b0c0e; }
 #Pad5 { background: #1c1f24; border-top: 2px solid #5aa7ff; }
 #Pad5[displayValue="1"], #Pad5[pressed="true"] { background: #5aa7ff; color: #0b0c0e; }
-#Stem5 { background: #5aa7ff; color: #0b0c0e; }
-#Stem5[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
 #Smp6 { background: #1c1f24; border-bottom: 2px solid #8f86ff; }
-#Smp6[highlight="1"], #Smp6[pressed="true"] { background: #8f86ff; color: #0b0c0e; }
+#Smp6[displayValue="1"], #Smp6[pressed="true"] { background: #8f86ff; color: #0b0c0e; }
 #Pad6 { background: #1c1f24; border-top: 2px solid #8f86ff; }
 #Pad6[displayValue="1"], #Pad6[pressed="true"] { background: #8f86ff; color: #0b0c0e; }
-#Stem6 { background: #8f86ff; color: #0b0c0e; }
-#Stem6[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
 #Smp7 { background: #1c1f24; border-bottom: 2px solid #d77cff; }
-#Smp7[highlight="1"], #Smp7[pressed="true"] { background: #d77cff; color: #0b0c0e; }
+#Smp7[displayValue="1"], #Smp7[pressed="true"] { background: #d77cff; color: #0b0c0e; }
 #Pad7 { background: #1c1f24; border-top: 2px solid #d77cff; }
 #Pad7[displayValue="1"], #Pad7[pressed="true"] { background: #d77cff; color: #0b0c0e; }
-#Stem7 { background: #d77cff; color: #0b0c0e; }
-#Stem7[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Stem1 { background: #ff6250; color: #0b0c0e; }
+#Stem1[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Stem2 { background: #4b93ff; color: #0b0c0e; }
+#Stem2[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Stem3 { background: #45d6b5; color: #0b0c0e; }
+#Stem3[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }
+#Stem4 { background: #ffd24a; color: #0b0c0e; }
+#Stem4[displayValue="1"] { background: #1c1f24; color: #a3a9b4; }

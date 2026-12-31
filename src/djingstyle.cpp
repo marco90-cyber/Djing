@@ -49,6 +49,8 @@ const QList<Group>& groups() {
                             {"ic_preferences_decks.svg", "Deck", "cue, tempo, caricamento"},
                             {"ic_preferences_crossfader.svg", "Mixer", "equalizzatore e crossfader"},
                             {"ic_preferences_effects.svg", "Effetti", "elenco e catene"},
+                            {"ic_preferences_stems.svg", "Stem", "voce, batteria, basso, strumenti"},
+                            {"ic_preferences_helpers.svg", "Automatismi", "cosa fa Djing da solo"},
                             {"ic_preferences_colors.svg", "Colori", "hot cue e brani"}}},
             {"MUSICA",
                     QColor(0x45, 0xd6, 0xb5),
