@@ -39,7 +39,8 @@ jobs:
           for ($n = 1; $n -le 5; $n++) {
             Start-Sleep 14
             Shot "s$n"
-            [System.Windows.Forms.SendKeys]::SendWait("{ESC}")
+            # prima la scelta della cartella, poi l'avviso "nessuna scheda audio": Continua
+            [System.Windows.Forms.SendKeys]::SendWait($(if ($n -eq 1) { "{ESC}" } else { "{ENTER}" }))
           }
           Write-Host "chiuso:" $app.HasExited
           Get-Content "$env:LOCALAPPDATA\Djing\mixxx.log" -ErrorAction SilentlyContinue | Select-String "warning|critical|fatal|Djing" | Select-Object -First 60

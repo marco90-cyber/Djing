@@ -4,6 +4,7 @@
 #include <QDialogButtonBox>
 #include <QPushButton>
 #include <QDialog>
+#include <QEvent>
 #include <QHeaderView>
 #include <QLabel>
 #include <QPainter>
@@ -14,7 +15,35 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
+#ifdef __WINDOWS__
+#include <Windows.h>
+#include <dwmapi.h>
+#pragma comment(lib, "dwmapi.lib")
+#endif
+
 namespace {
+
+#ifdef __WINDOWS__
+/// Barra del titolo scura per tutte le finestre, come il resto dell'app.
+class DarkTitleBar final : public QObject {
+  public:
+    using QObject::QObject;
+    bool eventFilter(QObject* pObject, QEvent* pEvent) override {
+        if (pEvent->type() == QEvent::Show) {
+            const auto* pWidget = qobject_cast<QWidget*>(pObject);
+            if (pWidget && pWidget->isWindow() && pWidget->testAttribute(Qt::WA_WState_Created)) {
+                const BOOL dark = TRUE;
+                constexpr DWORD kImmersiveDarkMode = 20; // da Windows 10 20H1, prima non fa nulla
+                DwmSetWindowAttribute(reinterpret_cast<HWND>(pWidget->internalWinId()),
+                        kImmersiveDarkMode,
+                        &dark,
+                        sizeof(dark));
+            }
+        }
+        return false;
+    }
+};
+#endif
 
 constexpr int kColorRole = Qt::UserRole + 101;
 constexpr int kHintRole = Qt::UserRole + 102;
@@ -259,6 +288,9 @@ void applyTheme(QApplication* pApp) {
     }
     p.setColor(QPalette::Disabled, QPalette::Highlight, kLine);
     pApp->setPalette(p);
+#ifdef __WINDOWS__
+    pApp->installEventFilter(new DarkTitleBar(pApp));
+#endif
 }
 
 void stylePreferences(QDialog* pDialog,

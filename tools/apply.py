@@ -277,6 +277,18 @@ void BaseTrackPlayerImpl::slotLoadFailed("""))
 """),
           ('#include "controllers/dlgprefcontrollers.h"\n', '#include "controllers/dlgprefcontrollers.h"\n#include "djing/deck/dlgprefstems.h"\n'))
 
+    # prima apertura: finestra a tutto schermo e fondo scuro come la console
+    patch(src, "src/mixxxmainwindow.cpp",
+          ("QColor(0x202020)", "QColor(0x0f1114)"),
+          ("    setWindowIcon(QIcon(MIXXX_ICON_PATH));\n    slotUpdateWindowTitle", """    if (m_pCoreServices->getSettings()
+                    ->getValueString(ConfigKey("[MainWindow]", "geometry"))
+                    .isEmpty()) {
+        setWindowState(windowState() | Qt::WindowMaximized);
+    }
+
+    setWindowIcon(QIcon(MIXXX_ICON_PATH));
+    slotUpdateWindowTitle"""))
+
     # tasto destro su tasti, barre e onde del deck: fa il suo lavoro, senza aprire il menu del brano
     patch(src, "src/widget/wtrackwidgetgroup.cpp",
           ("    pEvent->accept();\n    if (m_pCurrentTrack) {\n", """    pEvent->accept();
@@ -465,6 +477,7 @@ def main():
     shutil.copy(ROOT / "branding/djing-logo.svg", src / "res/images/mixxx-icon-logo-symbolic.svg")
     shutil.copy(ROOT / "branding/djing-logo.svg", src / "res/images/mixxx-icon-logo-christmas.svg")
     shutil.copy(ROOT / "branding/djing.ico", src / "res/images/icons/ic_mixxx.ico")
+    shutil.copy(ROOT / "branding/icons/djing.svg", src / "res/images/icons/scalable/apps/mixxx.svg")
 
     # programma di installazione: identita' propria, cosi' non tocca un Mixxx gia' installato
     patch(src, "CMakeLists.txt",
