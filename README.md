@@ -9,6 +9,7 @@ Software DJ per Windows, in italiano, con 2 o 4 deck. È basato su [Mixxx](https
 - SYNC copia una volta i BPM dell'altro deck e resta acceso finché sono uguali; ALLINEA mette a tempo le battute; la barretta accanto dice se sei in anticipo o in ritardo
 - Velocità ±8, 16, 24, 32, 50 o 100% per ogni deck, con il tasto 0 per tornare all'originale
 - Hot cue, loop, loop roll, slicer, salti, slip, censura, reverse, giro indietro, freno, cambio e accordo del tono, cue 1 suonato in 8 note
+- ‹ › accanto alla barretta spostano un poco il brano: tenuti premuti mentre suona, a piccoli passi quando è fermo
 - Slip: finito lo scratch, il loop o il reverse il brano riprende da solo dove sarebbe arrivato
 - Partenza automatica sulla prossima frase dell'altro deck (tasto destro su Play)
 - Conto alla rovescia in battute verso il prossimo cue

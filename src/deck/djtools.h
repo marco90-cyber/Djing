@@ -56,6 +56,9 @@ class DjTools : public QObject {
         std::unique_ptr<ControlProxy> pVolume;
         double lastVolume = 0;
         int slicePad = -1;
+        int nudgeStep = 0; // brano fermo: verso in cui si sposta finché si tiene premuto
+        int nudgeWait = 0;
+        QElapsedTimer nudgeTime;
         bool phraseSoon = false;
         Spin spin = Spin::None;
         double spinFrom = 1; // velocità di partenza
@@ -81,6 +84,8 @@ class DjTools : public QObject {
     const Deck* playingOther(const Deck& deck) const;
 
     void slice(Deck& deck, int pad, bool pressed);
+    void nudge(Deck& deck, int direction, bool pressed);
+    void moveBy(Deck& deck, double seconds);
     void playNote(Deck& deck, int semitones);
     void startSpin(Deck& deck, Spin spin, double seconds, double strength);
     void stopSpin(Deck& deck, bool stopTrack);

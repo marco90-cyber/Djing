@@ -136,13 +136,15 @@ def deck(n):
         label(L, f"Letter{L}", "32f,42f"),
     ], name="Row", size="1me,42f")
     syncs = box([
+        button("‹", f"{g},nudge_back", "Key", "24f,23f", False, hint="Sposta un poco indietro. Se il brano suona, tieni premuto: rallenta finché lasci"),
+        button("›", f"{g},nudge_forward", "Key", "24f,23f", False, hint="Sposta un poco avanti. Se il brano suona, tieni premuto: accelera finché lasci"),
         # la barretta della fase prende tutto lo spazio libero: si legge meglio
         box([box([f"<SliderComposed><Size>1me,23f</Size><Slider scalemode=\"STRETCH\">img/phase.svg</Slider>"
              f"<Handle scalemode=\"STRETCH_ASPECT\">img/phase_mark.svg</Handle><Horizontal>true</Horizontal>"
              f"{conn(g + ',beat_offset', '<ConnectValueFromWidget>false</ConnectValueFromWidget>')}</SliderComposed>"], name="Row", size="1me,23f",
-            extra=visible(f"{g},beat_offset_state"))], name="Row", size="70me,23f"),
-        box([button("ALLINEA", f"{g},beatsync_phase", "Key", "64f,23f", False, hint="Mette a tempo le battute con l'altro deck"),
-             button("ADATTI", f"{g},find_matching", "Key", "58f,23f", False, hint="Cerca i brani con tonalità e BPM compatibili")],
+            extra=visible(f"{g},beat_offset_state"))], name="Row", size="40me,23f"),
+        button("ALLINEA", f"{g},beatsync_phase", "Key", "64f,23f", False, hint="Mette a tempo le battute con l'altro deck"),
+        box([button("ADATTI", f"{g},find_matching", "Key", "58f,23f", False, hint="Cerca i brani con tonalità e BPM compatibili")],
             name="Row", size="0min,23f", extra=visible("[Djing],more_keys")),
         *([box([box([button("CATTURA", f"{g},capture", "Key", "66f,23f", False, hint="Mette il loop, o le ultime battute, nel primo campione vuoto")], size="66f,23f", extra=visible("[Skin],show_4decks", True))], size="0min,23f", extra=visible("[Djing],show_samples"))] if n < 3 else []),
         *([box([box([box([box([f"<DjingNextPart><Group>{g}</Group><Size>76f,23f</Size></DjingNextPart>"], size="76f,23f", extra=visible(f"{g},parts_ready"))],
@@ -342,7 +344,7 @@ def settings():
         ("DECK", "SetA", [("4 deck", "apre C e D", "[Skin],show_4decks"), ("Copertine", "immagine del brano", "[Djing],covers"),
                           ("Titoli", "titolo e artista", "[Djing],titles"), ("Riga C e D", "per aprirli dal deck", "[Djing],drop"), ("Stem automatici", "calcola i brani nuovi", "[Djing],stems_auto")]),
         ("COMANDI", "SetB", [("Vinyl", "acceso scratch, spento jog", "[Djing],vinyl"), ("Fase e salti", "riga sotto il titolo", "[Djing],sync_row"),
-                             ("Allinea e Adatti", "tasti in più", "[Djing],more_keys"), ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads")]),
+                             ("Adatti", "tasto brani adatti", "[Djing],more_keys"), ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads")]),
         ("MIXER", "SetD", [None, ("Inverti A e B", "crossfader al contrario", "[Mixer Profile],xFaderReverse"),
                            ("Cuffia divisa", "preascolto | master", "[Master],headSplit"), ("Effetti", "barra in alto", "[Skin],show_effectrack"), resonance]),
         ("VISTA", "SetC", [("Campioni", "8 pad, con CATTURA", "[Djing],show_samples"), ("Panoramica", "brano intero", "[Djing],overview"), ("Parti", "intro, salita, drop, break", "[Djing],parts"),

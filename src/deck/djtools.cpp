@@ -41,6 +41,9 @@ constexpr int kPhraseBeats = 16;
 // il primo è il filtro da solo; gli altri li crea tools/apply.py
 constexpr const char* kFilterEffects[] = {"", "Filtro Eco", "Filtro Riverbero", "Filtro Flanger", "Filtro Crush"};
 constexpr int kTickMillis = 10;
+constexpr double kNudgeSeconds = 0.01;
+constexpr int kNudgeHoldMillis = 350; // tenuto premuto da fermo, poi ripete
+constexpr int kNudgeRepeatMillis = 40;
 constexpr double kPhraseAhead = 0.08;
 constexpr double kMaxClipSeconds = 60;
 constexpr double kSpinBackSeconds = 0.9;
@@ -110,6 +113,12 @@ DjTools::DjTools(UserSettingsPointer pConfig,
                 }
             });
         }
+        button(deck, QStringLiteral("nudge_back"), [this, &deck](bool pressed) {
+            nudge(deck, -1, pressed);
+        });
+        button(deck, QStringLiteral("nudge_forward"), [this, &deck](bool pressed) {
+            nudge(deck, 1, pressed);
+        });
         button(deck, QStringLiteral("spinback"), [this, &deck](bool pressed) {
             if (pressed) {
                 startSpin(deck, Spin::Back, kSpinBackSeconds, 10);
@@ -195,6 +204,11 @@ DjTools::DjTools(UserSettingsPointer pConfig,
         for (const auto& pDeck : m_decks) {
             if (pDeck->pPlayer) {
                 updateSpin(*pDeck);
+                if (pDeck->nudgeStep != 0 && pDeck->nudgeTime.elapsed() >= pDeck->nudgeWait) {
+                    pDeck->nudgeWait = kNudgeRepeatMillis;
+                    pDeck->nudgeTime.start();
+                    moveBy(*pDeck, pDeck->nudgeStep * kNudgeSeconds);
+                }
                 updateEffect(*pDeck);
                 updatePhrase(*pDeck);
                 updateSlice(*pDeck);
@@ -211,6 +225,37 @@ DjTools::DjTools(UserSettingsPointer pConfig,
 }
 
 DjTools::~DjTools() = default;
+
+/// Sposta un poco il brano: se suona rallenta o accelera finché si tiene premuto,
+/// se è fermo va di 10 millesimi per volta.
+void DjTools::nudge(Deck& deck, int direction, bool pressed) {
+    if (!deck.pPlayer) {
+        return;
+    }
+    deck.nudgeStep = 0;
+    const char* const bend = direction > 0 ? "rate_temp_up" : "rate_temp_down";
+    if (!pressed) {
+        set(deck, bend, 0);
+    } else if (value(deck, "play") > 0) {
+        set(deck, bend, 1);
+    } else {
+        deck.nudgeStep = direction;
+        deck.nudgeWait = kNudgeHoldMillis;
+        deck.nudgeTime.start();
+        moveBy(deck, direction * kNudgeSeconds);
+    }
+}
+
+void DjTools::moveBy(Deck& deck, double seconds) {
+    const double samples = value(deck, "track_samples");
+    const double rate = value(deck, "track_samplerate");
+    const auto now = position(deck.group);
+    if (samples <= 0 || rate <= 0 || !now.isValid() || value(deck, "play") > 0) {
+        deck.nudgeStep = 0;
+        return;
+    }
+    set(deck, "playposition", std::clamp((now + seconds * rate).toEngineSamplePos() / samples, 0.0, 1.0));
+}
 
 ControlPushButton* DjTools::button(
         Deck& deck, const QString& name, std::function<void(bool)> action) {

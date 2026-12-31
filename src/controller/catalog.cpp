@@ -95,6 +95,8 @@ std::vector<Action> makeActions() {
     title = QStringLiteral("Velocità e sync");
     deck("Sync", QStringLiteral("beatsync_tempo"), kLight);
     deck("Allinea le battute", QStringLiteral("beatsync_phase"));
+    deck("Sposta un poco indietro", QStringLiteral("nudge_back"));
+    deck("Sposta un poco avanti", QStringLiteral("nudge_forward"));
     deck("Velocità a zero", QStringLiteral("rate_set_zero"));
     deck("Cambia escursione", QStringLiteral("rate_range_step"));
     deck("Accelera finché premi", QStringLiteral("rate_temp_up"));

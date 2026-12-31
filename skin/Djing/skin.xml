@@ -3889,9 +3889,39 @@
              <Size>1me,23f</Size>
              <Layout>horizontal</Layout>
              <Children>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <Tooltip>Sposta un poco indietro. Se il brano suona, tieni premuto: rallenta finché lasci</Tooltip>
+               <Size>24f,23f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>‹</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],nudge_back</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <Tooltip>Sposta un poco avanti. Se il brano suona, tieni premuto: accelera finché lasci</Tooltip>
+               <Size>24f,23f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>›</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],nudge_forward</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
-               <Size>70me,23f</Size>
+               <Size>40me,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
                 <WidgetGroup>
@@ -3917,26 +3947,26 @@
                 </WidgetGroup>
                </Children>
               </WidgetGroup>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
+               <Size>64f,23f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>ALLINEA</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel1],beatsync_phase</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
                <Size>0min,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
-                <PushButton>
-                 <ObjectName>Key</ObjectName>
-                 <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
-                 <Size>64f,23f</Size>
-                 <NumberStates>1</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>ALLINEA</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel1],beatsync_phase</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                 </Connection>
-                </PushButton>
                 <PushButton>
                  <ObjectName>Key</ObjectName>
                  <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
@@ -7039,9 +7069,39 @@ BATT.</Text>
                <Size>1me,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Sposta un poco indietro. Se il brano suona, tieni premuto: rallenta finché lasci</Tooltip>
+                 <Size>24f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>‹</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel3],nudge_back</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Sposta un poco avanti. Se il brano suona, tieni premuto: accelera finché lasci</Tooltip>
+                 <Size>24f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>›</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel3],nudge_forward</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
-                 <Size>70me,23f</Size>
+                 <Size>40me,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <WidgetGroup>
@@ -7067,26 +7127,26 @@ BATT.</Text>
                   </WidgetGroup>
                  </Children>
                 </WidgetGroup>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
+                 <Size>64f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>ALLINEA</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel3],beatsync_phase</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
                  <Size>0min,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
-                  <PushButton>
-                   <ObjectName>Key</ObjectName>
-                   <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
-                   <Size>64f,23f</Size>
-                   <NumberStates>1</NumberStates>
-                   <State>
-                    <Number>0</Number>
-                    <Text>ALLINEA</Text>
-                   </State>
-                   <Connection>
-                    <ConfigKey>[Channel3],beatsync_phase</ConfigKey>
-                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                    <ButtonState>LeftButton</ButtonState>
-                   </Connection>
-                  </PushButton>
                   <PushButton>
                    <ObjectName>Key</ObjectName>
                    <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
@@ -10050,9 +10110,39 @@ BATT.</Text>
              <Size>1me,23f</Size>
              <Layout>horizontal</Layout>
              <Children>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <Tooltip>Sposta un poco indietro. Se il brano suona, tieni premuto: rallenta finché lasci</Tooltip>
+               <Size>24f,23f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>‹</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],nudge_back</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <Tooltip>Sposta un poco avanti. Se il brano suona, tieni premuto: accelera finché lasci</Tooltip>
+               <Size>24f,23f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>›</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],nudge_forward</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
-               <Size>70me,23f</Size>
+               <Size>40me,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
                 <WidgetGroup>
@@ -10078,26 +10168,26 @@ BATT.</Text>
                 </WidgetGroup>
                </Children>
               </WidgetGroup>
+              <PushButton>
+               <ObjectName>Key</ObjectName>
+               <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
+               <Size>64f,23f</Size>
+               <NumberStates>1</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>ALLINEA</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Channel2],beatsync_phase</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
               <WidgetGroup>
                <ObjectName>Row</ObjectName>
                <Size>0min,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
-                <PushButton>
-                 <ObjectName>Key</ObjectName>
-                 <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
-                 <Size>64f,23f</Size>
-                 <NumberStates>1</NumberStates>
-                 <State>
-                  <Number>0</Number>
-                  <Text>ALLINEA</Text>
-                 </State>
-                 <Connection>
-                  <ConfigKey>[Channel2],beatsync_phase</ConfigKey>
-                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                  <ButtonState>LeftButton</ButtonState>
-                 </Connection>
-                </PushButton>
                 <PushButton>
                  <ObjectName>Key</ObjectName>
                  <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
@@ -13200,9 +13290,39 @@ BATT.</Text>
                <Size>1me,23f</Size>
                <Layout>horizontal</Layout>
                <Children>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Sposta un poco indietro. Se il brano suona, tieni premuto: rallenta finché lasci</Tooltip>
+                 <Size>24f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>‹</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel4],nudge_back</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Sposta un poco avanti. Se il brano suona, tieni premuto: accelera finché lasci</Tooltip>
+                 <Size>24f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>›</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel4],nudge_forward</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
-                 <Size>70me,23f</Size>
+                 <Size>40me,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <WidgetGroup>
@@ -13228,26 +13348,26 @@ BATT.</Text>
                   </WidgetGroup>
                  </Children>
                 </WidgetGroup>
+                <PushButton>
+                 <ObjectName>Key</ObjectName>
+                 <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
+                 <Size>64f,23f</Size>
+                 <NumberStates>1</NumberStates>
+                 <State>
+                  <Number>0</Number>
+                  <Text>ALLINEA</Text>
+                 </State>
+                 <Connection>
+                  <ConfigKey>[Channel4],beatsync_phase</ConfigKey>
+                  <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                  <ButtonState>LeftButton</ButtonState>
+                 </Connection>
+                </PushButton>
                 <WidgetGroup>
                  <ObjectName>Row</ObjectName>
                  <Size>0min,23f</Size>
                  <Layout>horizontal</Layout>
                  <Children>
-                  <PushButton>
-                   <ObjectName>Key</ObjectName>
-                   <Tooltip>Mette a tempo le battute con l'altro deck</Tooltip>
-                   <Size>64f,23f</Size>
-                   <NumberStates>1</NumberStates>
-                   <State>
-                    <Number>0</Number>
-                    <Text>ALLINEA</Text>
-                   </State>
-                   <Connection>
-                    <ConfigKey>[Channel4],beatsync_phase</ConfigKey>
-                    <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
-                    <ButtonState>LeftButton</ButtonState>
-                   </Connection>
-                  </PushButton>
                   <PushButton>
                    <ObjectName>Key</ObjectName>
                    <Tooltip>Cerca i brani con tonalità e BPM compatibili</Tooltip>
@@ -14259,13 +14379,13 @@ BATT.</Text>
               <Label>
                <ObjectName>SetName</ObjectName>
                <Size>112f,23f</Size>
-               <Text>Allinea e Adatti</Text>
+               <Text>Adatti</Text>
                <Alignment>left</Alignment>
               </Label>
               <Label>
                <ObjectName>SetHint</ObjectName>
                <Size>40me,23f</Size>
-               <Text>tasti in più</Text>
+               <Text>tasto brani adatti</Text>
                <Alignment>left</Alignment>
               </Label>
               <PushButton>
