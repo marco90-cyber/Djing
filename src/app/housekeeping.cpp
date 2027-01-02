@@ -59,10 +59,21 @@ void tuneProcess() {
     state.ControlMask |= PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION;
 #endif
     state.StateMask = 0;
-    if (!SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state))) {
+    // Mixxx si compila per Windows più vecchi, che non hanno questa funzione: si cerca all'avvio
+    using SetInformation = BOOL(WINAPI*)(HANDLE, int, LPVOID, DWORD);
+    const HMODULE kernel = GetModuleHandleW(L"kernel32.dll");
+    const auto setInformation = kernel
+            ? reinterpret_cast<SetInformation>(reinterpret_cast<void*>(
+                      GetProcAddress(kernel, "SetProcessInformation")))
+            : nullptr;
+    constexpr int kPowerThrottling = 4; // ProcessPowerThrottling
+    if (!setInformation) {
+        return;
+    }
+    if (!setInformation(GetCurrentProcess(), kPowerThrottling, &state, sizeof(state))) {
         // Windows 10 non conosce la seconda voce: si riprova con la prima sola
         state.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;
-        SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state));
+        setInformation(GetCurrentProcess(), kPowerThrottling, &state, sizeof(state));
     }
 #endif
 #endif
