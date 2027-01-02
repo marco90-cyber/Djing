@@ -49,6 +49,8 @@ class StemManager : public QObject {
 
     /// Da richiamare dopo un cambio nella pagina delle impostazioni.
     void loadSettings();
+    /// Spazio massimo per gli stem, in GB. 0 = senza limite.
+    static constexpr int kDefaultLimit = 20;
     QString defaultFolder() const;
     QString lastResult() const {
         return m_lastResult;
@@ -107,6 +109,7 @@ class StemManager : public QObject {
     void compute();
     void readHelper();
     void finish(const QString& error);
+    void trim();
     void cancelCurrent();
     void setProgress(Phase phase, double value);
     QString modelFolder() const;

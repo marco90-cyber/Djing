@@ -266,9 +266,28 @@ void StemManager::loadSettings() {
     stems::setFolder(m_pConfig->getValue(key("stems_folder"), defaultFolder()));
     stems::setUseOnLoad(m_pConfig->getValue(key("stems_load"), true));
     m_pAuto->set(m_pConfig->getValue(key("stems_auto"), true) ? 1 : 0);
+    trim();
     QFile::remove(temporaryInput());
     for (const auto& pDeck : m_decks) {
         refresh(*pDeck);
+    }
+}
+
+void StemManager::trim() {
+    const qint64 limit = m_pConfig->getValue(key("stems_limit"), kDefaultLimit);
+    if (limit <= 0) {
+        return;
+    }
+    QStringList keep;
+    for (const auto& pDeck : m_decks) {
+        const TrackPointer pTrack = pDeck->pPlayer ? pDeck->pPlayer->getLoadedTrack() : nullptr;
+        if (pTrack) {
+            keep << pTrack->getDjingStemFile();
+        }
+    }
+    const int removed = stems::trim(limit * 1024 * 1024 * 1024, keep);
+    if (removed > 0) {
+        kLogger.info() << "Spazio per gli stem finito, tolti i più vecchi:" << removed;
     }
 }
 
@@ -693,6 +712,7 @@ void StemManager::finish(const QString& error) {
     const Job job = *m_pJob;
     m_pJob.reset();
     if (error.isEmpty()) {
+        trim();
         const int seconds = static_cast<int>(m_elapsed.elapsed() / 1000);
         m_lastResult = QStringLiteral("Ultimo calcolo: %1 in %2 secondi, con %3")
                                .arg(job.pTrack->getTitle())

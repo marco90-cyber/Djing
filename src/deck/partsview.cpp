@@ -18,6 +18,7 @@
 #include <cmath>
 
 #include "control/controlobject.h"
+#include "control/controlpushbutton.h"
 #include "djing/deck/stemstore.h"
 #include "mixer/basetrackplayer.h"
 #include "mixer/deck.h"
@@ -218,6 +219,16 @@ PartsManager::PartsManager(
         pReady->setReadOnly();
         m_controls.push_back(std::move(pReady));
     }
+    for (int deck = 0; deck < kDecks; ++deck) {
+        auto pHere = std::make_unique<ControlPushButton>(ConfigKey(
+                QStringLiteral("[Channel%1]").arg(deck + 1), QStringLiteral("bar_here")));
+        connect(pHere.get(), &ControlObject::valueChanged, this, [this, deck](double value) {
+            if (value > 0) {
+                barHere(deck);
+            }
+        });
+        m_controls.push_back(std::move(pHere));
+    }
     connect(m_pPlayerManager, &PlayerManager::numberOfDecksChanged, this, [this] { addDecks(); });
     addDecks();
 }
@@ -315,8 +326,45 @@ void PartsManager::update(int deck) {
             d.parts = compute(d.pTrack, m_levels.value(d.pTrack->getLocation()));
         }
     }
+    updateBar(deck);
     m_controls[deck]->forceSet(d.parts.size() > 1 ? 1 : 0);
     emit changed(deck);
+}
+
+void PartsManager::updateBar(int deck) {
+    const Deck& d = m_decks[deck];
+    const double sampleRate = d.pTrack ? sampleRateOf(d.pTrack) : 0;
+    if (sampleRate <= 0) {
+        return;
+    }
+    double start = -1;
+    QFile chosen(file(d.pTrack, "uno"));
+    if (chosen.open(QIODevice::ReadOnly)) {
+        start = chosen.readAll().toDouble();
+    } else if (d.parts.size() > 1) {
+        // il drop cade sempre sul primo quarto di una frase
+        const auto drop = std::find_if(d.parts.begin() + 1, d.parts.end(), [](const TrackPart& part) {
+            return part.kind == PartKind::Drop;
+        });
+        start = drop == d.parts.end() ? d.parts[1].start : drop->start;
+    }
+    d.pTrack->setDjingBar(start >= 0 ? mixxx::audio::FramePos(start * sampleRate) : mixxx::audio::kInvalidFramePos);
+}
+
+void PartsManager::barHere(int deck) {
+    const Deck& d = m_decks[deck];
+    const mixxx::BeatsPointer pBeats = d.pTrack ? d.pTrack->getBeats() : nullptr;
+    if (!pBeats) {
+        return;
+    }
+    const double sampleRate = sampleRateOf(d.pTrack);
+    const auto beat = pBeats->findClosestBeat(mixxx::audio::FramePos(std::max(0.0, seconds(deck)) * sampleRate));
+    QSaveFile target(file(d.pTrack, "uno"));
+    if (beat.isValid() && target.open(QIODevice::WriteOnly)) {
+        target.write(QByteArray::number(beat.value() / sampleRate, 'f', 6));
+        target.commit();
+        updateBar(deck);
+    }
 }
 
 std::vector<TrackPart> PartsManager::compute(const TrackPointer& pTrack, const Levels& levels) const {

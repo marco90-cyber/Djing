@@ -11,6 +11,7 @@
 class QCheckBox;
 class QComboBox;
 class QLabel;
+class QSpinBox;
 
 namespace djing {
 
@@ -32,6 +33,7 @@ class DlgPrefStems : public DlgPreferencePage {
     QComboBox* m_pDevice;
     QCheckBox* m_pLoad;
     QCheckBox* m_pAuto;
+    QSpinBox* m_pLimit;
     QLabel* m_pFolder;
     QLabel* m_pUsage;
     QLabel* m_pResult;

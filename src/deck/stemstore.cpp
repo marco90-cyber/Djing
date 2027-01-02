@@ -1,6 +1,7 @@
 #include "djing/deck/stemstore.h"
 
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -132,9 +133,29 @@ void attach(const TrackPointer& pTrack, bool requested) {
     } else if (QFile::exists(current)) {
         file = current;
     }
+    if (!file.isEmpty() && file != current) {
+        // la data dice quando è servito l'ultima volta: se manca spazio vanno via i più vecchi
+        QFile used(file);
+        if (used.open(QIODevice::ReadWrite)) {
+            used.setFileTime(QDateTime::currentDateTime(), QFileDevice::FileModificationTime);
+        }
+    }
     if (file != current) {
         pTrack->setDjingStemFile(file, file.isEmpty() ? QList<StemInfo>() : stemInfos());
     }
+}
+
+int trim(qint64 limit, const QStringList& keep) {
+    const QFileInfoList files = QDir(folder()).entryInfoList({QStringLiteral("*.flac")}, QDir::Files, QDir::Time);
+    qint64 used = 0;
+    int removed = 0;
+    for (const QFileInfo& file : files) { // dal più recente
+        used += file.size();
+        if (used > limit && !keep.contains(file.absoluteFilePath()) && QFile::remove(file.absoluteFilePath())) {
+            ++removed;
+        }
+    }
+    return removed;
 }
 
 bool saveClip(const TrackPointer& pTrack, SINT start, SINT end, const QString& file) {

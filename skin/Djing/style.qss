@@ -88,6 +88,7 @@ WSearchLineEdit QToolButton { background: transparent; border: 0; }
 WSearchLineEdit::drop-down { border: 0; width: 18px; }
 WLibrarySidebar, WTrackTableView, WLibraryTextBrowser { font-size: 13px; color: #eef0f3; background: #14161a; alternate-background-color: #191b20; border: 0; outline: 0; selection-background-color: #274e86; selection-color: #ffffff; }
 WLibrarySidebar::item { padding: 3px 2px; }
+WTrackTableView { qproperty-trackPlayedColor: #8a909c; }
 WLibrarySidebar::item:selected, WTrackTableView::item:selected { background: #274e86; color: #ffffff; }
 QHeaderView { background: #14161a; border: 0; }
 QHeaderView::section { font-size: 12px; color: #a3a9b4; background: #14161a; border: 0; border-bottom: 1px solid #25282e; padding: 4px 6px; }

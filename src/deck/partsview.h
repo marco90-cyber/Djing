@@ -73,6 +73,9 @@ class PartsManager : public QObject {
     std::vector<TrackPart> compute(const TrackPointer& pTrack, const Levels& levels) const;
     void save(int deck);
     QString file(const TrackPointer& pTrack, const char* suffix) const;
+    /// Da dove si contano le misure: scelto dal DJ, o il primo drop.
+    void updateBar(int deck);
+    void barHere(int deck);
 
     UserSettingsPointer m_pConfig;
     PlayerManager* m_pPlayerManager;

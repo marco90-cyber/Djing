@@ -240,6 +240,58 @@
      </Connection>
     </WidgetGroup>
     <WidgetGroup>
+     <ObjectName>Row</ObjectName>
+     <Size>92f,23f</Size>
+     <Layout>horizontal</Layout>
+     <Children>
+      <Label>
+       <ObjectName>Tiny</ObjectName>
+       <Size>48f,23f</Size>
+       <Text>ANALISI</Text>
+       <Alignment>center</Alignment>
+      </Label>
+      <Number>
+       <ObjectName>Soft</ObjectName>
+       <Tooltip>Brani che aspettano BPM e tonalità. Va avanti a deck fermi</Tooltip>
+       <Size>40f,23f</Size>
+       <NumberOfDigits>0</NumberOfDigits>
+       <Alignment>left</Alignment>
+       <Connection>
+        <ConfigKey>[Djing],analysis_left</ConfigKey>
+       </Connection>
+      </Number>
+     </Children>
+     <Connection>
+      <ConfigKey>[Djing],analysis_left</ConfigKey>
+      <BindProperty>visible</BindProperty>
+     </Connection>
+    </WidgetGroup>
+    <WidgetGroup>
+     <Size>76f,23f</Size>
+     <Layout>horizontal</Layout>
+     <Children>
+      <PushButton>
+       <ObjectName>Lime1</ObjectName>
+       <Tooltip>C'è una versione nuova di Djing: tocca per scaricarla</Tooltip>
+       <Size>76f,23f</Size>
+       <NumberStates>1</NumberStates>
+       <State>
+        <Number>0</Number>
+        <Text>AGGIORNA</Text>
+       </State>
+       <Connection>
+        <ConfigKey>[Djing],update_download</ConfigKey>
+        <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+        <ButtonState>LeftButton</ButtonState>
+       </Connection>
+      </PushButton>
+     </Children>
+     <Connection>
+      <ConfigKey>[Djing],update</ConfigKey>
+      <BindProperty>visible</BindProperty>
+     </Connection>
+    </WidgetGroup>
+    <WidgetGroup>
      <Size>46f,23f</Size>
      <Layout>horizontal</Layout>
      <Children>
@@ -409,8 +461,8 @@
    <ObjectName>MainSplit</ObjectName>
    <Orientation>vertical</Orientation>
    <SizePolicy>me,me</SizePolicy>
-   <SplitSizesConfigKey>[Djing],main_split</SplitSizesConfigKey>
-   <SplitSizes>7,3</SplitSizes>
+   <SplitSizesConfigKey>[Djing],main_split2</SplitSizesConfigKey>
+   <SplitSizes>1260,740</SplitSizes>
    <Collapsible>0,0</Collapsible>
    <Children>
     <WidgetGroup>
@@ -472,6 +524,7 @@
            <EffectUnit>1</EffectUnit>
            <Effect>1</Effect>
            <Size>70me,26f</Size>
+           <MaximumSize>230,26</MaximumSize>
           </EffectSelector>
           <PushButton>
            <ObjectName>Key</ObjectName>
@@ -510,37 +563,63 @@
            </Connection>
           </PushButton>
           <WidgetGroup>
-           <Size>38f,38f</Size>
+           <ObjectName>Row</ObjectName>
+           <Size>90me,26f</Size>
            <Layout>horizontal</Layout>
            <Children>
             <WidgetGroup>
-             <ObjectName>Center</ObjectName>
-             <Size>38f,38f</Size>
-             <Layout>vertical</Layout>
+             <ObjectName>Row</ObjectName>
+             <Size>1me,26f</Size>
+             <Layout>horizontal</Layout>
              <Children>
-              <KnobComposed>
+              <SliderComposed>
                <TooltipId>EffectSlot_metaknob</TooltipId>
-               <Size>38f,38f</Size>
-               <Knob>img/knob.svg</Knob>
-               <BackPath>img/knob_bg.svg</BackPath>
-               <MinAngle>-135</MinAngle>
-               <MaxAngle>135</MaxAngle>
-               <ArcRadius>16</ArcRadius>
-               <ArcThickness>4</ArcThickness>
-               <ArcBgThickness>4</ArcBgThickness>
-               <ArcColor>#ff9f5a</ArcColor>
-               <ArcBgColor>#3a3e47</ArcBgColor>
-               <ArcRoundCaps>true</ArcRoundCaps>
-               <ArcUnipolar>false</ArcUnipolar>
+               <Size>1me,26f</Size>
+               <Slider scalemode="STRETCH">img/groove_h.svg</Slider>
+               <Handle scalemode="STRETCH_ASPECT">img/handle_h.svg</Handle>
+               <Horizontal>true</Horizontal>
                <Connection>
                 <ConfigKey>[EffectRack1_EffectUnit1_Effect1],meta</ConfigKey>
+                <EmitOnDownPress>false</EmitOnDownPress>
                </Connection>
-              </KnobComposed>
+              </SliderComposed>
              </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full1</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>1me,26f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <SliderComposed>
+               <TooltipId>EffectUnit_mix</TooltipId>
+               <Size>1me,26f</Size>
+               <Slider scalemode="STRETCH">img/groove_h.svg</Slider>
+               <Handle scalemode="STRETCH_ASPECT">img/handle_h.svg</Handle>
+               <Horizontal>true</Horizontal>
+               <Connection>
+                <ConfigKey>[EffectRack1_EffectUnit1],mix</ConfigKey>
+                <EmitOnDownPress>false</EmitOnDownPress>
+               </Connection>
+              </SliderComposed>
+             </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full1</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
            </Children>
            <Connection>
-            <ConfigKey>[Djing],fx_full1</ConfigKey>
+            <ConfigKey>[Skin],show_4decks</ConfigKey>
+            <Transform>
+             <Not/>
+            </Transform>
             <BindProperty>visible</BindProperty>
            </Connection>
           </WidgetGroup>
@@ -549,36 +628,81 @@
            <Layout>horizontal</Layout>
            <Children>
             <WidgetGroup>
-             <ObjectName>Center</ObjectName>
              <Size>38f,38f</Size>
-             <Layout>vertical</Layout>
+             <Layout>horizontal</Layout>
              <Children>
-              <KnobComposed>
-               <TooltipId>EffectUnit_mix</TooltipId>
+              <WidgetGroup>
+               <ObjectName>Center</ObjectName>
                <Size>38f,38f</Size>
-               <Knob>img/knob.svg</Knob>
-               <BackPath>img/knob_bg.svg</BackPath>
-               <MinAngle>-135</MinAngle>
-               <MaxAngle>135</MaxAngle>
-               <ArcRadius>16</ArcRadius>
-               <ArcThickness>4</ArcThickness>
-               <ArcBgThickness>4</ArcBgThickness>
-               <ArcColor>#ff9f5a</ArcColor>
-               <ArcBgColor>#3a3e47</ArcBgColor>
-               <ArcRoundCaps>true</ArcRoundCaps>
-               <ArcUnipolar>true</ArcUnipolar>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit1],mix</ConfigKey>
-               </Connection>
-              </KnobComposed>
+               <Layout>vertical</Layout>
+               <Children>
+                <KnobComposed>
+                 <TooltipId>EffectSlot_metaknob</TooltipId>
+                 <Size>38f,38f</Size>
+                 <Knob>img/knob.svg</Knob>
+                 <BackPath>img/knob_bg.svg</BackPath>
+                 <MinAngle>-135</MinAngle>
+                 <MaxAngle>135</MaxAngle>
+                 <ArcRadius>16</ArcRadius>
+                 <ArcThickness>4</ArcThickness>
+                 <ArcBgThickness>4</ArcBgThickness>
+                 <ArcColor>#ff9f5a</ArcColor>
+                 <ArcBgColor>#3a3e47</ArcBgColor>
+                 <ArcRoundCaps>true</ArcRoundCaps>
+                 <ArcUnipolar>false</ArcUnipolar>
+                 <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit1_Effect1],meta</ConfigKey>
+                 </Connection>
+                </KnobComposed>
+               </Children>
+              </WidgetGroup>
              </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full1</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
+             <Size>38f,38f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <WidgetGroup>
+               <ObjectName>Center</ObjectName>
+               <Size>38f,38f</Size>
+               <Layout>vertical</Layout>
+               <Children>
+                <KnobComposed>
+                 <TooltipId>EffectUnit_mix</TooltipId>
+                 <Size>38f,38f</Size>
+                 <Knob>img/knob.svg</Knob>
+                 <BackPath>img/knob_bg.svg</BackPath>
+                 <MinAngle>-135</MinAngle>
+                 <MaxAngle>135</MaxAngle>
+                 <ArcRadius>16</ArcRadius>
+                 <ArcThickness>4</ArcThickness>
+                 <ArcBgThickness>4</ArcBgThickness>
+                 <ArcColor>#ff9f5a</ArcColor>
+                 <ArcBgColor>#3a3e47</ArcBgColor>
+                 <ArcRoundCaps>true</ArcRoundCaps>
+                 <ArcUnipolar>true</ArcUnipolar>
+                 <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit1],mix</ConfigKey>
+                 </Connection>
+                </KnobComposed>
+               </Children>
+              </WidgetGroup>
+             </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full1</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
            </Children>
            <Connection>
-            <ConfigKey>[Djing],fx_full1</ConfigKey>
-            <Transform>
-             <Not/>
-            </Transform>
+            <ConfigKey>[Skin],show_4decks</ConfigKey>
             <BindProperty>visible</BindProperty>
            </Connection>
           </WidgetGroup>
@@ -633,6 +757,7 @@
            <EffectUnit>2</EffectUnit>
            <Effect>1</Effect>
            <Size>70me,26f</Size>
+           <MaximumSize>230,26</MaximumSize>
           </EffectSelector>
           <PushButton>
            <ObjectName>Key</ObjectName>
@@ -671,37 +796,63 @@
            </Connection>
           </PushButton>
           <WidgetGroup>
-           <Size>38f,38f</Size>
+           <ObjectName>Row</ObjectName>
+           <Size>90me,26f</Size>
            <Layout>horizontal</Layout>
            <Children>
             <WidgetGroup>
-             <ObjectName>Center</ObjectName>
-             <Size>38f,38f</Size>
-             <Layout>vertical</Layout>
+             <ObjectName>Row</ObjectName>
+             <Size>1me,26f</Size>
+             <Layout>horizontal</Layout>
              <Children>
-              <KnobComposed>
+              <SliderComposed>
                <TooltipId>EffectSlot_metaknob</TooltipId>
-               <Size>38f,38f</Size>
-               <Knob>img/knob.svg</Knob>
-               <BackPath>img/knob_bg.svg</BackPath>
-               <MinAngle>-135</MinAngle>
-               <MaxAngle>135</MaxAngle>
-               <ArcRadius>16</ArcRadius>
-               <ArcThickness>4</ArcThickness>
-               <ArcBgThickness>4</ArcBgThickness>
-               <ArcColor>#3d8bfd</ArcColor>
-               <ArcBgColor>#3a3e47</ArcBgColor>
-               <ArcRoundCaps>true</ArcRoundCaps>
-               <ArcUnipolar>false</ArcUnipolar>
+               <Size>1me,26f</Size>
+               <Slider scalemode="STRETCH">img/groove_h.svg</Slider>
+               <Handle scalemode="STRETCH_ASPECT">img/handle_h.svg</Handle>
+               <Horizontal>true</Horizontal>
                <Connection>
                 <ConfigKey>[EffectRack1_EffectUnit2_Effect1],meta</ConfigKey>
+                <EmitOnDownPress>false</EmitOnDownPress>
                </Connection>
-              </KnobComposed>
+              </SliderComposed>
              </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full2</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>1me,26f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <SliderComposed>
+               <TooltipId>EffectUnit_mix</TooltipId>
+               <Size>1me,26f</Size>
+               <Slider scalemode="STRETCH">img/groove_h.svg</Slider>
+               <Handle scalemode="STRETCH_ASPECT">img/handle_h.svg</Handle>
+               <Horizontal>true</Horizontal>
+               <Connection>
+                <ConfigKey>[EffectRack1_EffectUnit2],mix</ConfigKey>
+                <EmitOnDownPress>false</EmitOnDownPress>
+               </Connection>
+              </SliderComposed>
+             </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full2</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
            </Children>
            <Connection>
-            <ConfigKey>[Djing],fx_full2</ConfigKey>
+            <ConfigKey>[Skin],show_4decks</ConfigKey>
+            <Transform>
+             <Not/>
+            </Transform>
             <BindProperty>visible</BindProperty>
            </Connection>
           </WidgetGroup>
@@ -710,36 +861,81 @@
            <Layout>horizontal</Layout>
            <Children>
             <WidgetGroup>
-             <ObjectName>Center</ObjectName>
              <Size>38f,38f</Size>
-             <Layout>vertical</Layout>
+             <Layout>horizontal</Layout>
              <Children>
-              <KnobComposed>
-               <TooltipId>EffectUnit_mix</TooltipId>
+              <WidgetGroup>
+               <ObjectName>Center</ObjectName>
                <Size>38f,38f</Size>
-               <Knob>img/knob.svg</Knob>
-               <BackPath>img/knob_bg.svg</BackPath>
-               <MinAngle>-135</MinAngle>
-               <MaxAngle>135</MaxAngle>
-               <ArcRadius>16</ArcRadius>
-               <ArcThickness>4</ArcThickness>
-               <ArcBgThickness>4</ArcBgThickness>
-               <ArcColor>#3d8bfd</ArcColor>
-               <ArcBgColor>#3a3e47</ArcBgColor>
-               <ArcRoundCaps>true</ArcRoundCaps>
-               <ArcUnipolar>true</ArcUnipolar>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit2],mix</ConfigKey>
-               </Connection>
-              </KnobComposed>
+               <Layout>vertical</Layout>
+               <Children>
+                <KnobComposed>
+                 <TooltipId>EffectSlot_metaknob</TooltipId>
+                 <Size>38f,38f</Size>
+                 <Knob>img/knob.svg</Knob>
+                 <BackPath>img/knob_bg.svg</BackPath>
+                 <MinAngle>-135</MinAngle>
+                 <MaxAngle>135</MaxAngle>
+                 <ArcRadius>16</ArcRadius>
+                 <ArcThickness>4</ArcThickness>
+                 <ArcBgThickness>4</ArcBgThickness>
+                 <ArcColor>#3d8bfd</ArcColor>
+                 <ArcBgColor>#3a3e47</ArcBgColor>
+                 <ArcRoundCaps>true</ArcRoundCaps>
+                 <ArcUnipolar>false</ArcUnipolar>
+                 <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit2_Effect1],meta</ConfigKey>
+                 </Connection>
+                </KnobComposed>
+               </Children>
+              </WidgetGroup>
              </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full2</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
+            </WidgetGroup>
+            <WidgetGroup>
+             <Size>38f,38f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <WidgetGroup>
+               <ObjectName>Center</ObjectName>
+               <Size>38f,38f</Size>
+               <Layout>vertical</Layout>
+               <Children>
+                <KnobComposed>
+                 <TooltipId>EffectUnit_mix</TooltipId>
+                 <Size>38f,38f</Size>
+                 <Knob>img/knob.svg</Knob>
+                 <BackPath>img/knob_bg.svg</BackPath>
+                 <MinAngle>-135</MinAngle>
+                 <MaxAngle>135</MaxAngle>
+                 <ArcRadius>16</ArcRadius>
+                 <ArcThickness>4</ArcThickness>
+                 <ArcBgThickness>4</ArcBgThickness>
+                 <ArcColor>#3d8bfd</ArcColor>
+                 <ArcBgColor>#3a3e47</ArcBgColor>
+                 <ArcRoundCaps>true</ArcRoundCaps>
+                 <ArcUnipolar>true</ArcUnipolar>
+                 <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit2],mix</ConfigKey>
+                 </Connection>
+                </KnobComposed>
+               </Children>
+              </WidgetGroup>
+             </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full2</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
            </Children>
            <Connection>
-            <ConfigKey>[Djing],fx_full2</ConfigKey>
-            <Transform>
-             <Not/>
-            </Transform>
+            <ConfigKey>[Skin],show_4decks</ConfigKey>
             <BindProperty>visible</BindProperty>
            </Connection>
           </WidgetGroup>
@@ -794,6 +990,7 @@
            <EffectUnit>3</EffectUnit>
            <Effect>1</Effect>
            <Size>70me,26f</Size>
+           <MaximumSize>230,26</MaximumSize>
           </EffectSelector>
           <PushButton>
            <ObjectName>Key</ObjectName>
@@ -836,71 +1033,81 @@
            <Layout>horizontal</Layout>
            <Children>
             <WidgetGroup>
-             <ObjectName>Center</ObjectName>
              <Size>38f,38f</Size>
-             <Layout>vertical</Layout>
+             <Layout>horizontal</Layout>
              <Children>
-              <KnobComposed>
-               <TooltipId>EffectSlot_metaknob</TooltipId>
+              <WidgetGroup>
+               <ObjectName>Center</ObjectName>
                <Size>38f,38f</Size>
-               <Knob>img/knob.svg</Knob>
-               <BackPath>img/knob_bg.svg</BackPath>
-               <MinAngle>-135</MinAngle>
-               <MaxAngle>135</MaxAngle>
-               <ArcRadius>16</ArcRadius>
-               <ArcThickness>4</ArcThickness>
-               <ArcBgThickness>4</ArcBgThickness>
-               <ArcColor>#45d6b5</ArcColor>
-               <ArcBgColor>#3a3e47</ArcBgColor>
-               <ArcRoundCaps>true</ArcRoundCaps>
-               <ArcUnipolar>false</ArcUnipolar>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3_Effect1],meta</ConfigKey>
-               </Connection>
-              </KnobComposed>
+               <Layout>vertical</Layout>
+               <Children>
+                <KnobComposed>
+                 <TooltipId>EffectSlot_metaknob</TooltipId>
+                 <Size>38f,38f</Size>
+                 <Knob>img/knob.svg</Knob>
+                 <BackPath>img/knob_bg.svg</BackPath>
+                 <MinAngle>-135</MinAngle>
+                 <MaxAngle>135</MaxAngle>
+                 <ArcRadius>16</ArcRadius>
+                 <ArcThickness>4</ArcThickness>
+                 <ArcBgThickness>4</ArcBgThickness>
+                 <ArcColor>#45d6b5</ArcColor>
+                 <ArcBgColor>#3a3e47</ArcBgColor>
+                 <ArcRoundCaps>true</ArcRoundCaps>
+                 <ArcUnipolar>false</ArcUnipolar>
+                 <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit3_Effect1],meta</ConfigKey>
+                 </Connection>
+                </KnobComposed>
+               </Children>
+              </WidgetGroup>
              </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full3</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
-           </Children>
-           <Connection>
-            <ConfigKey>[Djing],fx_full3</ConfigKey>
-            <BindProperty>visible</BindProperty>
-           </Connection>
-          </WidgetGroup>
-          <WidgetGroup>
-           <Size>38f,38f</Size>
-           <Layout>horizontal</Layout>
-           <Children>
             <WidgetGroup>
-             <ObjectName>Center</ObjectName>
              <Size>38f,38f</Size>
-             <Layout>vertical</Layout>
+             <Layout>horizontal</Layout>
              <Children>
-              <KnobComposed>
-               <TooltipId>EffectUnit_mix</TooltipId>
+              <WidgetGroup>
+               <ObjectName>Center</ObjectName>
                <Size>38f,38f</Size>
-               <Knob>img/knob.svg</Knob>
-               <BackPath>img/knob_bg.svg</BackPath>
-               <MinAngle>-135</MinAngle>
-               <MaxAngle>135</MaxAngle>
-               <ArcRadius>16</ArcRadius>
-               <ArcThickness>4</ArcThickness>
-               <ArcBgThickness>4</ArcBgThickness>
-               <ArcColor>#45d6b5</ArcColor>
-               <ArcBgColor>#3a3e47</ArcBgColor>
-               <ArcRoundCaps>true</ArcRoundCaps>
-               <ArcUnipolar>true</ArcUnipolar>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit3],mix</ConfigKey>
-               </Connection>
-              </KnobComposed>
+               <Layout>vertical</Layout>
+               <Children>
+                <KnobComposed>
+                 <TooltipId>EffectUnit_mix</TooltipId>
+                 <Size>38f,38f</Size>
+                 <Knob>img/knob.svg</Knob>
+                 <BackPath>img/knob_bg.svg</BackPath>
+                 <MinAngle>-135</MinAngle>
+                 <MaxAngle>135</MaxAngle>
+                 <ArcRadius>16</ArcRadius>
+                 <ArcThickness>4</ArcThickness>
+                 <ArcBgThickness>4</ArcBgThickness>
+                 <ArcColor>#45d6b5</ArcColor>
+                 <ArcBgColor>#3a3e47</ArcBgColor>
+                 <ArcRoundCaps>true</ArcRoundCaps>
+                 <ArcUnipolar>true</ArcUnipolar>
+                 <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit3],mix</ConfigKey>
+                 </Connection>
+                </KnobComposed>
+               </Children>
+              </WidgetGroup>
              </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full3</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
            </Children>
            <Connection>
-            <ConfigKey>[Djing],fx_full3</ConfigKey>
-            <Transform>
-             <Not/>
-            </Transform>
+            <ConfigKey>[Skin],show_4decks</ConfigKey>
             <BindProperty>visible</BindProperty>
            </Connection>
           </WidgetGroup>
@@ -959,6 +1166,7 @@
            <EffectUnit>4</EffectUnit>
            <Effect>1</Effect>
            <Size>70me,26f</Size>
+           <MaximumSize>230,26</MaximumSize>
           </EffectSelector>
           <PushButton>
            <ObjectName>Key</ObjectName>
@@ -1001,71 +1209,81 @@
            <Layout>horizontal</Layout>
            <Children>
             <WidgetGroup>
-             <ObjectName>Center</ObjectName>
              <Size>38f,38f</Size>
-             <Layout>vertical</Layout>
+             <Layout>horizontal</Layout>
              <Children>
-              <KnobComposed>
-               <TooltipId>EffectSlot_metaknob</TooltipId>
+              <WidgetGroup>
+               <ObjectName>Center</ObjectName>
                <Size>38f,38f</Size>
-               <Knob>img/knob.svg</Knob>
-               <BackPath>img/knob_bg.svg</BackPath>
-               <MinAngle>-135</MinAngle>
-               <MaxAngle>135</MaxAngle>
-               <ArcRadius>16</ArcRadius>
-               <ArcThickness>4</ArcThickness>
-               <ArcBgThickness>4</ArcBgThickness>
-               <ArcColor>#a98bff</ArcColor>
-               <ArcBgColor>#3a3e47</ArcBgColor>
-               <ArcRoundCaps>true</ArcRoundCaps>
-               <ArcUnipolar>false</ArcUnipolar>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit4_Effect1],meta</ConfigKey>
-               </Connection>
-              </KnobComposed>
+               <Layout>vertical</Layout>
+               <Children>
+                <KnobComposed>
+                 <TooltipId>EffectSlot_metaknob</TooltipId>
+                 <Size>38f,38f</Size>
+                 <Knob>img/knob.svg</Knob>
+                 <BackPath>img/knob_bg.svg</BackPath>
+                 <MinAngle>-135</MinAngle>
+                 <MaxAngle>135</MaxAngle>
+                 <ArcRadius>16</ArcRadius>
+                 <ArcThickness>4</ArcThickness>
+                 <ArcBgThickness>4</ArcBgThickness>
+                 <ArcColor>#a98bff</ArcColor>
+                 <ArcBgColor>#3a3e47</ArcBgColor>
+                 <ArcRoundCaps>true</ArcRoundCaps>
+                 <ArcUnipolar>false</ArcUnipolar>
+                 <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit4_Effect1],meta</ConfigKey>
+                 </Connection>
+                </KnobComposed>
+               </Children>
+              </WidgetGroup>
              </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full4</ConfigKey>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
-           </Children>
-           <Connection>
-            <ConfigKey>[Djing],fx_full4</ConfigKey>
-            <BindProperty>visible</BindProperty>
-           </Connection>
-          </WidgetGroup>
-          <WidgetGroup>
-           <Size>38f,38f</Size>
-           <Layout>horizontal</Layout>
-           <Children>
             <WidgetGroup>
-             <ObjectName>Center</ObjectName>
              <Size>38f,38f</Size>
-             <Layout>vertical</Layout>
+             <Layout>horizontal</Layout>
              <Children>
-              <KnobComposed>
-               <TooltipId>EffectUnit_mix</TooltipId>
+              <WidgetGroup>
+               <ObjectName>Center</ObjectName>
                <Size>38f,38f</Size>
-               <Knob>img/knob.svg</Knob>
-               <BackPath>img/knob_bg.svg</BackPath>
-               <MinAngle>-135</MinAngle>
-               <MaxAngle>135</MaxAngle>
-               <ArcRadius>16</ArcRadius>
-               <ArcThickness>4</ArcThickness>
-               <ArcBgThickness>4</ArcBgThickness>
-               <ArcColor>#a98bff</ArcColor>
-               <ArcBgColor>#3a3e47</ArcBgColor>
-               <ArcRoundCaps>true</ArcRoundCaps>
-               <ArcUnipolar>true</ArcUnipolar>
-               <Connection>
-                <ConfigKey>[EffectRack1_EffectUnit4],mix</ConfigKey>
-               </Connection>
-              </KnobComposed>
+               <Layout>vertical</Layout>
+               <Children>
+                <KnobComposed>
+                 <TooltipId>EffectUnit_mix</TooltipId>
+                 <Size>38f,38f</Size>
+                 <Knob>img/knob.svg</Knob>
+                 <BackPath>img/knob_bg.svg</BackPath>
+                 <MinAngle>-135</MinAngle>
+                 <MaxAngle>135</MaxAngle>
+                 <ArcRadius>16</ArcRadius>
+                 <ArcThickness>4</ArcThickness>
+                 <ArcBgThickness>4</ArcBgThickness>
+                 <ArcColor>#a98bff</ArcColor>
+                 <ArcBgColor>#3a3e47</ArcBgColor>
+                 <ArcRoundCaps>true</ArcRoundCaps>
+                 <ArcUnipolar>true</ArcUnipolar>
+                 <Connection>
+                  <ConfigKey>[EffectRack1_EffectUnit4],mix</ConfigKey>
+                 </Connection>
+                </KnobComposed>
+               </Children>
+              </WidgetGroup>
              </Children>
+             <Connection>
+              <ConfigKey>[Djing],fx_full4</ConfigKey>
+              <Transform>
+               <Not/>
+              </Transform>
+              <BindProperty>visible</BindProperty>
+             </Connection>
             </WidgetGroup>
            </Children>
            <Connection>
-            <ConfigKey>[Djing],fx_full4</ConfigKey>
-            <Transform>
-             <Not/>
-            </Transform>
+            <ConfigKey>[Skin],show_4decks</ConfigKey>
             <BindProperty>visible</BindProperty>
            </Connection>
           </WidgetGroup>
@@ -4229,13 +4447,13 @@
               </Visual>
               <WidgetGroup>
                <ObjectName>Center</ObjectName>
-               <Size>36f,34me</Size>
+               <Size>42f,34me</Size>
                <Layout>vertical</Layout>
                <Children>
                 <PushButton>
                  <ObjectName>Small</ObjectName>
                  <Tooltip>Escursione della velocità</Tooltip>
-                 <Size>36f,17f</Size>
+                 <Size>42f,17f</Size>
                  <NumberStates>6</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -4269,7 +4487,7 @@
                 </PushButton>
                 <SliderComposed>
                  <TooltipId>rate</TooltipId>
-                 <Size>30f,34me</Size>
+                 <Size>36f,34me</Size>
                  <Slider scalemode="STRETCH">img/groove_v.svg</Slider>
                  <Handle scalemode="STRETCH_ASPECT">img/handle_v.svg</Handle>
                  <Horizontal>false</Horizontal>
@@ -4279,18 +4497,18 @@
                  </Connection>
                 </SliderComposed>
                 <WidgetGroup>
-                 <Size>36f,0min</Size>
+                 <Size>42f,0min</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <WidgetGroup>
                    <ObjectName>Tiles</ObjectName>
-                   <Size>36f,17f</Size>
+                   <Size>42f,17f</Size>
                    <Layout>horizontal</Layout>
                    <Children>
                     <PushButton>
                      <ObjectName>Small</ObjectName>
                      <Tooltip>Rallenta di pochissimo</Tooltip>
-                     <Size>17f,17f</Size>
+                     <Size>20f,17f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
@@ -4305,7 +4523,7 @@
                     <PushButton>
                      <ObjectName>Small</ObjectName>
                      <Tooltip>Accelera di pochissimo</Tooltip>
-                     <Size>17f,17f</Size>
+                     <Size>20f,17f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
@@ -4331,7 +4549,7 @@
                 <PushButton>
                  <ObjectName>Small</ObjectName>
                  <Tooltip>Velocità originale</Tooltip>
-                 <Size>36f,17f</Size>
+                 <Size>42f,17f</Size>
                  <NumberStates>1</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -6897,6 +7115,21 @@ BATT.</Text>
                     </PushButton>
                     <PushButton>
                      <ObjectName>Mini1</ObjectName>
+                     <Tooltip>Il primo quarto della misura è qui: da qui si contano battute e frasi</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>UNO</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel1],bar_here</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini2</ObjectName>
                      <Tooltip>Sposta la griglia indietro</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -6911,7 +7144,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini2</ObjectName>
+                     <ObjectName>Mini3</ObjectName>
                      <Tooltip>Sposta la griglia avanti</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -6926,7 +7159,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini3</ObjectName>
+                     <ObjectName>Mini4</ObjectName>
                      <Tooltip>Sposta la griglia di mezza battuta</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -6941,7 +7174,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini4</ObjectName>
+                     <ObjectName>Mini5</ObjectName>
                      <Tooltip>Allinea la griglia a quella dell'altro deck</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -6956,7 +7189,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini5</ObjectName>
+                     <ObjectName>Mini6</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6970,7 +7203,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini6</ObjectName>
+                     <ObjectName>Mini7</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6984,7 +7217,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini7</ObjectName>
+                     <ObjectName>Mini0</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -6998,7 +7231,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini0</ObjectName>
+                     <ObjectName>Mini1</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -7012,7 +7245,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini1</ObjectName>
+                     <ObjectName>Mini2</ObjectName>
                      <Tooltip>Batti il tempo per dare i BPM</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -7027,7 +7260,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini2</ObjectName>
+                     <ObjectName>Mini3</ObjectName>
                      <Tooltip>Annulla l'ultima modifica alla griglia</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -7484,13 +7717,13 @@ BATT.</Text>
                 </Visual>
                 <WidgetGroup>
                  <ObjectName>Center</ObjectName>
-                 <Size>36f,34me</Size>
+                 <Size>42f,34me</Size>
                  <Layout>vertical</Layout>
                  <Children>
                   <PushButton>
                    <ObjectName>Small</ObjectName>
                    <Tooltip>Escursione della velocità</Tooltip>
-                   <Size>36f,17f</Size>
+                   <Size>42f,17f</Size>
                    <NumberStates>6</NumberStates>
                    <State>
                     <Number>0</Number>
@@ -7524,7 +7757,7 @@ BATT.</Text>
                   </PushButton>
                   <SliderComposed>
                    <TooltipId>rate</TooltipId>
-                   <Size>30f,34me</Size>
+                   <Size>36f,34me</Size>
                    <Slider scalemode="STRETCH">img/groove_v.svg</Slider>
                    <Handle scalemode="STRETCH_ASPECT">img/handle_v.svg</Handle>
                    <Horizontal>false</Horizontal>
@@ -7534,18 +7767,18 @@ BATT.</Text>
                    </Connection>
                   </SliderComposed>
                   <WidgetGroup>
-                   <Size>36f,0min</Size>
+                   <Size>42f,0min</Size>
                    <Layout>horizontal</Layout>
                    <Children>
                     <WidgetGroup>
                      <ObjectName>Tiles</ObjectName>
-                     <Size>36f,17f</Size>
+                     <Size>42f,17f</Size>
                      <Layout>horizontal</Layout>
                      <Children>
                       <PushButton>
                        <ObjectName>Small</ObjectName>
                        <Tooltip>Rallenta di pochissimo</Tooltip>
-                       <Size>17f,17f</Size>
+                       <Size>20f,17f</Size>
                        <NumberStates>1</NumberStates>
                        <State>
                         <Number>0</Number>
@@ -7560,7 +7793,7 @@ BATT.</Text>
                       <PushButton>
                        <ObjectName>Small</ObjectName>
                        <Tooltip>Accelera di pochissimo</Tooltip>
-                       <Size>17f,17f</Size>
+                       <Size>20f,17f</Size>
                        <NumberStates>1</NumberStates>
                        <State>
                         <Number>0</Number>
@@ -7586,7 +7819,7 @@ BATT.</Text>
                   <PushButton>
                    <ObjectName>Small</ObjectName>
                    <Tooltip>Velocità originale</Tooltip>
-                   <Size>36f,17f</Size>
+                   <Size>42f,17f</Size>
                    <NumberStates>1</NumberStates>
                    <State>
                     <Number>0</Number>
@@ -9119,7 +9352,7 @@ BATT.</Text>
                <PathStatusLight>img/clip1.svg</PathStatusLight>
                <PathBack>img/clip0.svg</PathBack>
                <Connection>
-                <ConfigKey>[Main],peak_indicator_left</ConfigKey>
+                <ConfigKey>[Djing],limiting</ConfigKey>
                </Connection>
               </StatusLight>
               <StatusLight>
@@ -9127,7 +9360,7 @@ BATT.</Text>
                <PathStatusLight>img/clip1.svg</PathStatusLight>
                <PathBack>img/clip0.svg</PathBack>
                <Connection>
-                <ConfigKey>[Main],peak_indicator_right</ConfigKey>
+                <ConfigKey>[Djing],limiting</ConfigKey>
                </Connection>
               </StatusLight>
              </Children>
@@ -10835,13 +11068,13 @@ BATT.</Text>
               </Visual>
               <WidgetGroup>
                <ObjectName>Center</ObjectName>
-               <Size>36f,34me</Size>
+               <Size>42f,34me</Size>
                <Layout>vertical</Layout>
                <Children>
                 <PushButton>
                  <ObjectName>Small</ObjectName>
                  <Tooltip>Escursione della velocità</Tooltip>
-                 <Size>36f,17f</Size>
+                 <Size>42f,17f</Size>
                  <NumberStates>6</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -10875,7 +11108,7 @@ BATT.</Text>
                 </PushButton>
                 <SliderComposed>
                  <TooltipId>rate</TooltipId>
-                 <Size>30f,34me</Size>
+                 <Size>36f,34me</Size>
                  <Slider scalemode="STRETCH">img/groove_v.svg</Slider>
                  <Handle scalemode="STRETCH_ASPECT">img/handle_v.svg</Handle>
                  <Horizontal>false</Horizontal>
@@ -10885,18 +11118,18 @@ BATT.</Text>
                  </Connection>
                 </SliderComposed>
                 <WidgetGroup>
-                 <Size>36f,0min</Size>
+                 <Size>42f,0min</Size>
                  <Layout>horizontal</Layout>
                  <Children>
                   <WidgetGroup>
                    <ObjectName>Tiles</ObjectName>
-                   <Size>36f,17f</Size>
+                   <Size>42f,17f</Size>
                    <Layout>horizontal</Layout>
                    <Children>
                     <PushButton>
                      <ObjectName>Small</ObjectName>
                      <Tooltip>Rallenta di pochissimo</Tooltip>
-                     <Size>17f,17f</Size>
+                     <Size>20f,17f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
@@ -10911,7 +11144,7 @@ BATT.</Text>
                     <PushButton>
                      <ObjectName>Small</ObjectName>
                      <Tooltip>Accelera di pochissimo</Tooltip>
-                     <Size>17f,17f</Size>
+                     <Size>20f,17f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
                       <Number>0</Number>
@@ -10937,7 +11170,7 @@ BATT.</Text>
                 <PushButton>
                  <ObjectName>Small</ObjectName>
                  <Tooltip>Velocità originale</Tooltip>
-                 <Size>36f,17f</Size>
+                 <Size>42f,17f</Size>
                  <NumberStates>1</NumberStates>
                  <State>
                   <Number>0</Number>
@@ -13503,6 +13736,21 @@ BATT.</Text>
                     </PushButton>
                     <PushButton>
                      <ObjectName>Mini1</ObjectName>
+                     <Tooltip>Il primo quarto della misura è qui: da qui si contano battute e frasi</Tooltip>
+                     <Size>30me,36f</Size>
+                     <NumberStates>1</NumberStates>
+                     <State>
+                      <Number>0</Number>
+                      <Text>UNO</Text>
+                     </State>
+                     <Connection>
+                      <ConfigKey>[Channel2],bar_here</ConfigKey>
+                      <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+                      <ButtonState>LeftButton</ButtonState>
+                     </Connection>
+                    </PushButton>
+                    <PushButton>
+                     <ObjectName>Mini2</ObjectName>
                      <Tooltip>Sposta la griglia indietro</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -13517,7 +13765,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini2</ObjectName>
+                     <ObjectName>Mini3</ObjectName>
                      <Tooltip>Sposta la griglia avanti</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -13532,7 +13780,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini3</ObjectName>
+                     <ObjectName>Mini4</ObjectName>
                      <Tooltip>Sposta la griglia di mezza battuta</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -13547,7 +13795,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini4</ObjectName>
+                     <ObjectName>Mini5</ObjectName>
                      <Tooltip>Allinea la griglia a quella dell'altro deck</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -13562,7 +13810,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini5</ObjectName>
+                     <ObjectName>Mini6</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -13576,7 +13824,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini6</ObjectName>
+                     <ObjectName>Mini7</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -13590,7 +13838,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini7</ObjectName>
+                     <ObjectName>Mini0</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -13604,7 +13852,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini0</ObjectName>
+                     <ObjectName>Mini1</ObjectName>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
                      <State>
@@ -13618,7 +13866,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini1</ObjectName>
+                     <ObjectName>Mini2</ObjectName>
                      <Tooltip>Batti il tempo per dare i BPM</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -13633,7 +13881,7 @@ BATT.</Text>
                      </Connection>
                     </PushButton>
                     <PushButton>
-                     <ObjectName>Mini2</ObjectName>
+                     <ObjectName>Mini3</ObjectName>
                      <Tooltip>Annulla l'ultima modifica alla griglia</Tooltip>
                      <Size>30me,36f</Size>
                      <NumberStates>1</NumberStates>
@@ -14090,13 +14338,13 @@ BATT.</Text>
                 </Visual>
                 <WidgetGroup>
                  <ObjectName>Center</ObjectName>
-                 <Size>36f,34me</Size>
+                 <Size>42f,34me</Size>
                  <Layout>vertical</Layout>
                  <Children>
                   <PushButton>
                    <ObjectName>Small</ObjectName>
                    <Tooltip>Escursione della velocità</Tooltip>
-                   <Size>36f,17f</Size>
+                   <Size>42f,17f</Size>
                    <NumberStates>6</NumberStates>
                    <State>
                     <Number>0</Number>
@@ -14130,7 +14378,7 @@ BATT.</Text>
                   </PushButton>
                   <SliderComposed>
                    <TooltipId>rate</TooltipId>
-                   <Size>30f,34me</Size>
+                   <Size>36f,34me</Size>
                    <Slider scalemode="STRETCH">img/groove_v.svg</Slider>
                    <Handle scalemode="STRETCH_ASPECT">img/handle_v.svg</Handle>
                    <Horizontal>false</Horizontal>
@@ -14140,18 +14388,18 @@ BATT.</Text>
                    </Connection>
                   </SliderComposed>
                   <WidgetGroup>
-                   <Size>36f,0min</Size>
+                   <Size>42f,0min</Size>
                    <Layout>horizontal</Layout>
                    <Children>
                     <WidgetGroup>
                      <ObjectName>Tiles</ObjectName>
-                     <Size>36f,17f</Size>
+                     <Size>42f,17f</Size>
                      <Layout>horizontal</Layout>
                      <Children>
                       <PushButton>
                        <ObjectName>Small</ObjectName>
                        <Tooltip>Rallenta di pochissimo</Tooltip>
-                       <Size>17f,17f</Size>
+                       <Size>20f,17f</Size>
                        <NumberStates>1</NumberStates>
                        <State>
                         <Number>0</Number>
@@ -14166,7 +14414,7 @@ BATT.</Text>
                       <PushButton>
                        <ObjectName>Small</ObjectName>
                        <Tooltip>Accelera di pochissimo</Tooltip>
-                       <Size>17f,17f</Size>
+                       <Size>20f,17f</Size>
                        <NumberStates>1</NumberStates>
                        <State>
                         <Number>0</Number>
@@ -14192,7 +14440,7 @@ BATT.</Text>
                   <PushButton>
                    <ObjectName>Small</ObjectName>
                    <Tooltip>Velocità originale</Tooltip>
-                   <Size>36f,17f</Size>
+                   <Size>42f,17f</Size>
                    <NumberStates>1</NumberStates>
                    <State>
                     <Number>0</Number>
@@ -14470,7 +14718,7 @@ BATT.</Text>
        <Layout>horizontal</Layout>
        <Children>
         <WidgetGroup>
-         <Size>250f,23f</Size>
+         <Size>340f,23f</Size>
          <Layout>horizontal</Layout>
          <Children>
           <PushButton>
@@ -14498,6 +14746,21 @@ BATT.</Text>
            </State>
            <Connection>
             <ConfigKey>[Djing],controller_keys</ConfigKey>
+            <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
+            <ButtonState>LeftButton</ButtonState>
+           </Connection>
+          </PushButton>
+          <PushButton>
+           <ObjectName>Key</ObjectName>
+           <Tooltip>Cosa fanno i tasti del computer</Tooltip>
+           <Size>78f,23f</Size>
+           <NumberStates>1</NumberStates>
+           <State>
+            <Number>0</Number>
+            <Text>TASTIERA</Text>
+           </State>
+           <Connection>
+            <ConfigKey>[Djing],keyboard</ConfigKey>
             <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
             <ButtonState>LeftButton</ButtonState>
            </Connection>
@@ -15281,6 +15544,46 @@ BATT.</Text>
              </Children>
             </WidgetGroup>
             <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Analisi da sola</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>BPM e tonalità, a deck fermi</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],auto_analysis</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
              <Size>1me,1me</Size>
              <Layout>horizontal</Layout>
              <Children/>
@@ -15533,6 +15836,46 @@ BATT.</Text>
                </State>
                <Connection>
                 <ConfigKey>[Djing],mic</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Nuove versioni</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>avvisa in alto</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],update_check</ConfigKey>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>
@@ -15829,6 +16172,46 @@ BATT.</Text>
              </Children>
             </WidgetGroup>
             <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Limitatore</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>il master non distorce</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Switch</ObjectName>
+               <Size>36f,20f</Size>
+               <NumberStates>2</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw0.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw0.svg</Pressed>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text/>
+                <Unpressed scalemode="STRETCH_ASPECT">img/sw1.svg</Unpressed>
+                <Pressed scalemode="STRETCH_ASPECT">img/sw1.svg</Pressed>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],limiter</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
              <Size>1me,1me</Size>
              <Layout>horizontal</Layout>
              <Children/>
@@ -16081,6 +16464,60 @@ BATT.</Text>
                </State>
                <Connection>
                 <ConfigKey>[Djing],big_cover</ConfigKey>
+                <ButtonState>LeftButton</ButtonState>
+               </Connection>
+              </PushButton>
+             </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+             <ObjectName>Row</ObjectName>
+             <Size>200me,23f</Size>
+             <Layout>horizontal</Layout>
+             <Children>
+              <Label>
+               <ObjectName>SetName</ObjectName>
+               <Size>112f,23f</Size>
+               <Text>Grandezza</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <Label>
+               <ObjectName>SetHint</ObjectName>
+               <Size>40me,23f</Size>
+               <Text>dal prossimo avvio</Text>
+               <Alignment>left</Alignment>
+              </Label>
+              <PushButton>
+               <ObjectName>Blue1</ObjectName>
+               <Tooltip>Quanto è grande tutta la console. AUTO la adatta allo schermo</Tooltip>
+               <Size>66f,20f</Size>
+               <NumberStates>6</NumberStates>
+               <State>
+                <Number>0</Number>
+                <Text>AUTO</Text>
+               </State>
+               <State>
+                <Number>1</Number>
+                <Text>100%</Text>
+               </State>
+               <State>
+                <Number>2</Number>
+                <Text>110%</Text>
+               </State>
+               <State>
+                <Number>3</Number>
+                <Text>120%</Text>
+               </State>
+               <State>
+                <Number>4</Number>
+                <Text>135%</Text>
+               </State>
+               <State>
+                <Number>5</Number>
+                <Text>150%</Text>
+               </State>
+               <Connection>
+                <ConfigKey>[Djing],scale</ConfigKey>
+                <EmitOnPressAndRelease>true</EmitOnPressAndRelease>
                 <ButtonState>LeftButton</ButtonState>
                </Connection>
               </PushButton>

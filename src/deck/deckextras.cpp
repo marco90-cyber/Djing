@@ -194,7 +194,7 @@ ConfigKey DeckExtras::padControl(int deck, const QString& page, int pad) const {
     static const char* const kRolls[] = {"0.0625", "0.125", "0.25", "0.5", "1", "2", "4", "8"};
     static const char* const kJumps[] = {"32_backward", "16_backward", "4_backward", "1_backward", "1_forward", "4_forward", "16_forward", "32_forward"};
     static const char* const kExtra[] = {"reverseroll", "reverse", "spinback", "brake", "pitch_down", "pitch_up", "sync_key", "reset_key"};
-    static const char* const kGrid[] = {"beats_translate_curpos", "beats_translate_earlier", "beats_translate_later", "beats_adjust_slower", "beats_adjust_faster", "beats_set_halve", "beats_set_double", "bpm_tap"};
+    static const char* const kGrid[] = {"beats_translate_curpos", "bar_here", "beats_translate_earlier", "beats_translate_later", "beats_translate_half", "beats_translate_match_alignment", "beats_adjust_slower", "beats_adjust_faster"};
     static const char* const kPresets[] = {"stems_only_vocals", "stems_no_vocals", "stems_only_drums", "stems_all"};
     const auto open = [&page](const char* name) {
         return page == QLatin1String(name);

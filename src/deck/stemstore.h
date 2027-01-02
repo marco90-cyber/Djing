@@ -33,6 +33,9 @@ Quality find(const QString& trackFile, QString* pStemFile = nullptr);
 /// Collega al brano gli stem già pronti. Va chiamato prima di caricarlo in un deck.
 void attach(const TrackPointer& pTrack, bool requested);
 
+/// Tiene gli stem usati da poco fino a `limit` byte ed elimina gli altri. Torna quanti ne ha tolti.
+int trim(qint64 limit, const QStringList& keep);
+
 /// Salva un pezzo del brano (in campioni per canale) come WAV stereo.
 bool saveClip(const TrackPointer& pTrack, SINT start, SINT end, const QString& file);
 

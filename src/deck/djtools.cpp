@@ -1,5 +1,6 @@
 #include "djing/deck/djtools.h"
 
+#include "djing/deck/bars.h"
 #include "djing/deck/stemstore.h"
 #include "djing/effects/djingbeateffects.h"
 #include "djing/effects/djingeffects.h"
@@ -37,7 +38,6 @@ namespace {
 constexpr int kDecks = 4;
 constexpr int kSlices = 8;
 constexpr int kSamplers = 8;
-constexpr int kPhraseBeats = 16;
 // il primo è il filtro da solo; gli altri li crea tools/apply.py
 constexpr const char* kFilterEffects[] = {"", "Filtro Eco", "Filtro Riverbero", "Filtro Flanger", "Filtro Crush"};
 constexpr int kTickMillis = 10;
@@ -342,16 +342,13 @@ void DjTools::slice(Deck& deck, int pad, bool pressed) {
     if (!pBeats || !now.isValid()) {
         return;
     }
-    // la finestra segue il brano: 8 battute per volta, contate dall'inizio della griglia.
+    // la finestra segue il brano: 8 battute per volta, contate dal primo quarto.
     // Durante una fetta il brano "vero" va avanti in slip, quindi si riparte dalla fetta attuale.
     const auto beat = pBeats->findPrevBeat(now);
     if (!beat.isValid()) {
         return;
     }
-    const int count = beat >= pBeats->firstBeat()
-            ? std::max(0, pBeats->numBeatsInRange(pBeats->firstBeat(), beat) - 1)
-            : 0;
-    const int current = count % kSlices;
+    const int current = wrapped(beatsFromBar(*pTrack, pBeats, beat), kSlices);
     const auto start = pBeats->findNBeatsFromPosition(beat, pad - current);
     const auto end = pBeats->findNBeatsFromPosition(start, 1);
     if (!start.isValid() || !end.isValid() || start < mixxx::audio::kStartFramePos) {
@@ -384,8 +381,8 @@ void DjTools::updateSlice(Deck& deck) {
     const mixxx::BeatsPointer pBeats = pTrack ? pTrack->getBeats() : nullptr;
     if (pBeats && deck.pPlay->toBool()) {
         const auto beat = pBeats->findPrevBeat(position(deck.group));
-        if (beat.isValid() && beat >= pBeats->firstBeat()) {
-            now = std::max(0, pBeats->numBeatsInRange(pBeats->firstBeat(), beat) - 1) % kSlices + 1;
+        if (beat.isValid()) {
+            now = wrapped(beatsFromBar(*pTrack, pBeats, beat), kSlices) + 1;
         }
     }
     if (static_cast<int>(deck.pSlice->get()) != now) {
@@ -603,12 +600,10 @@ void DjTools::updatePhrase(Deck& deck) {
         return;
     }
     const auto next = pBeats->findNextBeat(now);
-    const auto first = pBeats->firstBeat();
     if (!next.isValid()) {
         return;
     }
-    const int index = next > first ? pBeats->numBeatsInRange(first, next) - 1 : 0;
-    if (index % kPhraseBeats != 0) {
+    if (beatsFromBar(*pTrack, pBeats, next) % kBeatsPerPhrase != 0) {
         return;
     }
     const double speed = value(*pOther, "rate_ratio") * value(*pOther, "track_samplerate");

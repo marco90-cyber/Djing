@@ -114,7 +114,7 @@ def signal(c):
         + f"<SignalColor>{low}</SignalColor><AxesColor>{WELL}</AxesColor>"
 
 
-GRID = {"QUI": "Una battuta cade qui", "‹": "Sposta la griglia indietro", "›": "Sposta la griglia avanti", "½": "Sposta la griglia di mezza battuta",
+GRID = {"QUI": "Una battuta cade qui", "UNO": "Il primo quarto della misura è qui: da qui si contano battute e frasi", "‹": "Sposta la griglia indietro", "›": "Sposta la griglia avanti", "½": "Sposta la griglia di mezza battuta",
         "COPIA": "Allinea la griglia a quella dell'altro deck", "TAP": "Batti il tempo per dare i BPM", "TORNA": "Annulla l'ultima modifica alla griglia"}
 
 
@@ -167,12 +167,12 @@ def deck(n):
         f"<Visual><TooltipId>waveform_display</TooltipId><Group>{g}</Group><Size>1me,34me</Size><BgColor>{WELL}</BgColor>{signal(c)}"
         f"<BeatColor>#ffffff</BeatColor><PlayPosColor>#ffffff</PlayPosColor><EndOfTrackColor>#ff5a5a</EndOfTrackColor>"
         f"{marks(c, True)}</Visual>",
-        box([button([f"±{r}" for r in (8, 16, 24, 32, 50, 100)], f"{g},rate_range_step", "Small", "36f,17f", hint="Escursione della velocità"),
-             slider(f"{g},rate", c, False, "30f,34me", "rate", LET[n], "0.5"),
-             box([box([button("−", f"{g},rate_perm_down_small", "Small", "17f,17f", False, hint="Rallenta di pochissimo"),
-                       button("+", f"{g},rate_perm_up_small", "Small", "17f,17f", False, hint="Accelera di pochissimo")], name="Tiles", size="36f,17f")],
-                 size="36f,0min", extra=visible("[Skin],show_4decks", True)),
-             button("0", f"{g},rate_set_zero", "Small", "36f,17f", False, hint="Velocità originale")], "vertical", "Center", "36f,34me"),
+        box([button([f"±{r}" for r in (8, 16, 24, 32, 50, 100)], f"{g},rate_range_step", "Small", "42f,17f", hint="Escursione della velocità"),
+             slider(f"{g},rate", c, False, "36f,34me", "rate", LET[n], "0.5"),
+             box([box([button("−", f"{g},rate_perm_down_small", "Small", "20f,17f", False, hint="Rallenta di pochissimo"),
+                       button("+", f"{g},rate_perm_up_small", "Small", "20f,17f", False, hint="Accelera di pochissimo")], name="Tiles", size="42f,17f")],
+                 size="42f,0min", extra=visible("[Skin],show_4decks", True)),
+             button("0", f"{g},rate_set_zero", "Small", "42f,17f", False, hint="Velocità originale")], "vertical", "Center", "42f,34me"),
     ], name="Row", size="1me,34me")
     over = two([f"<Overview><TooltipId>waveform_overview</TooltipId><Group>{g}</Group><Size>1me,23f</Size><BgColor>{WELL}</BgColor>"
                 f"<PlayedOverlayColor>#99050607</PlayedOverlayColor>{signal(c)}<PlayPosColor>#ffffff</PlayPosColor>{marks(c, False)}"
@@ -244,7 +244,7 @@ def deck(n):
                         extra=conn(f"{g},stems_state", "<Transform><IsEqual>3</IsEqual><Not/></Transform><BindProperty>visible</BindProperty>"))]
         if kind == "grid":
             return [button(t, f"{g},{k}", f"Mini{i % 8}", "30me,36f", False, hint=GRID.get(t, "")) for i, (t, k) in enumerate([
-                ("QUI", "beats_translate_curpos"), ("‹", "beats_translate_earlier"), ("›", "beats_translate_later"), ("½", "beats_translate_half"), ("COPIA", "beats_translate_match_alignment"),
+                ("QUI", "beats_translate_curpos"), ("UNO", "bar_here"), ("‹", "beats_translate_earlier"), ("›", "beats_translate_later"), ("½", "beats_translate_half"), ("COPIA", "beats_translate_match_alignment"),
                 ("BPM −", "beats_adjust_slower"), ("BPM +", "beats_adjust_faster"), ("÷2", "beats_set_halve"), ("×2", "beats_set_double"), ("TAP", "bpm_tap"), ("TORNA", "beats_undo_adjustment")])] + \
                 [button("FISSA", f"{g},bpmlock", "Mini3", "30me,36f", hint="Blocca i BPM: nessuno li cambia più")]
         state = f"{g},stems_state"
@@ -318,7 +318,7 @@ def vu(key, size):
 
 def master():
     return box([label("MASTER", "Tiny", "56f,16f"), knob("[Master],gain", "", BLUE, "main_gain", True, 40),
-                box([f"<StatusLight><Size>10f,6f</Size><PathStatusLight>img/clip1.svg</PathStatusLight><PathBack>img/clip0.svg</PathBack>{conn(f'[Main],peak_indicator_{side}')}</StatusLight>"
+                box([f"<StatusLight><Size>10f,6f</Size><PathStatusLight>img/clip1.svg</PathStatusLight><PathBack>img/clip0.svg</PathBack>{conn('[Djing],limiting')}</StatusLight>"
                      for side in ("left", "right")], name="Center", size="56f,7f"),
                 box([vu("[Main],vu_meter_left", "10f,60me"), vu("[Main],vu_meter_right", "10f,60me")], name="Center", size="56f,60me")],
                "vertical", "Channel", "60f,1me")
@@ -354,15 +354,17 @@ def settings():
     pair = lambda name, key: box([label(name, "SetName", "112f,23f"), spacer(),
                                   choice("NORMALE", key, False, "66f,21f"), choice("SCRATCH", key, True, "66f,21f")], name="Row", size="200me,23f")
     resonance = box([label("Risonanza filtro", "SetName", "112f,23f"), slider("[Djing],filter_resonance", BLUE, True, "60me,20f"), switch("[Djing],filter_resonance_on")], name="Row", size="200me,23f")
+    size = box([label("Grandezza", "SetName", "112f,23f"), label("dal prossimo avvio", "SetHint", "40me,23f"),
+                button(["AUTO", "100%", "110%", "120%", "135%", "150%"], "[Djing],scale", "Blue1", "66f,20f", hint="Quanto è grande tutta la console. AUTO la adatta allo schermo")], name="Row", size="200me,23f")
     cols = [
         ("DECK", "SetA", [("4 deck", "apre C e D", "[Skin],show_4decks"), ("Copertine", "immagine del brano", "[Djing],covers"),
-                          ("Titoli", "titolo e artista", "[Djing],titles"), ("Riga C e D", "per aprirli dal deck", "[Djing],drop"), ("Stem automatici", "calcola i brani nuovi", "[Djing],stems_auto"), ("Carico PC", "in alto, rosso se è troppo", "[Djing],load")]),
+                          ("Titoli", "titolo e artista", "[Djing],titles"), ("Riga C e D", "per aprirli dal deck", "[Djing],drop"), ("Stem automatici", "calcola i brani nuovi", "[Djing],stems_auto"), ("Carico PC", "in alto, rosso se è troppo", "[Djing],load"), ("Analisi da sola", "BPM e tonalità, a deck fermi", "[Djing],auto_analysis")]),
         ("COMANDI", "SetB", [("Vinyl", "acceso scratch, spento jog", "[Djing],vinyl"), ("Fase e salti", "riga sotto il titolo", "[Djing],sync_row"),
-                             ("Adatti", "tasto brani adatti", "[Djing],more_keys"), ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads"), ("Microfono", "voce sopra la musica", "[Djing],mic")]),
+                             ("Adatti", "tasto brani adatti", "[Djing],more_keys"), ("Pad", "gli 8 tasti", "[Djing],pads"), ("Pad avanzati", "note, salti, extra, griglia", "[Djing],more_pads"), ("Microfono", "voce sopra la musica", "[Djing],mic"), ("Nuove versioni", "avvisa in alto", "[Djing],update_check")]),
         ("MIXER", "SetD", [None, ("Inverti A e B", "crossfader al contrario", "[Mixer Profile],xFaderReverse"),
-                           ("Cuffia divisa", "preascolto | master", "[Master],headSplit"), ("Effetti", "barra in alto", "[Skin],show_effectrack"), resonance, ("Lati crossfader", "A, B o sempre acceso", "[Djing],sides")]),
+                           ("Cuffia divisa", "preascolto | master", "[Master],headSplit"), ("Effetti", "barra in alto", "[Skin],show_effectrack"), resonance, ("Lati crossfader", "A, B o sempre acceso", "[Djing],sides"), ("Limitatore", "il master non distorce", "[Djing],limiter")]),
         ("VISTA", "SetC", [("Campioni", "8 pad, con CATTURA", "[Djing],show_samples"), ("Panoramica", "brano intero", "[Djing],overview"), ("Parti", "intro, salita, drop, break", "[Djing],parts"),
-                           ("Onde affiancate", "A sopra B", "[Djing],parallel"), ("Piatti", "scratch col mouse", "[Djing],platters"), ("Copertina grande", "con LIBRERIA aperta", "[Djing],big_cover")])]
+                           ("Onde affiancate", "A sopra B", "[Djing],parallel"), ("Piatti", "scratch col mouse", "[Djing],platters"), ("Copertina grande", "con LIBRERIA aperta", "[Djing],big_cover"), size])]
     body = box([box([label(t, o, "150me,20f"), *[x if isinstance(x, str) else row(*x) if x else pair("Crossfader", "[Mixer Profile],xFaderCurve") for x in rows], spacer("1me,1me")], "vertical", "SetCol", "220me,1me") for t, o, rows in cols],
                name="Wide", size="1me,1me")
     return box([body], "vertical", "Lib", "1me,96me", visible("[Skin],show_settings"))
@@ -376,12 +378,17 @@ def effect(u):
         label(LET[u], f"Tag{LET[u]}", "22f,24f"),
         button("ON", f"{g},group_[Channel{u}]_enable", f"Fx{u}", "44f,26f", hint=f"Accende l'effetto sul deck {LET[u]}"),
         button("‹", f"{slot},prev_effect", "Key", "22f,26f", False),
-        f"<EffectSelector><EffectRack>1</EffectRack><EffectUnit>{u}</EffectUnit><Effect>1</Effect><Size>70me,26f</Size></EffectSelector>",
+        f"<EffectSelector><EffectRack>1</EffectRack><EffectUnit>{u}</EffectUnit><Effect>1</Effect><Size>70me,26f</Size><MaximumSize>230,26</MaximumSize></EffectSelector>",
         button("›", f"{slot},next_effect", "Key", "22f,26f", False),
         button("", f"[Djing],fx_params{u}", f"Gear{u}", "26f,26f", icons=["gear0.svg", "gear1.svg"]),
-        # una sola manopola: quanto effetto. In Echo e Riverbero va dal brano al solo effetto
-        box([knob(f"{slot},meta", "", c, "EffectSlot_metaknob", True, 38)], size="38f,38f", extra=visible(full)),
-        box([knob(f"{g},mix", "", c, "EffectUnit_mix", False, 38)], size="38f,38f", extra=visible(full, True)),
+        # una sola regolazione: quanto effetto. In Echo e Riverbero va dal brano al solo effetto.
+        # Con 2 deck c'è posto per un cursore, con 4 una manopola
+        *([box([box([slider(f"{slot},meta", c, True, "1me,26f", "EffectSlot_metaknob", "", "0.5")], name="Row", size="1me,26f", extra=visible(full)),
+                box([slider(f"{g},mix", c, True, "1me,26f", "EffectUnit_mix", "", "0")], name="Row", size="1me,26f", extra=visible(full, True))],
+               name="Row", size="90me,26f", extra=visible("[Skin],show_4decks", True))] if u < 3 else []),
+        box([box([knob(f"{slot},meta", "", c, "EffectSlot_metaknob", True, 38)], size="38f,38f", extra=visible(full)),
+             box([knob(f"{g},mix", "", c, "EffectUnit_mix", False, 38)], size="38f,38f", extra=visible(full, True))],
+            size="38f,38f", extra=visible("[Skin],show_4decks")),
     ], name="Panel", size="210me,42f", extra=visible("[Skin],show_4decks") if u > 2 else "")
 
 
@@ -444,6 +451,9 @@ def main():
              f"<PeakHoldSize>0</PeakHoldSize><PeakHoldTime>0</PeakHoldTime><PeakFallTime>0</PeakFallTime><PeakFallStep>0</PeakFallStep>{conn('[App],audio_latency_usage')}</VuMeter>",
              f"<StatusLight><Size>10f,6f</Size><PathStatusLight>img/clip1.svg</PathStatusLight><PathBack>img/clip0.svg</PathBack>{conn('[App],audio_latency_overload')}</StatusLight>"],
             name="Row", size="96f,23f", extra=visible("[Djing],load")),
+        box([label("ANALISI", "Tiny", "48f,23f"), f"<Number><ObjectName>Soft</ObjectName><Tooltip>Brani che aspettano BPM e tonalità. Va avanti a deck fermi</Tooltip><Size>40f,23f</Size><NumberOfDigits>0</NumberOfDigits><Alignment>left</Alignment>{conn('[Djing],analysis_left')}</Number>"],
+            name="Row", size="92f,23f", extra=visible("[Djing],analysis_left")),
+        box([button("AGGIORNA", "[Djing],update_download", "Lime1", "76f,23f", False, hint="C'è una versione nuova di Djing: tocca per scaricarla")], size="76f,23f", extra=visible("[Djing],update")),
         box([button("AIR+", "[Djing],controller_keys", "AirOn", "46f,23f", False, hint="Collegato. Tocca per cambiare i tasti")], size="46f,23f", extra=when("[Djing],controller", 1)),
         box([button("AIR+ ?", "[Djing],controller_help", "Amber1", "58f,23f", False, hint="L'AIR+ non risponde: tocca per sapere perché")], size="58f,23f", extra=when("[Djing],controller", 2)),
         button("AUTOMIX", "[AutoDJ],enabled", "Blue", "76f,23f"),
@@ -461,7 +471,7 @@ def main():
     decks = box([box([deck(1), deck(3)], "vertical", "Col", "430me,1me"), mixer,
                  box([deck(2), deck(4)], "vertical", "Col", "430me,1me")], name="Row", size="1me,1me")
     cross = box([
-        box([button("TUTTE LE IMPOSTAZIONI", "[Djing],preferences", "Blue1", "160f,23f", False), button("TASTI AIR+", "[Djing],controller_keys", "Key", "84f,23f", False, hint="Cambia cosa fanno i tasti del controller"), spacer()], size="250f,23f",
+        box([button("TUTTE LE IMPOSTAZIONI", "[Djing],preferences", "Blue1", "160f,23f", False), button("TASTI AIR+", "[Djing],controller_keys", "Key", "84f,23f", False, hint="Cambia cosa fanno i tasti del controller"), button("TASTIERA", "[Djing],keyboard", "Key", "78f,23f", False, hint="Cosa fanno i tasti del computer"), spacer()], size="340f,23f",
             extra=visible("[Skin],show_settings")),
         box([box([microphone()], size="250f,34f", extra=visible("[Djing],mic"))], size="250f,34f", extra=visible("[Skin],show_settings", True)), spacer(), label("A", "TagA", "20f,18f"), slider("[Master],crossfader", INK, True, "300f,28f", "crossfader"),
         label("B", "TagB", "20f,18f"),
@@ -479,7 +489,7 @@ def main():
               "vertical", "Lib", "1me,96me", visible("[Skin],show_settings", True))
     upper = box([fx, params, samples(), parallel(), decks, cross], "vertical", "Rows", "1me,455me", visible("[Skin],show_maximized_library", True))
     split = ("<Splitter><ObjectName>MainSplit</ObjectName><Orientation>vertical</Orientation><SizePolicy>me,me</SizePolicy>"
-             "<SplitSizesConfigKey>[Djing],main_split</SplitSizesConfigKey><SplitSizes>7,3</SplitSizes><Collapsible>0,0</Collapsible>"
+             "<SplitSizesConfigKey>[Djing],main_split2</SplitSizesConfigKey><SplitSizes>1260,740</SplitSizes><Collapsible>0,0</Collapsible>"
              f"<Children>{upper}{box([lib, settings()], size='1me,128me')}</Children></Splitter>")
     attrs = {"[App],num_decks": 4, "[App],num_samplers": 8, "[App],num_preview_decks": 1,
              "[Skin],show_maximized_library": 0, "[Skin],show_settings": 0, "[Controls],ShowDurationRemaining": 1}
@@ -643,6 +653,7 @@ WSearchLineEdit QToolButton {{ background: transparent; border: 0; }}
 WSearchLineEdit::drop-down {{ border: 0; width: 18px; }}
 WLibrarySidebar, WTrackTableView, WLibraryTextBrowser {{ font-size: 13px; color: {INK}; background: {PANEL}; alternate-background-color: #191b20; border: 0; outline: 0; selection-background-color: #274e86; selection-color: #ffffff; }}
 WLibrarySidebar::item {{ padding: 3px 2px; }}
+WTrackTableView {{ qproperty-trackPlayedColor: #8a909c; }}
 WLibrarySidebar::item:selected, WTrackTableView::item:selected {{ background: #274e86; color: #ffffff; }}
 QHeaderView {{ background: {PANEL}; border: 0; }}
 QHeaderView::section {{ font-size: 12px; color: {SOFT}; background: {PANEL}; border: 0; border-bottom: 1px solid #25282e; padding: 4px 6px; }}

@@ -70,10 +70,11 @@ def filter_presets(src):
 def deck_features(src):
     """Effetti di Djing, stem calcolati dal deck, escursione della velocita', brani compatibili."""
     filter_presets(src)
-    for name in ("effects", "stems", "deck", "library", "controller"):
+    for name in ("effects", "stems", "deck", "library", "controller", "engine", "app"):
         shutil.copytree(ROOT / "src" / name, src / "src/djing" / name, dirs_exist_ok=True)
     sources = "".join(f"  src/djing/{f}.cpp\n" for f in (
-        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview", "library/foldersfeature", "controller/controllerwatch", "controller/keyassign", "controller/assignwindow", "controller/catalog", "deck/deckextras"))
+        "effects/djingeffects", "effects/djingbeateffects", "deck/stemstore", "deck/stemmanager", "deck/dlgprefstems", "deck/djtools", "deck/matchesview", "deck/trackparts", "deck/partsview", "library/foldersfeature", "controller/controllerwatch", "controller/keyassign", "controller/assignwindow", "controller/catalog", "deck/deckextras", "library/autoanalysis", "app/housekeeping", "app/keyboardsheet"))
+    (src / "src/djing/app/version.h").write_text(f'#pragma once\n\n#define DJING_VERSION "{VERSION}"\n', encoding="utf-8")
     helper = """
 # Separatore di stem: programma a parte, cosi' un problema della GPU non ferma la musica
 set(DJING_ORT_DIR "" CACHE PATH "Cartella di ONNX Runtime (include e lib)")
@@ -258,9 +259,17 @@ endif()
         return m_djingStemFile;
     }
     void setDjingStemFile(const QString& file, const QList<StemInfo>& stemInfos);
+    /// Il primo quarto di una misura, da cui si contano battute e frasi.
+    mixxx::audio::FramePos getDjingBar() const {
+        return mixxx::audio::FramePos(m_djingBar.load());
+    }
+    void setDjingBar(mixxx::audio::FramePos position) {
+        m_djingBar = position.isValid() ? position.value() : std::numeric_limits<double>::quiet_NaN();
+    }
     // Setter is only available internally. See setStemPointsWhileLocked
 """),
-          ("    QList<StemInfo> m_stemInfo;\n", "    QList<StemInfo> m_stemInfo;\n    QString m_djingStemFile;\n"))
+          ("    QList<StemInfo> m_stemInfo;\n", "    QList<StemInfo> m_stemInfo;\n    QString m_djingStemFile;\n    std::atomic<double> m_djingBar{std::numeric_limits<double>::quiet_NaN()};\n"),
+          ("#pragma once\n", "#pragma once\n\n#include <atomic>\n#include <limits>\n"))
     patch(src, "src/track/track.cpp",
           ("bool Track::setStemInfosWhileLocked(", """void Track::setDjingStemFile(const QString& file, const QList<StemInfo>& stemInfos) {
     {
@@ -748,15 +757,124 @@ void EngineBuffer::process(CSAMPLE* pOutput, const std::size_t bufferSize) {
     # gestore: vive quanto i deck
     patch(src, "src/coreservices.h",
           ("    std::shared_ptr<PlayerManager> m_pPlayerManager;\n",
-           "    std::shared_ptr<PlayerManager> m_pPlayerManager;\n    std::unique_ptr<djing::StemManager> m_pDjingStems;\n    std::unique_ptr<djing::DjTools> m_pDjingTools;\n    std::unique_ptr<djing::DeckExtras> m_pDjingExtras;\n    std::unique_ptr<djing::PartsManager> m_pDjingParts;\n    std::unique_ptr<djing::ControllerWatch> m_pDjingController;\n"),
-          ("class PlayerManager;\n", "class PlayerManager;\nnamespace djing {\nclass ControllerWatch;\nclass DeckExtras;\nclass DjTools;\nclass PartsManager;\nclass StemManager;\n}\n"))
+           "    std::shared_ptr<PlayerManager> m_pPlayerManager;\n    std::unique_ptr<djing::StemManager> m_pDjingStems;\n    std::unique_ptr<djing::DjTools> m_pDjingTools;\n    std::unique_ptr<djing::DeckExtras> m_pDjingExtras;\n    std::unique_ptr<djing::PartsManager> m_pDjingParts;\n    std::unique_ptr<djing::ControllerWatch> m_pDjingController;\n    std::unique_ptr<djing::Housekeeping> m_pDjingHouse;\n    std::unique_ptr<djing::AutoAnalysis> m_pDjingAnalysis;\n"),
+          ("class PlayerManager;\n", "class PlayerManager;\nnamespace djing {\nclass AutoAnalysis;\nclass ControllerWatch;\nclass Housekeeping;\nclass DeckExtras;\nclass DjTools;\nclass PartsManager;\nclass StemManager;\n}\n"))
     patch(src, "src/coreservices.cpp",
-          ('#include "coreservices.h"\n', '#include "coreservices.h"\n\n#include "djing/controller/controllerwatch.h"\n#include "djing/deck/deckextras.h"\n#include "djing/deck/djtools.h"\n#include "djing/deck/partsview.h"\n#include "djing/deck/stemmanager.h"\n'),
+          ('#include "coreservices.h"\n', '#include "coreservices.h"\n\n#include "djing/app/housekeeping.h"\n#include "djing/controller/controllerwatch.h"\n#include "djing/deck/deckextras.h"\n#include "djing/deck/djtools.h"\n#include "djing/deck/partsview.h"\n#include "djing/deck/stemmanager.h"\n#include "djing/library/autoanalysis.h"\n'),
           ("    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n",
            "    m_pPlayerManager->bindToLibrary(m_pLibrary.get());\n    m_pDjingStems = std::make_unique<djing::StemManager>(\n"
            "            pConfig, m_pPlayerManager.get());\n"
-           "    m_pDjingTools = std::make_unique<djing::DjTools>(\n            pConfig, m_pPlayerManager.get(), m_pEffectsManager.get());\n    m_pDjingExtras = std::make_unique<djing::DeckExtras>();\n    m_pDjingParts = std::make_unique<djing::PartsManager>(pConfig, m_pPlayerManager.get());\n"),
-          ("    // Stop all pending library operations\n", "    m_pDjingController.reset();\n    m_pDjingParts.reset();\n    m_pDjingExtras.reset();\n    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
+           "    m_pDjingTools = std::make_unique<djing::DjTools>(\n            pConfig, m_pPlayerManager.get(), m_pEffectsManager.get());\n    m_pDjingExtras = std::make_unique<djing::DeckExtras>();\n    m_pDjingParts = std::make_unique<djing::PartsManager>(pConfig, m_pPlayerManager.get());\n"
+           "    m_pDjingHouse = std::make_unique<djing::Housekeeping>(pConfig);\n    m_pDjingAnalysis = std::make_unique<djing::AutoAnalysis>(pConfig, m_pLibrary.get());\n"),
+          ("    // Stop all pending library operations\n", "    m_pDjingController.reset();\n    m_pDjingAnalysis.reset();\n    m_pDjingHouse.reset();\n    m_pDjingParts.reset();\n    m_pDjingExtras.reset();\n    m_pDjingTools.reset();\n    m_pDjingStems.reset();\n\n    // Stop all pending library operations\n"))
+
+    # copia della libreria a ogni avvio, e ripristino se il file si rovina
+    patch(src, "src/coreservices.cpp",
+          ("    return MixxxDb::initDatabaseSchema(dbConnection);\n", """    if (!MixxxDb::initDatabaseSchema(dbConnection)) {
+        if (djing::restoreLibrary(m_pSettingsManager->settings()->getSettingsPath())) {
+            QMessageBox::information(nullptr,
+                    QStringLiteral("Djing"),
+                    QStringLiteral("Copia rimessa. Riapri Djing."));
+        }
+        return false;
+    }
+    djing::backupLibrary(dbConnection, m_pSettingsManager->settings()->getSettingsPath());
+    return true;
+"""))
+
+    # grandezza adatta allo schermo
+    patch(src, "src/main.cpp",
+          ("    if (scaleFactor > 0) {\n        qDebug() << \"Using preferences", """    if (scaleFactor <= 0) {
+        scaleFactor = djing::automaticScale();
+        strScaleFactor = scaleFactor > 1 ? QString::number(scaleFactor) : QString();
+        scaleFactor = strScaleFactor.toDouble();
+    }
+    if (scaleFactor > 0) {
+        qDebug() << \"Using preferences"""),
+          ('#include "coreservices.h"\n', '#include "coreservices.h"\n#include "djing/app/housekeeping.h"\n'))
+
+    # limitatore: il suono del master non distorce, e si registra gia' a posto
+    patch(src, "src/engine/enginemixer.h",
+          ('#include "control/controlpushbutton.h"\n', '#include "control/controlpushbutton.h"\n#include "djing/engine/limiter.h"\n'),
+          ("    std::unique_ptr<ControlObject> m_pMainGain;\n", """    std::unique_ptr<ControlObject> m_pMainGain;
+    std::unique_ptr<ControlPushButton> m_pDjingLimiterOn;
+    std::unique_ptr<ControlObject> m_pDjingLimiting;
+"""),
+          ("    CSAMPLE_GAIN m_mainGainOld;\n", """    CSAMPLE_GAIN m_mainGainOld;
+    djing::Limiter m_djingLimiter;
+    int m_djingLimitingBlocks = 0;
+    void djingLimit(std::size_t bufferSize);
+"""))
+    patch(src, "src/engine/enginemixer.cpp",
+          ('          m_pMainGain(std::make_unique<ControlAudioTaperPot>(\n                  ConfigKey(group, "gain"), -14, 14, 0.5)),\n',
+           """          m_pMainGain(std::make_unique<ControlAudioTaperPot>(
+                  ConfigKey(group, "gain"), -14, 14, 0.5)),
+          m_pDjingLimiterOn(std::make_unique<ControlPushButton>(
+                  ConfigKey(QStringLiteral("[Djing]"), QStringLiteral("limiter")), true, 1)),
+          m_pDjingLimiting(std::make_unique<ControlObject>(
+                  ConfigKey(QStringLiteral("[Djing]"), QStringLiteral("limiting")))),
+"""),
+          ("            m_mainGainOld = mainGain;\n", "            m_mainGainOld = mainGain;\n            djingLimit(bufferSize);\n"),
+          ("void EngineMixer::process(const std::size_t bufferSize) {\n", """void EngineMixer::djingLimit(std::size_t bufferSize) {
+    const float gain = m_djingLimiter.process(m_main.data(),
+            bufferSize,
+            m_sampleRate.toDouble(),
+            m_pDjingLimiterOn->toBool());
+    // la spia si accende quando toglie piu' di 1 dB, e resta accesa quanto basta per vederla
+    m_djingLimitingBlocks = gain < 0.89f ? 20 : std::max(0, m_djingLimitingBlocks - 1);
+    const double light = m_djingLimitingBlocks > 0 ? 1 : 0;
+    if (m_pDjingLimiting->get() != light) {
+        m_pDjingLimiting->set(light);
+    }
+}
+
+void EngineMixer::process(const std::size_t bufferSize) {
+"""))
+
+    # misure e frasi sulla forma d'onda: quarto appena visibile, primo quarto chiaro, frase colorata
+    patch(src, "src/waveform/renderers/allshader/waveformrenderbeat.cpp",
+          ("    initForRectangles<UniColorMaterial>(0);\n", "    initForRectangles<RGBAMaterial>(0);\n"),
+          ('#include "rendergraph/material/unicolormaterial.h"\n#include "rendergraph/vertexupdaters/vertexupdater.h"\n',
+           '#include "djing/deck/bars.h"\n#include "rendergraph/material/rgbamaterial.h"\n#include "rendergraph/vertexupdaters/rgbavertexupdater.h"\n'),
+          ("    VertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::Point2D>()};\n",
+           """    RGBAVertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::RGBAColoredPoint2D>()};
+    const bool djingBars = trackInfo->getDjingBar().isValid();
+    int djingBeat = djingBars
+            ? djing::beatsFromBar(*trackInfo, trackBeats, *trackBeats->iteratorFrom(startPosition))
+            : 1;
+    const auto djingColor = [this](const QColor& color, float strength) {
+        const float a = m_color.alphaF() * strength;
+        return QVector4D(color.redF() * a, color.greenF() * a, color.blueF() * a, a);
+    };
+"""),
+          ("        const float x2 = x1 + 1.f;\n", """        const bool bar = djingBars && djingBeat % djing::kBeatsPerBar == 0;
+        const bool phrase = djingBars && djingBeat % djing::kBeatsPerPhrase == 0;
+        const QVector4D rgba = phrase ? djingColor(QColor(0xff, 0xd2, 0x4a), 1.f)
+                                      : djingColor(m_color, bar ? 1.f : djingBars ? 0.42f : 0.55f);
+        ++djingBeat;
+        const float x2 = x1 + (phrase ? 2.f : 1.f);
+"""),
+          ("vertexUpdater.addRectangle({x1, posy1}, {x2, posy2});", "vertexUpdater.addRectangle({x1, posy1}, {x2, posy2}, rgba);"),
+          ("{x2, m_isSlipRenderer ? rendererBreadth / 2 : rendererBreadth});", "{x2, m_isSlipRenderer ? rendererBreadth / 2 : rendererBreadth},\n                    rgba);"),
+          ("    material().setUniform(1, m_color);\n    markDirtyMaterial();\n", ""))
+
+    # la puntina si deve vedere da lontano: bianca, larga il triplo, col bordo scuro
+    patch(src, "src/waveform/renderers/allshader/waveformrendermark.cpp",
+          ("""    painter.drawLine(QLineF(lineX + 1.f, 4.f, lineX + 1.f, imgHeight));
+    painter.drawLine(QLineF(lineX - 1.f, 4.f, lineX - 1.f, imgHeight));
+""", """    painter.fillRect(QRectF(lineX - 3.5f, 0.f, 7.f, imgHeight), m_playMarkerBackgroundColor);
+"""),
+          ("    painter.drawLine(QLineF(lineX, 0.f, lineX, imgHeight));\n",
+           "    painter.fillRect(QRectF(lineX - 1.5f, 0.f, 3.f, imgHeight), m_playMarkerForegroundColor);\n"))
+
+    # tastiera: SYNC copia i BPM come il tasto sullo schermo, e F3 F4 F7 F8 spostano anche da fermo
+    for path in (src / "res/keyboard").glob("*.kbd.cfg"):
+        text = path.read_text(encoding="utf-8")
+        for old, new in (("sync_enabled ", "beatsync_tempo "), ("rate_temp_down F", "nudge_back F"), ("rate_temp_up F", "nudge_forward F")):
+            if old not in text:
+                sys.exit(f"{path.name}: {old}non trovato")
+            text = text.replace(old, new)
+        path.write_text(text, encoding="utf-8", newline="\n")
 
     # pagina delle impostazioni
     for theme in ("light", "dark"):
@@ -928,6 +1046,9 @@ int MidiController::close() {
 """))
     patch(src, "src/widget/wpushbutton.h",
           ("  protected:\n", "  public:\n    /// Djing: la scritta sul tasto\n    QString djingText() const {\n        return m_text.value(0);\n    }\n\n  protected:\n"))
+    # cambiando larghezza un tasto va ridisegnato intero, se no la scritta resta fuori posto
+    patch(src, "src/widget/wpushbutton.cpp",
+          ("    } else if (e->type() == QEvent::Enter) {\n        m_bHovered = true;\n", "    } else if (e->type() == QEvent::Resize) {\n        update();\n    } else if (e->type() == QEvent::Enter) {\n        m_bHovered = true;\n"))
     # le preferenze aperte mentre si collega il controller mostrano subito lo stato giusto
     patch(src, "src/controllers/dlgprefcontrollers.cpp",
           ("    destroyControllerWidgets();\n    setupControllerWidgets();\n", """    destroyControllerWidgets();
@@ -1022,6 +1143,11 @@ def main():
         sys.exit("keydetectionsettings.h: formato predefinito della tonalita' non trovato")
     path.write_text(text, encoding="utf-8", newline="\n")
 
+    # titoli corti e in italiano
+    patch(src, "src/library/columncache.cpp",
+          *((f'QT_TRANSLATE_NOOP("BaseTrackTableModel", "{old}")', f'"{new}"')
+            for old, new in (("Overview", "Onda"), ("Cover Art", "Foto"), ("Key", "Tono"), ("Preview", "Senti"))))
+
     # libreria: prima le colonne che servono per scegliere il brano dopo, il resto si riattiva col tasto destro
     patch(src, "src/library/basetracktablemodel.cpp",
           ("    return column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ALBUMARTIST) ||\n",
@@ -1054,7 +1180,41 @@ def main():
         }
     }
 }
+
+/// Titolo e artista prendono lo spazio che avanza, o lo cedono quando manca.
+void WTrackTableViewHeader::djingFit() {
+    const TrackModel* pTrackModel = getTrackModel();
+    if (!pTrackModel || width() < 200) {
+        return;
+    }
+    const int title = pTrackModel->fieldIndex(QStringLiteral("title"));
+    const int artist = pTrackModel->fieldIndex(QStringLiteral("artist"));
+    if (title < 0 || artist < 0 || title >= count() || artist >= count() ||
+            isSectionHidden(title) || isSectionHidden(artist)) {
+        return;
+    }
+    // queste almeno quanto il loro titolo: si devono leggere
+    for (const char* name : {"bpm", "key", "duration", "preview", "coverart", "color"}) {
+        const int i = pTrackModel->fieldIndex(QString::fromLatin1(name));
+        if (i >= 0 && i < count() && !isSectionHidden(i) && sectionSize(i) < sectionSizeHint(i)) {
+            resizeSection(i, sectionSizeHint(i));
+        }
+    }
+    const int room = width() - length() + sectionSize(title) + sectionSize(artist);
+    const int wide = std::max(170, room * 58 / 100);
+    resizeSection(title, wide);
+    resizeSection(artist, std::max(120, room - wide));
+}
+
+void WTrackTableViewHeader::resizeEvent(QResizeEvent* pEvent) {
+    QHeaderView::resizeEvent(pEvent);
+    if (pEvent->size().width() != pEvent->oldSize().width()) {
+        djingFit();
+    }
+}
 """))
+    patch(src, "src/widget/wtracktableviewheader.h",
+          ("    void leaveEvent(QEvent* pEvent) override;\n", "    void leaveEvent(QEvent* pEvent) override;\n    void resizeEvent(QResizeEvent* pEvent) override;\n    void djingFit();\n"))
 
     # tema scuro dell'app e finestra delle impostazioni
     (src / "src/djing").mkdir(exist_ok=True)

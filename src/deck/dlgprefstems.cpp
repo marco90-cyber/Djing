@@ -10,6 +10,7 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QVBoxLayout>
 
 #include "djing/deck/djtools.h"
@@ -40,6 +41,7 @@ DlgPrefStems::DlgPrefStems(QWidget* pParent, UserSettingsPointer pConfig)
           m_pDevice(new QComboBox(this)),
           m_pLoad(new QCheckBox(QStringLiteral("Usa gli stem salvati quando carico un brano"), this)),
           m_pAuto(new QCheckBox(QStringLiteral("Calcola da solo i brani nuovi quando li carico"), this)),
+          m_pLimit(new QSpinBox(this)),
           m_pFolder(new QLabel(this)),
           m_pUsage(hint(QString(), this)),
           m_pResult(hint(QString(), this)) {
@@ -69,6 +71,18 @@ DlgPrefStems::DlgPrefStems(QWidget* pParent, UserSettingsPointer pConfig)
     auto* pArchiveLayout = new QVBoxLayout(pArchive);
     pArchiveLayout->addWidget(hint(
             QStringLiteral("Ogni brano si calcola una volta sola, anche se poi lo sposti o lo rinomini."),
+            this));
+    m_pLimit->setRange(0, 2000);
+    m_pLimit->setSuffix(QStringLiteral(" GB"));
+    m_pLimit->setSpecialValueText(QStringLiteral("Senza limite"));
+    auto* pLimit = new QHBoxLayout();
+    pLimit->addWidget(new QLabel(QStringLiteral("Spazio massimo"), this));
+    pLimit->addWidget(m_pLimit);
+    pLimit->addStretch();
+    pArchiveLayout->addLayout(pLimit);
+    pArchiveLayout->addWidget(hint(
+            QStringLiteral("Quando lo spazio finisce vanno via gli stem che non usi da più tempo. "
+                           "I brani non si toccano."),
             this));
     pArchiveLayout->addWidget(m_pFolder);
     pArchiveLayout->addWidget(m_pUsage);
@@ -153,6 +167,7 @@ void DlgPrefStems::slotUpdate() {
             m_pConfig->getValue(key("stems_device"), QStringLiteral("auto"))));
     m_pLoad->setChecked(m_pConfig->getValue(key("stems_load"), true));
     m_pAuto->setChecked(m_pConfig->getValue(key("stems_auto"), true));
+    m_pLimit->setValue(m_pConfig->getValue(key("stems_limit"), StemManager::kDefaultLimit));
     m_folder = stems::folder();
     updateUsage();
 }
@@ -170,6 +185,7 @@ void DlgPrefStems::slotApply() {
     m_pConfig->setValue(key("stems_load"), m_pLoad->isChecked());
     m_pConfig->setValue(key("stems_auto"), m_pAuto->isChecked());
     m_pConfig->setValue(key("stems_folder"), m_folder);
+    m_pConfig->setValue(key("stems_limit"), m_pLimit->value());
     if (StemManager::instance()) {
         StemManager::instance()->loadSettings();
     }
@@ -180,6 +196,7 @@ void DlgPrefStems::slotResetToDefaults() {
     m_pDevice->setCurrentIndex(0);
     m_pLoad->setChecked(true);
     m_pAuto->setChecked(true);
+    m_pLimit->setValue(StemManager::kDefaultLimit);
     m_folder = StemManager::instance() ? StemManager::instance()->defaultFolder() : m_folder;
     updateUsage();
 }
